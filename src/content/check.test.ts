@@ -1,0 +1,157 @@
+import { checkContent, parsePrivateTerms } from './check'
+import { getContent } from '.'
+
+// The local list of forbidden terms (companies applied to…) is never committed.
+// Vite reads it here, in the test only, so that it can never end up in the site bundle.
+// If the file is absent (CI, fresh clone), only the generic patterns apply.
+const localFiles = import.meta.glob<string>('/private-terms.local.txt', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+const localPrivateTerms = Object.values(localFiles).flatMap(parsePrivateTerms)
+
+describe('content check', () => {
+  it('finds no problem in the real English and French content', () => {
+    const problems = checkContent({ en: getContent('en'), fr: getContent('fr') }, localPrivateTerms)
+
+    expect(problems).toEqual([])
+  })
+
+  it('reports an entry present in only one language', () => {
+    const problems = checkContent({
+      en: { profile: { name: 'Ada', title: 'Engineer' } },
+      fr: { profile: { name: 'Ada' } },
+    })
+
+    expect(problems).toEqual([
+      { kind: 'missing-translation', language: 'fr', path: 'profile.title' },
+    ])
+  })
+
+  it('treats an empty text as a missing entry', () => {
+    const problems = checkContent({
+      en: { profile: { title: '  ' } },
+      fr: { profile: { title: 'Ingénieure' } },
+    })
+
+    expect(problems).toEqual([
+      { kind: 'missing-translation', language: 'en', path: 'profile.title' },
+    ])
+  })
+
+  it('matches list entries by their id, not by their position', () => {
+    const problems = checkContent({
+      en: {
+        projects: [
+          { id: 'alpha', title: 'Alpha' },
+          { id: 'beta', title: 'Beta' },
+        ],
+      },
+      fr: { projects: [{ id: 'beta', title: 'Bêta' }] },
+    })
+
+    expect(problems).toEqual([
+      { kind: 'missing-translation', language: 'fr', path: 'projects[alpha].id' },
+      { kind: 'missing-translation', language: 'fr', path: 'projects[alpha].title' },
+    ])
+  })
+
+  it('reports a term of the local forbidden list, ignoring case and accents', () => {
+    const problems = checkContent(
+      {
+        en: { about: 'I applied to ACME Corp last week.' },
+        fr: { about: "J'ai postulé chez Acmé corp." },
+      },
+      ['Acme Corp'],
+    )
+
+    expect(problems).toEqual([
+      { kind: 'forbidden-term', language: 'en', path: 'about', match: 'Acme Corp' },
+      { kind: 'forbidden-term', language: 'fr', path: 'about', match: 'Acme Corp' },
+    ])
+  })
+
+  it('finds a forbidden term written with French typography (’ and non-breaking space)', () => {
+    const problems = checkContent(
+      {
+        en: { about: 'Nothing here' },
+        fr: { about: 'Stage chez L’Acme Corp' },
+      },
+      ["L'Acme Corp"],
+    )
+
+    expect(problems).toEqual([
+      { kind: 'forbidden-term', language: 'fr', path: 'about', match: "L'Acme Corp" },
+    ])
+  })
+
+  it('matches a forbidden term as whole words only', () => {
+    const problems = checkContent(
+      {
+        en: { about: 'I lived in Canada.' },
+        fr: { about: "J'ai vécu au Canada." },
+      },
+      ['Ada'],
+    )
+
+    expect(problems).toEqual([])
+  })
+
+  it('reports two list entries sharing the same id', () => {
+    const problems = checkContent({
+      en: { projects: [{ id: 'alpha' }, { id: 'alpha' }] },
+      fr: { projects: [{ id: 'alpha' }] },
+    })
+
+    expect(problems).toEqual([{ kind: 'duplicate-id', language: 'en', path: 'projects[alpha]' }])
+  })
+
+  it.each([
+    ['06 12 34 56 78'],
+    ['06.12.34.56.78'],
+    ['0612345678'],
+    ['+33 6 12 34 56 78'],
+    ['+44 20 7946 0958'],
+    ['+33 (0)6 12 34 56 78'],
+    ['+33 06 12 34 56 78'],
+  ])('always reports a phone number (%s)', (phone) => {
+    const problems = checkContent({
+      en: { contact: `Call me: ${phone}` },
+      fr: { contact: 'Pas de téléphone' },
+    })
+
+    expect(problems).toEqual([
+      { kind: 'phone-number', language: 'en', path: 'contact', match: phone },
+    ])
+  })
+
+  it('does not mistake dates or years for a phone number', () => {
+    const problems = checkContent({
+      en: { dates: '2025-08-01 → 2026-01-09, 2024–2027' },
+      fr: { dates: '01/08/2025 – 09/01/2026' },
+    })
+
+    expect(problems).toEqual([])
+  })
+
+  it('always reports a mention of a cover letter', () => {
+    const problems = checkContent({
+      en: { note: 'See my Cover Letter.' },
+      fr: { note: 'Voir ma lettre de motivation.' },
+    })
+
+    expect(problems).toEqual([
+      { kind: 'cover-letter', language: 'en', path: 'note', match: 'Cover Letter' },
+      { kind: 'cover-letter', language: 'fr', path: 'note', match: 'lettre de motivation' },
+    ])
+  })
+})
+
+describe('local forbidden list file', () => {
+  it('reads one term per line, skipping blank lines and # comments', () => {
+    expect(
+      parsePrivateTerms('# companies\nAcme Corp  # applied in May\n\n  Globex  \r\n# end\n'),
+    ).toEqual(['Acme Corp', 'Globex'])
+  })
+})

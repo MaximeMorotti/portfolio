@@ -10,6 +10,7 @@ Avant de toucher au contenu ou à l'architecture, lis :
 
 - `npm run dev` : lance le site en local.
 - `npm test`, `npm run typecheck`, `npm run lint`, `npm run format` (ou `format:check`).
+- `npm run check:content` : vérification du contenu (entrée dans une seule langue, Information privée). Lancée par le hook pre-commit (Husky). La liste locale des termes interdits se met dans `private-terms.local.txt` (un terme par ligne, `#` pour un commentaire), jamais versionnée. Le hook vérifie les fichiers du disque, pas seulement ce qui est indexé : indexe tes corrections avant de commiter.
 
 ## Règles
 
