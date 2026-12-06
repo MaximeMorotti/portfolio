@@ -1,1 +1,27 @@
 @import 'tailwindcss';
+
+/* PROTOTYPE (branche prototype/style-portfolio) : thème sombre piloté par une classe,
+   et apparition du nom lettre par lettre. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@keyframes proto-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.proto-letter {
+  display: inline-block;
+  animation: proto-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-letter {
+    animation: none;
+  }
+}
