@@ -31,7 +31,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
   return (
     <BrowserRouter>
       <ScrollOnNavigate />
-      {/* PROTOTYPE: in development, E1 replaces the home page and the Fiche projet (?variant=actuel for the real site). */}
+      {/* PROTOTYPE: in development, E4 replaces the home page and the Fiche projet (?variant=actuel for the real site). */}
       <PrototypeVariant content={content} language={language} setLanguage={setLanguage} />
       <PrototypeHidden>
         <header className="fixed top-0 right-0 z-10 p-4">

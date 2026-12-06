@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- PROTOTYPE jetable */
-// PROTOTYPE jetable — trois versions de la Fiche projet, sur /projects/<id>?variant=E1|E2|E3.
+// PROTOTYPE jetable — quatre versions de la Fiche projet, sur /projects/<id>?variant=E1|E2|E3|E4.
 // Une version est un style : la version 1 de NTICO et la version 1 d'Océens se ressemblent.
 // Toutes prennent 80 % de la largeur sur un écran de PC.
 import { useState, type ReactNode } from 'react'
@@ -7,13 +7,19 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { proofsOf, type Content, type Project } from '../content'
 import { ProjectThumb, skillNames, text, TopBar, useVariantLink, type VariantProps } from './shared'
 
-export type ProjectStyle = 1 | 2 | 3
+export type ProjectStyle = 1 | 2 | 3 | 4
 
 export const projectStyleNames: Record<ProjectStyle, string> = {
   1: 'Fiche éditoriale',
   2: 'Fiche visuelle',
   3: 'Étude de cas en lignes',
+  4: 'Combinée (à valider)',
 }
+
+// Version 4: for these projects the text sits on the left and the chart on the right
+// (Maxime's choice). The others keep the chart in the Résultat row, as in version 3.
+// If kept, this becomes a field of each project.ts.
+const CHART_ON_THE_RIGHT = ['ntico', 'guess-arc', 'tsa-project']
 
 const LINK = 'text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300'
 const CARD = 'rounded-2xl border border-slate-200 dark:border-white/10'
@@ -35,7 +41,7 @@ export function ProjectPrototype({
     previous: content.projects[(index - 1 + count) % count],
     next: content.projects[(index + 1) % count],
   }
-  const Page = { 1: EditorialPage, 2: VisualPage, 3: RowsPage }[style]
+  const Page = { 1: EditorialPage, 2: VisualPage, 3: RowsPage, 4: CombinedPage }[style]
 
   return (
     <div className="min-h-screen bg-white text-slate-700 dark:bg-[#0b1416] dark:text-slate-300">
@@ -161,7 +167,22 @@ function VisualPage({ project, content, language, neighbours }: PageProps) {
 
 // Version 3: like the skills of the home page (F3): a grey band of key facts, then one
 // row per part, its name on the left and its content across the rest of the width.
-function RowsPage({ project, content, language, neighbours }: PageProps) {
+// Version 4: version 3, with the chart on the right for some projects, and the footer
+// of version 2 (a preview of the previous and next projects).
+function CombinedPage(props: PageProps) {
+  return (
+    <RowsPage {...props} chartOnTheRight={CHART_ON_THE_RIGHT.includes(props.project.id)} previews />
+  )
+}
+
+function RowsPage({
+  project,
+  content,
+  language,
+  neighbours,
+  chartOnTheRight = false,
+  previews = false,
+}: PageProps & { chartOnTheRight?: boolean; previews?: boolean }) {
   const labels = content.ui.projects
   const facts = [
     { value: labels.kinds[project.kind], label: '' },
@@ -175,7 +196,7 @@ function RowsPage({ project, content, language, neighbours }: PageProps) {
       labels.result,
       <div className="flex flex-col gap-6">
         <p className="text-lg leading-relaxed">{project.result}</p>
-        <Images project={project} />
+        {!chartOnTheRight && <Images project={project} />}
       </div>,
     ],
   ]
@@ -204,17 +225,35 @@ function RowsPage({ project, content, language, neighbours }: PageProps) {
         </dl>
       </div>
 
-      <div className={`${WIDE} flex flex-col divide-y divide-slate-200 dark:divide-white/10`}>
-        {rows.map(([heading, body]) => (
-          <section key={heading} className="grid gap-3 py-8 md:grid-cols-[14rem_1fr]">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">{heading}</h2>
-            {body}
-          </section>
-        ))}
+      <div
+        className={`${WIDE} ${
+          chartOnTheRight
+            ? 'grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14'
+            : ''
+        }`}
+      >
+        <div className="flex flex-col divide-y divide-slate-200 dark:divide-white/10">
+          {rows.map(([heading, body]) => (
+            <section
+              key={heading}
+              className={`grid gap-3 py-8 ${
+                chartOnTheRight ? 'md:grid-cols-[11rem_1fr]' : 'md:grid-cols-[14rem_1fr]'
+              }`}
+            >
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{heading}</h2>
+              {body}
+            </section>
+          ))}
+        </div>
+        {chartOnTheRight && (
+          <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start lg:py-8">
+            <Images project={project} />
+          </div>
+        )}
       </div>
 
       <div className={WIDE}>
-        <Neighbours neighbours={neighbours} language={language} />
+        <Neighbours neighbours={neighbours} language={language} withPictures={previews} />
       </div>
     </article>
   )
@@ -408,16 +447,43 @@ function Neighbours({
             to={to(`/projects/${other.id}`)}
             className={`group flex flex-col gap-2 ${side === 'next' ? 'sm:items-end sm:text-right' : ''}`}
           >
-            {withPictures && (
-              <ProjectThumb project={other} className={`${CARD} aspect-[16/7] w-full`} />
-            )}
+            {withPictures && <Preview project={other} />}
             <span className="text-sm text-slate-500">{text[language][side]}</span>
-            <span className="text-2xl font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
-              {other.title}
-            </span>
+            {/* Without a chart, the title is already in the preview: not written twice. */}
+            {!(withPictures && other.images.length === 0) && (
+              <span className="text-2xl font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
+                {other.title}
+              </span>
+            )}
           </Link>
         )
       })}
     </nav>
+  )
+}
+
+// The preview of a project in the footer: its chart, or, when it has none, a light card
+// with its title and summary (no coloured tile).
+function Preview({ project }: { project: Project }) {
+  const image = project.images[0]
+  if (image)
+    return (
+      <div className={`${CARD} aspect-[16/7] w-full overflow-hidden bg-white`}>
+        <img
+          src={image.src}
+          alt=""
+          className="size-full object-contain p-3 transition duration-500 group-hover:scale-105"
+        />
+      </div>
+    )
+  return (
+    <div
+      className={`${CARD} flex aspect-[16/7] w-full flex-col justify-center gap-3 bg-slate-50 p-8 text-left transition group-hover:border-sky-400 dark:bg-white/[0.03]`}
+    >
+      <span className="text-3xl font-black tracking-tight text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
+        {project.title}
+      </span>
+      <span className="line-clamp-2 text-base text-slate-500">{project.summary}</span>
+    </div>
   )
 }
