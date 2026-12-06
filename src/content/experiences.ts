@@ -35,9 +35,9 @@ export type ExperienceText = {
 export type Experience = ExperienceData & ExperienceText & { id: string }
 
 export const experienceData: Record<ExperienceId, ExperienceData> = {
-  // The real dates, validated by Maxime. The CVs show a shortened « Sep. 2025 – Jan. 2026 »
-  // on purpose: the site shows the exact ones.
-  ntico: { dates: { start: '2025-08-01', end: '2026-01-09' }, projectId: 'ntico' },
+  // The exact dates, validated by Maxime (the CVs show only the months, « Sep. 2025 – Jan. 2026 »);
+  // the site shows the days.
+  ntico: { dates: { start: '2025-09-01', end: '2026-01-09' }, projectId: 'ntico' },
   colas: { dates: { start: '2023-06', end: '2023-07' } },
   tutoring: {},
 }

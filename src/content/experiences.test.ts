@@ -1,10 +1,10 @@
 import { getContent, languages } from '.'
 
 describe('the real Expériences', () => {
-  it('show the real NTICO dates, not the shortened ones of the CV', () => {
+  it('show the exact NTICO dates, to the day', () => {
     for (const language of languages) {
       const ntico = getContent(language).experiences.find((experience) => experience.id === 'ntico')
-      expect(ntico?.dates).toEqual({ start: '2025-08-01', end: '2026-01-09' })
+      expect(ntico?.dates).toEqual({ start: '2025-09-01', end: '2026-01-09' })
     }
   })
 
