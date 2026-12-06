@@ -1,3 +1,4 @@
+import { getContent } from '.'
 import { assembleProjects, checkProjectFiles, type ProjectData, type ProjectText } from './projects'
 
 // Made-up project folders, shaped like what Vite's import.meta.glob finds on disk:
@@ -157,5 +158,18 @@ describe('project folders check', () => {
         },
       }),
     ).toEqual([{ kind: 'missing-image-alt', path: 'projects/alpha/fr.ts', image: 'chart' }])
+  })
+})
+
+describe('the real Projets vitrine', () => {
+  it('come in the spec order: NTICO, the Projets de semestre, then the Projets de cours newest first', () => {
+    const specOrder = ['ntico', 'oceens', 'guess-arc', 'tsa-project', '7th-continent']
+    // NTICO has its own ticket: the test checks the order of the folders that exist.
+    const ids = getContent('en').projects.map((project) => project.id)
+
+    expect(ids).toEqual(specOrder.filter((id) => ids.includes(id)))
+    expect(ids).toEqual(
+      expect.arrayContaining(['oceens', 'guess-arc', 'tsa-project', '7th-continent']),
+    )
   })
 })
