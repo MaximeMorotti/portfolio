@@ -18,7 +18,7 @@ export function Section({ id, index, heading, children }: SectionProps) {
     <section id={id} aria-labelledby={headingId} className="scroll-mt-20">
       <Reveal>
         <h2 className="mb-8 flex items-baseline gap-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <span aria-hidden="true" className="font-mono text-sm text-teal-600 dark:text-teal-300">
+          <span aria-hidden="true" className="font-mono text-sm text-brand-600 dark:text-brand-300">
             {index}
           </span>
           <span id={headingId}>{heading}</span>

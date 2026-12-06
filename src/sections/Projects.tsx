@@ -44,12 +44,12 @@ function ProjectCard({
       to={`/projects/${project.id}`}
       className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-slate-900 ${
         highlighted
-          ? 'border-teal-500 ring-2 ring-teal-500/40'
+          ? 'border-brand-500 ring-2 ring-brand-500/40'
           : 'border-slate-200 dark:border-white/10'
       }`}
     >
       {/* The project's picture, or a coloured tile with its title when it has none. */}
-      <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-teal-500 to-cyan-800 dark:from-teal-700 dark:to-slate-900">
+      <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-brand-500 to-brand-deep dark:from-brand-700 dark:to-slate-900">
         {image ? (
           <img
             src={image.src}
@@ -66,7 +66,7 @@ function ProjectCard({
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <span className="text-xs font-semibold tracking-wider text-teal-600 uppercase dark:text-teal-300">
+        <span className="text-xs font-semibold tracking-wider text-brand-600 uppercase dark:text-brand-300">
           {content.ui.projects.kinds[project.kind]}
         </span>
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">{project.title}</h3>

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { getContent as getRealContent, type Content, type Language } from './content'
 import { useDocumentMeta } from './language/useDocumentMeta'
@@ -8,6 +7,7 @@ import { Home } from './sections/Home'
 import { ProjectPage } from './sections/ProjectPage'
 import { ScrollOnNavigate } from './sections/ScrollOnNavigate'
 import type { PageProps } from './sections/TopBar'
+import { useTheme } from './theme/useTheme'
 
 type AppProps = {
   // Tests pass a small fake content here; the real site uses the default.
@@ -18,19 +18,9 @@ export default function App({ getContent = getRealContent }: AppProps) {
   const { language, setLanguage } = useLanguage()
   const content = getContent(language)
   useDocumentMeta(language, content.meta)
-  // Light or dark: the system's choice at first, then the Visiteur's.
-  // `?.`: matchMedia may be missing (tests); then the theme is light.
-  const [dark, setDark] = useState(
-    () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false,
-  )
+  const { dark, toggleDark } = useTheme()
 
-  const pageProps: PageProps = {
-    content,
-    language,
-    setLanguage,
-    dark,
-    toggleDark: () => setDark(!dark),
-  }
+  const pageProps: PageProps = { content, language, setLanguage, dark, toggleDark }
 
   // BrowserRouter keeps the page in step with the address bar: each <Route> says
   // what to show for one URL. The language stays out of the URL, so a shared
@@ -40,7 +30,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
       <ScrollOnNavigate />
       {/* The `dark` class switches every `dark:` style of the page below. */}
       <div className={dark ? 'dark' : ''}>
-        <div className="min-h-screen bg-white text-slate-700 dark:bg-[#0b1416] dark:text-slate-300">
+        <div className="min-h-screen bg-white text-slate-700 dark:bg-night dark:text-slate-300">
           <Routes>
             <Route path="/" element={<Home {...pageProps} />} />
             <Route path="/projects/:id" element={<ProjectPage {...pageProps} />} />

@@ -11,7 +11,7 @@ type FooterProps = {
 
 // The validated style: links in sky blue, without arrows, light and dark themes.
 const linkClass =
-  'font-semibold text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300'
+  'font-semibold text-link-600 hover:text-link-800 dark:text-link-400 dark:hover:text-link-300'
 const headingClass =
   'text-sm font-semibold tracking-[0.2em] text-slate-900 uppercase dark:text-white'
 

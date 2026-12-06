@@ -53,14 +53,14 @@ export function Home(props: PageProps) {
           aria-current={active === id ? 'location' : undefined}
           className={`group flex items-center gap-3 py-1.5 text-sm font-semibold tracking-wider uppercase transition ${
             active === id
-              ? 'text-teal-600 dark:text-teal-300'
+              ? 'text-brand-600 dark:text-brand-300'
               : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
           }`}
         >
           <span
             aria-hidden="true"
             className={`h-px transition-all duration-300 ${
-              active === id ? 'w-10 bg-teal-500' : 'w-5 bg-slate-400 group-hover:w-8'
+              active === id ? 'w-10 bg-brand-500' : 'w-5 bg-slate-400 group-hover:w-8'
             }`}
           />
           {sectionLabel(id, ui)}
@@ -95,18 +95,18 @@ export function Home(props: PageProps) {
       <section id="top" className="relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-teal-400/20 blur-3xl dark:bg-teal-500/10"
+          className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-brand-400/20 blur-3xl dark:bg-brand-500/10"
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-[1.4fr_1fr] md:py-24 lg:w-4/5 lg:max-w-none lg:px-0">
           <div className="flex flex-col gap-6">
-            <p className="inline-flex items-center gap-2 self-start rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-700 dark:bg-teal-400/10 dark:text-teal-300">
-              <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-teal-500" />
+            <p className="inline-flex items-center gap-2 self-start rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700 dark:bg-brand-400/10 dark:text-brand-300">
+              <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-brand-500" />
               {profile.lookingFor}
             </p>
             <h1 className="text-6xl leading-[0.9] font-black tracking-tighter text-slate-900 sm:text-7xl lg:text-8xl dark:text-white">
               <AnimatedName name={profile.name} />
             </h1>
-            <p className="text-2xl font-semibold text-teal-600 dark:text-teal-300">
+            <p className="text-2xl font-semibold text-brand-600 dark:text-brand-300">
               {profile.title}
             </p>
             <p className="max-w-2xl text-lg">{content.about[0]}</p>
@@ -142,7 +142,7 @@ export function Home(props: PageProps) {
               <img
                 src={profile.photo.src}
                 alt=""
-                className="size-16 rounded-full object-cover ring-2 ring-teal-500/30"
+                className="size-16 rounded-full object-cover ring-2 ring-brand-500/30"
               />
               <p className="text-lg leading-tight font-bold text-slate-900 dark:text-white">
                 {profile.name.split(' ').map((word) => (
@@ -187,7 +187,7 @@ function Highlights({ highlights }: { highlights: Highlight[] }) {
         {highlights.map((highlight) => {
           const body = (
             <>
-              <span className="block text-3xl font-black text-slate-900 transition group-hover:text-teal-600 sm:text-4xl dark:text-white dark:group-hover:text-teal-300">
+              <span className="block text-3xl font-black text-slate-900 transition group-hover:text-brand-600 sm:text-4xl dark:text-white dark:group-hover:text-brand-300">
                 {highlight.value}
               </span>
               {highlight.label && (
@@ -197,7 +197,7 @@ function Highlights({ highlights }: { highlights: Highlight[] }) {
                 <span
                   className={`mt-1 block text-sm font-semibold ${
                     highlight.href
-                      ? 'text-sky-600 group-hover:text-sky-800 group-hover:underline dark:text-sky-400 dark:group-hover:text-sky-300'
+                      ? 'text-link-600 group-hover:text-link-800 group-hover:underline dark:text-link-400 dark:group-hover:text-link-300'
                       : 'text-slate-500'
                   }`}
                 >

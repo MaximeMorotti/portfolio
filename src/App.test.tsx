@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import type {
@@ -471,6 +471,18 @@ const renderSite = (path = '/') => {
   return render(<App getContent={getTestContent} />)
 }
 
+// The theme the system asks for (the browser's light or dark setting), as
+// `window.matchMedia('(prefers-color-scheme: dark)')` reports it.
+const prefersDark = (dark: boolean) => {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: dark && query === '(prefers-color-scheme: dark)',
+  }))
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('the site', () => {
   it('shows the name and title on the home page, in English by default', () => {
     renderSite()
@@ -567,6 +579,30 @@ describe('the header and the profile sections', () => {
 
     await userEvent.click(theme)
     expect(theme).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('follows the dark preference of the system on a first visit', () => {
+    prefersDark(true)
+    renderSite()
+
+    expect(screen.getByRole('button', { name: 'Test dark theme' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it("remembers the Visiteur's theme for the next visit, over the system's", async () => {
+    prefersDark(true)
+    renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'Test dark theme' }))
+    cleanup()
+
+    renderSite()
+
+    expect(screen.getByRole('button', { name: 'Test dark theme' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
   })
 
   it('shows the photo and what Maxime is looking for at the top of the page', () => {

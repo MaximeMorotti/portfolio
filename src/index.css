@@ -1,5 +1,33 @@
 @import 'tailwindcss';
 
+/* La palette du site, définie une seule fois : les composants n'emploient que ces
+   noms (`text-brand-600`, `text-link-600`, `bg-night`…), jamais `teal-`, `sky-` ou
+   une couleur en hexadécimal. Pour changer une couleur partout, on la change ici.
+   - brand : le bleu-vert du CV (puces, dates, numéros de section, dégradés) ;
+   - link : le bleu des liens ;
+   - night : le fond du thème sombre.
+   La typographie aussi : `font-sans` pour le texte, `font-mono` pour les dates. */
+@theme inline {
+  --color-brand-50: var(--color-teal-50);
+  --color-brand-300: var(--color-teal-300);
+  --color-brand-400: var(--color-teal-400);
+  --color-brand-500: var(--color-teal-500);
+  --color-brand-600: var(--color-teal-600);
+  --color-brand-700: var(--color-teal-700);
+  --color-brand-deep: var(--color-cyan-800);
+  --color-link-300: var(--color-sky-300);
+  --color-link-400: var(--color-sky-400);
+  --color-link-600: var(--color-sky-600);
+  --color-link-800: var(--color-sky-800);
+  --color-night: #0b1416;
+  --font-sans:
+    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+}
+
 /* Thème sombre piloté par une classe (`dark`, posée par App.tsx),
    et apparition du nom lettre par lettre. */
 @custom-variant dark (&:where(.dark, .dark *));

@@ -172,7 +172,7 @@ function CodeLink({ project, labels }: { project: Project; labels: Content['ui']
       href={project.repositoryUrl}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex rounded-full bg-teal-600 px-5 py-2 text-base font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:-translate-y-0.5 hover:bg-teal-700 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300"
+      className="inline-flex rounded-full bg-brand-600 px-5 py-2 text-base font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:-translate-y-0.5 hover:bg-brand-700 dark:bg-brand-400 dark:text-slate-950 dark:hover:bg-brand-300"
     >
       {labels.repository}
     </a>
@@ -216,8 +216,8 @@ function ProjectSkills({ project, content }: { project: Project; content: Conten
                 onClick={() => setActive(isActive ? null : skill.id)}
                 className={`rounded-full border px-3.5 py-1.5 text-base transition ${
                   isActive
-                    ? 'border-teal-500 bg-teal-500 text-white dark:text-slate-950'
-                    : 'border-teal-600/30 text-slate-800 hover:border-teal-500 dark:border-teal-400/30 dark:text-slate-200'
+                    ? 'border-brand-500 bg-brand-500 text-white dark:text-slate-950'
+                    : 'border-brand-600/30 text-slate-800 hover:border-brand-500 dark:border-brand-400/30 dark:text-slate-200'
                 }`}
               >
                 {skill.name}
@@ -227,7 +227,7 @@ function ProjectSkills({ project, content }: { project: Project; content: Conten
         })}
       </ul>
       {activeSkill && shown && (
-        <div className="border-l-2 border-teal-500/40 pl-4 text-base">
+        <div className="border-l-2 border-brand-500/40 pl-4 text-base">
           {proofCount(shown) === 0 ? (
             <p className="text-slate-500">{labels.onlyHere}</p>
           ) : (
@@ -272,9 +272,9 @@ function NeighbourLinks({
               </div>
             ) : (
               <div
-                className={`${CARD} flex aspect-[16/7] w-full flex-col justify-center gap-3 bg-slate-50 p-8 text-left transition group-hover:border-sky-400 dark:bg-white/[0.03]`}
+                className={`${CARD} flex aspect-[16/7] w-full flex-col justify-center gap-3 bg-slate-50 p-8 text-left transition group-hover:border-link-400 dark:bg-white/[0.03]`}
               >
-                <span className="text-3xl font-black tracking-tight text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
+                <span className="text-3xl font-black tracking-tight text-slate-900 group-hover:text-link-600 dark:text-white dark:group-hover:text-link-400">
                   {other.title}
                 </span>
                 <span className="line-clamp-2 text-base text-slate-500">{other.summary}</span>
@@ -283,7 +283,7 @@ function NeighbourLinks({
             <span className="text-sm text-slate-500">{labels[side]}</span>
             {/* Without an image, the title is already in the preview: not written twice. */}
             {image && (
-              <span className="text-2xl font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
+              <span className="text-2xl font-bold text-slate-900 group-hover:text-link-600 dark:text-white dark:group-hover:text-link-400">
                 {other.title}
               </span>
             )}

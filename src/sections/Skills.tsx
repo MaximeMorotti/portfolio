@@ -60,8 +60,8 @@ export function Skills({ content, active, setActive }: SkillsProps) {
                         onClick={() => setActive(skill.id)}
                         className={`rounded-full border px-3.5 py-1.5 text-base transition duration-200 ${
                           isActive
-                            ? 'scale-105 border-teal-500 bg-teal-500 text-white dark:text-slate-950'
-                            : 'border-teal-600/30 text-slate-800 hover:border-teal-500 dark:border-teal-400/30 dark:text-slate-200'
+                            ? 'scale-105 border-brand-500 bg-brand-500 text-white dark:text-slate-950'
+                            : 'border-brand-600/30 text-slate-800 hover:border-brand-500 dark:border-brand-400/30 dark:text-slate-200'
                         }`}
                       >
                         {skill.name}
@@ -85,7 +85,7 @@ export function Skills({ content, active, setActive }: SkillsProps) {
             <>
               <p className="mb-3 text-base text-slate-500 dark:text-slate-400">
                 {labels.provenBy}{' '}
-                <strong className="text-teal-600 dark:text-teal-300">{activeSkill.name}</strong>
+                <strong className="text-brand-600 dark:text-brand-300">{activeSkill.name}</strong>
               </p>
               <ProofList proofs={proofs} skillName={activeSkill.name} labels={content.ui} />
             </>

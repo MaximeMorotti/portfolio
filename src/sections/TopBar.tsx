@@ -32,7 +32,7 @@ export function TopBar({
 }: TopBarProps) {
   const labels = content.ui.topBar
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-[#0b1416]/80">
+    <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-night/80">
       <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-6 py-3 lg:w-4/5 lg:max-w-none lg:px-0">
         <div className="justify-self-start">{left}</div>
         <Link
@@ -55,7 +55,7 @@ export function TopBar({
             aria-pressed={dark}
             aria-label={labels.darkTheme}
             title={labels.darkTheme}
-            className="grid size-8 place-items-center rounded-full border border-teal-600/40 text-teal-700 transition hover:rotate-12 hover:bg-teal-50 dark:border-teal-400/40 dark:text-teal-300 dark:hover:bg-white/5"
+            className="grid size-8 place-items-center rounded-full border border-brand-600/40 text-brand-700 transition hover:rotate-12 hover:bg-brand-50 dark:border-brand-400/40 dark:text-brand-300 dark:hover:bg-white/5"
           >
             <span aria-hidden="true">{dark ? '☾' : '☀'}</span>
           </button>

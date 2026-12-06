@@ -16,7 +16,9 @@ export function Education({ education, labels }: EducationProps) {
         <div className={`flex flex-col gap-8 ${card}`}>
           {education.degrees.map((degree) => (
             <article key={degree.id} aria-labelledby={`degree-${degree.id}`}>
-              <p className="font-mono text-xs text-teal-600 dark:text-teal-300">{degree.period}</p>
+              <p className="font-mono text-xs text-brand-600 dark:text-brand-300">
+                {degree.period}
+              </p>
               <h3
                 id={`degree-${degree.id}`}
                 className="mt-1 text-xl font-bold text-slate-900 dark:text-white"

@@ -85,7 +85,7 @@ function CvDialog({ cvs, cvLanguage, siteLanguage, labels, onClose }: CvDialogPr
       }}
       // `open:flex`: a column only once open (a closed <dialog> must stay hidden).
       // The buttons stay at the top; only the CV scrolls, so Close is always in view.
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(52rem,calc(100%-2rem))] flex-col gap-4 overflow-hidden rounded-2xl bg-white p-4 text-slate-700 shadow-2xl dark:bg-[#0b1416] dark:text-slate-300 backdrop:bg-slate-900/60 open:flex sm:p-6"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(52rem,calc(100%-2rem))] flex-col gap-4 overflow-hidden rounded-2xl bg-white p-4 text-slate-700 shadow-2xl dark:bg-night dark:text-slate-300 backdrop:bg-slate-900/60 open:flex sm:p-6"
     >
       <div className="flex shrink-0 flex-wrap items-center gap-3">
         <h2 id={titleId} className="mr-auto text-xl font-bold text-slate-900 dark:text-white">
@@ -95,7 +95,7 @@ function CvDialog({ cvs, cvLanguage, siteLanguage, labels, onClose }: CvDialogPr
           cv={cv}
           name={name}
           labels={labels}
-          className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300"
+          className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 dark:bg-brand-400 dark:text-slate-950 dark:hover:bg-brand-300"
         />
         <button
           type="button"

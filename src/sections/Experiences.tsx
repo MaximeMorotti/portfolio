@@ -13,12 +13,12 @@ type ExperiencesProps = {
 export function Experiences({ experiences, labels, language }: ExperiencesProps) {
   return (
     <Section id="experience" index="02" heading={labels.heading}>
-      <ol className="relative flex flex-col gap-10 border-l-2 border-teal-500/30 pl-8">
+      <ol className="relative flex flex-col gap-10 border-l-2 border-brand-500/30 pl-8">
         {newestFirst(experiences).map((experience) => (
           <li key={experience.id} className="relative">
             <span
               aria-hidden="true"
-              className="absolute top-1.5 -left-[41px] size-4 rounded-full border-4 border-white bg-teal-500 dark:border-[#0b1416]"
+              className="absolute top-1.5 -left-[41px] size-4 rounded-full border-4 border-white bg-brand-500 dark:border-night"
             />
             <ExperienceEntry experience={experience} labels={labels} language={language} />
           </li>
@@ -42,7 +42,7 @@ function ExperienceEntry({
 
   return (
     <article aria-labelledby={headingId}>
-      <p className="font-mono text-xs text-teal-600 dark:text-teal-300">
+      <p className="font-mono text-xs text-brand-600 dark:text-brand-300">
         {experience.dates ? (
           <>
             <DateText date={experience.dates.start} language={language} />
