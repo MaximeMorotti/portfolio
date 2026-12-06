@@ -1,23 +1,12 @@
-/* eslint-disable react-refresh/only-export-components -- PROTOTYPE jetable */
-// PROTOTYPE jetable — quatre versions de la Fiche projet, sur /projects/<id>?variant=E1|E2|E3|E4.
-// Une version est un style : la version 1 de NTICO et la version 1 d'Océens se ressemblent.
-// Toutes prennent 80 % de la largeur sur un écran de PC.
+// PROTOTYPE — la Fiche projet validée par Maxime, sur /projects/<id>, sur 80 % de la
+// largeur d'un écran de PC.
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { proofsOf, type Content, type Project } from '../content'
-import { ProjectThumb, skillNames, text, TopBar, useVariantLink, type VariantProps } from './shared'
+import { skillNames, text, TopBar, useVariantLink, type VariantProps } from './shared'
 
-export type ProjectStyle = 1 | 2 | 3 | 4
-
-export const projectStyleNames: Record<ProjectStyle, string> = {
-  1: 'Fiche éditoriale',
-  2: 'Fiche visuelle',
-  3: 'Étude de cas en lignes',
-  4: 'Combinée (à valider)',
-}
-
-// Version 4: for these projects the text sits on the left and the chart on the right
-// (Maxime's choice). The others keep the chart in the Résultat row, as in version 3.
+// For these projects the text sits on the left and the chart on the right (Maxime's
+// choice). The others keep the chart in the Résultat row.
 // If kept, this becomes a field of each project.ts.
 const CHART_ON_THE_RIGHT = ['ntico', 'guess-arc', 'tsa-project']
 
@@ -25,11 +14,7 @@ const LINK = 'text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-
 const CARD = 'rounded-2xl border border-slate-200 dark:border-white/10'
 const WIDE = 'mx-auto w-full px-6 lg:w-4/5 lg:px-0'
 
-export function ProjectPrototype({
-  style,
-  content,
-  ...props
-}: VariantProps & { style: ProjectStyle }) {
+export function ProjectPrototype({ content, ...props }: VariantProps) {
   // The prototype is drawn outside the site's <Routes>, where useParams finds nothing:
   // the id is read from the address instead (/projects/<id>).
   const id = useLocation().pathname.split('/')[2]
@@ -41,13 +26,12 @@ export function ProjectPrototype({
     previous: content.projects[(index - 1 + count) % count],
     next: content.projects[(index + 1) % count],
   }
-  const Page = { 1: EditorialPage, 2: VisualPage, 3: RowsPage, 4: CombinedPage }[style]
 
   return (
     <div className="min-h-screen bg-white text-slate-700 dark:bg-[#0b1416] dark:text-slate-300">
       <TopBar {...props} left={<BackLink content={content} />} />
       {/* `key`: another project gives a fresh page, with no skill left open. */}
-      <Page
+      <FinalProjectPage
         key={project.id}
         project={project}
         content={content}
@@ -65,125 +49,14 @@ type PageProps = {
   neighbours: { previous: Project; next: Project }
 }
 
-// ---------------------------------------------------------------- Version 1
+// ---------------------------------------------------------------- The page
 
-// Version 1: a big title, then the story (context, role, result) on the left and a
-// technical card that stays in view on the right.
-function EditorialPage({ project, content, language, neighbours }: PageProps) {
+// The validated Fiche projet: the title, a grey band of key facts, then one row per part
+// (its name on the left). For some projects the chart sits on the right of the rows;
+// at the bottom, a preview of the previous and next projects.
+function FinalProjectPage({ project, content, language, neighbours }: PageProps) {
   const labels = content.ui.projects
-  return (
-    <article className={`${WIDE} flex flex-col gap-14 py-14`}>
-      <header className="flex max-w-5xl flex-col gap-4">
-        <Kind project={project} content={content} />
-        <h1 className="text-5xl font-black tracking-tight text-slate-900 lg:text-6xl dark:text-white">
-          {project.title}
-        </h1>
-        <p className="text-xl leading-relaxed">{project.summary}</p>
-      </header>
-
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-16">
-        <div className="flex flex-col gap-12">
-          <Story index="01" heading={labels.context} body={project.context} />
-          <Story index="02" heading={labels.role} body={project.role} />
-          <Story index="03" heading={labels.result} body={project.result} />
-          <Images project={project} />
-        </div>
-        <aside className={`${CARD} flex flex-col gap-8 p-6 lg:sticky lg:top-24 lg:self-start`}>
-          <Block heading={labels.skills}>
-            <SkillChips project={project} content={content} language={language} />
-          </Block>
-          <Stack project={project} content={content} />
-          <CodeLink project={project} content={content} />
-        </aside>
-      </div>
-
-      <Neighbours neighbours={neighbours} language={language} />
-    </article>
-  )
-}
-
-// ---------------------------------------------------------------- Version 2
-
-// Version 2: the picture first, wide; then context, role and result in three cards side
-// by side, the skills in a band, and the next projects as picture cards.
-function VisualPage({ project, content, language, neighbours }: PageProps) {
-  const labels = content.ui.projects
-  return (
-    <article className={`${WIDE} flex flex-col gap-12 py-10`}>
-      <ProjectThumb project={project} className={`${CARD} aspect-[21/8] w-full`} />
-
-      <header className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-end">
-        <div className="flex flex-col gap-3">
-          <Kind project={project} content={content} />
-          <h1 className="text-5xl font-black tracking-tight text-slate-900 dark:text-white">
-            {project.title}
-          </h1>
-          <p className="text-xl leading-relaxed">{project.summary}</p>
-        </div>
-        <div className="flex flex-col gap-4 lg:items-end">
-          <CodeLink project={project} content={content} />
-        </div>
-      </header>
-
-      <div className="grid gap-6 md:grid-cols-3">
-        {[
-          [labels.context, project.context],
-          [labels.role, project.role],
-          [labels.result, project.result],
-        ].map(([heading, body]) => (
-          <section key={heading} className={`${CARD} p-6`}>
-            <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{heading}</h2>
-            <p className="text-base leading-relaxed">{body}</p>
-          </section>
-        ))}
-      </div>
-
-      <section className="grid gap-8 rounded-2xl bg-slate-50 p-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] dark:bg-white/[0.03]">
-        <Block heading={labels.skills}>
-          <SkillChips project={project} content={content} language={language} />
-        </Block>
-        <Stack project={project} content={content} />
-      </section>
-
-      {project.images.length > 1 && (
-        <div className="grid gap-6 md:grid-cols-2">
-          {project.images.slice(1).map((image) => (
-            <img
-              key={image.src}
-              src={image.src}
-              alt={image.alt}
-              className={`${CARD} w-full bg-white p-3`}
-            />
-          ))}
-        </div>
-      )}
-
-      <Neighbours neighbours={neighbours} language={language} withPictures />
-    </article>
-  )
-}
-
-// ---------------------------------------------------------------- Version 3
-
-// Version 3: like the skills of the home page (F3): a grey band of key facts, then one
-// row per part, its name on the left and its content across the rest of the width.
-// Version 4: version 3, with the chart on the right for some projects, and the footer
-// of version 2 (a preview of the previous and next projects).
-function CombinedPage(props: PageProps) {
-  return (
-    <RowsPage {...props} chartOnTheRight={CHART_ON_THE_RIGHT.includes(props.project.id)} previews />
-  )
-}
-
-function RowsPage({
-  project,
-  content,
-  language,
-  neighbours,
-  chartOnTheRight = false,
-  previews = false,
-}: PageProps & { chartOnTheRight?: boolean; previews?: boolean }) {
-  const labels = content.ui.projects
+  const chartOnTheRight = CHART_ON_THE_RIGHT.includes(project.id)
   const facts = [
     { value: labels.kinds[project.kind], label: '' },
     { value: String(project.skills.length), label: text[language].skillCount },
@@ -253,7 +126,7 @@ function RowsPage({
       </div>
 
       <div className={WIDE}>
-        <Neighbours neighbours={neighbours} language={language} withPictures={previews} />
+        <Neighbours neighbours={neighbours} language={language} />
       </div>
     </article>
   )
@@ -267,35 +140,6 @@ function BackLink({ content }: { content: Content }) {
     <Link to={to('/', '#projects')} className={`text-sm font-semibold ${LINK}`}>
       {content.ui.projects.backHome}
     </Link>
-  )
-}
-
-function Kind({ project, content }: { project: Project; content: Content }) {
-  return (
-    <span className="text-sm font-semibold tracking-wider text-teal-600 uppercase dark:text-teal-300">
-      {content.ui.projects.kinds[project.kind]}
-    </span>
-  )
-}
-
-function Story({ index, heading, body }: { index: string; heading: string; body: string }) {
-  return (
-    <section>
-      <h2 className="mb-3 flex items-baseline gap-3 text-2xl font-bold text-slate-900 dark:text-white">
-        <span className="font-mono text-sm text-teal-600 dark:text-teal-300">{index}</span>
-        {heading}
-      </h2>
-      <p className="text-lg leading-relaxed">{body}</p>
-    </section>
-  )
-}
-
-function Block({ heading, children }: { heading: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2 className="mb-3 text-xl font-bold text-slate-900 dark:text-white">{heading}</h2>
-      {children}
-    </section>
   )
 }
 
@@ -322,15 +166,6 @@ function StackChips({ project }: { project: Project }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-function Stack({ project, content }: { project: Project; content: Content }) {
-  if (project.stack.length === 0) return null
-  return (
-    <Block heading={content.ui.projects.stack}>
-      <StackChips project={project} />
-    </Block>
   )
 }
 
@@ -426,15 +261,13 @@ function SkillChips({ project, content, language }: Omit<PageProps, 'neighbours'
   )
 }
 
-// Previous and next project, in the same version (the link keeps ?variant=…).
+// Previous and next project, with a preview of each.
 function Neighbours({
   neighbours,
   language,
-  withPictures = false,
 }: {
   neighbours: PageProps['neighbours']
   language: VariantProps['language']
-  withPictures?: boolean
 }) {
   const to = useVariantLink()
   return (
@@ -447,10 +280,10 @@ function Neighbours({
             to={to(`/projects/${other.id}`)}
             className={`group flex flex-col gap-2 ${side === 'next' ? 'sm:items-end sm:text-right' : ''}`}
           >
-            {withPictures && <Preview project={other} />}
+            <Preview project={other} />
             <span className="text-sm text-slate-500">{text[language][side]}</span>
             {/* Without a chart, the title is already in the preview: not written twice. */}
-            {!(withPictures && other.images.length === 0) && (
+            {other.images.length > 0 && (
               <span className="text-2xl font-bold text-slate-900 group-hover:text-sky-600 dark:text-white dark:group-hover:text-sky-400">
                 {other.title}
               </span>

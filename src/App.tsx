@@ -7,8 +7,7 @@ import { About } from './sections/About'
 import { Education } from './sections/Education'
 import { Engagements } from './sections/Engagements'
 import { Experiences } from './sections/Experiences'
-import { PrototypeSwitcher } from './prototype/PrototypeSwitcher'
-import { DEFAULT_VARIANT, prototypeVariants, StylePrototype } from './prototype/StylePrototype'
+import { StylePrototype } from './prototype/StylePrototype'
 import { Home } from './sections/Home'
 import { ProjectPage } from './sections/ProjectPage'
 import { Projects } from './sections/Projects'
@@ -31,7 +30,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
   return (
     <BrowserRouter>
       <ScrollOnNavigate />
-      {/* PROTOTYPE: in development, E4 replaces the home page and the Fiche projet (?variant=actuel for the real site). */}
+      {/* PROTOTYPE: in development, the validated style replaces the home page and the Fiche projet (?variant=actuel for the real site). */}
       <PrototypeVariant content={content} language={language} setLanguage={setLanguage} />
       <PrototypeHidden>
         <header className="fixed top-0 right-0 z-10 p-4">
@@ -77,18 +76,17 @@ export default function App({ getContent = getRealContent }: AppProps) {
 }
 
 // PROTOTYPE (branche prototype/style-portfolio) — à retirer avant toute fusion dans main.
-function usePrototypeVariant() {
+function useShowPrototype() {
   const [params] = useSearchParams()
   const { pathname } = useLocation()
   // Not in the tests (MODE 'test'): they check the real site.
-  if (!import.meta.env.DEV || import.meta.env.MODE === 'test') return null
-  const variant = params.get('variant') ?? DEFAULT_VARIANT
+  if (!import.meta.env.DEV || import.meta.env.MODE === 'test') return false
   const prototyped = pathname === '/' || pathname.startsWith('/projects/')
-  return prototyped && variant !== 'actuel' ? variant : null
+  return prototyped && params.get('variant') !== 'actuel'
 }
 
 function PrototypeHidden({ children }: { children: React.ReactNode }) {
-  return usePrototypeVariant() ? null : <>{children}</>
+  return useShowPrototype() ? null : <>{children}</>
 }
 
 function PrototypeVariant(props: {
@@ -96,12 +94,6 @@ function PrototypeVariant(props: {
   language: Language
   setLanguage: (language: Language) => void
 }) {
-  const variant = usePrototypeVariant()
-  if (!import.meta.env.DEV || import.meta.env.MODE === 'test') return null
-  return (
-    <>
-      {variant && <StylePrototype variant={variant} {...props} />}
-      <PrototypeSwitcher variants={prototypeVariants} />
-    </>
-  )
+  if (!useShowPrototype()) return null
+  return <StylePrototype {...props} />
 }

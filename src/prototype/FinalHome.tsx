@@ -1,7 +1,7 @@
 // PROTOTYPE jetable — Accueil « Final » (ex-F) : l'accueil (gros nom, photo, bandeau de
 // chiffres), puis le contenu avec la colonne fixe à gauche, dans l'ordre choisi par Maxime :
 // À propos, Expériences, Formation, Compétences, Projets, Engagements.
-// Retenu par Maxime : la Formation de F2 (cartes) et les Compétences de F3 (pleine largeur).
+// Validé par Maxime : la Formation en cartes, les Compétences sur toute la largeur.
 import { useEffect, useState } from 'react'
 import type { Content } from '../content'
 import {
@@ -21,13 +21,8 @@ import {
   type VariantProps,
 } from './shared'
 
-// A union type: Layout can only be 1, 2 or 3, and TypeScript refuses any other number.
-export type Layout = 1 | 2 | 3
-
-// Layout 1: degrees on the left, the languages table centred in the right part.
-// Layout 2: two cards of the same width, degrees and languages.
-// Layout 3: the degrees side by side, then one tile per language across the width.
-function Education({ content, layout }: { content: Content; layout: Layout }) {
+// Two cards of the same width: the degrees, and the spoken languages.
+function Education({ content }: { content: Content }) {
   const degrees = content.education.degrees.map((degree) => (
     <div key={degree.id}>
       <p className="font-mono text-xs text-teal-600 dark:text-teal-300">{degree.period}</p>
@@ -64,39 +59,12 @@ function Education({ content, layout }: { content: Content; layout: Layout }) {
   )
   const card = 'rounded-2xl border border-slate-200 p-6 dark:border-white/10'
 
-  if (layout === 1)
-    return (
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="flex flex-col gap-8">{degrees}</div>
-        <div className={`w-full lg:max-w-lg lg:justify-self-center ${card}`}>
-          {languagesTitle}
-          {languageRows}
-        </div>
-      </div>
-    )
-  if (layout === 2)
-    return (
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className={`flex flex-col gap-8 ${card}`}>{degrees}</div>
-        <div className={card}>
-          {languagesTitle}
-          {languageRows}
-        </div>
-      </div>
-    )
   return (
-    <div className="flex flex-col gap-10">
-      <div className="grid gap-8 md:grid-cols-2 md:gap-12">{degrees}</div>
-      <div>
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className={`flex flex-col gap-8 ${card}`}>{degrees}</div>
+      <div className={card}>
         {languagesTitle}
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {content.education.languages.map((spoken) => (
-            <li key={spoken.id} className={card}>
-              <p className="text-lg font-semibold text-slate-900 dark:text-white">{spoken.name}</p>
-              <p className="mt-1 text-base text-slate-500">{spoken.level}</p>
-            </li>
-          ))}
-        </ul>
+        {languageRows}
       </div>
     </div>
   )
@@ -151,15 +119,7 @@ function useActiveSection() {
   return active
 }
 
-export function FinalHome({
-  content,
-  language,
-  setLanguage,
-  dark,
-  toggleDark,
-  educationLayout = 2,
-  skillsLayout = 3,
-}: VariantProps & { educationLayout?: Layout; skillsLayout?: Layout }) {
+export function FinalHome({ content, language, setLanguage, dark, toggleDark }: VariantProps) {
   const active = useActiveSection()
   const [menuOpen, setMenuOpen] = useState(false)
   const [skill, setSkill] = useState<string | null>(null)
@@ -361,7 +321,7 @@ export function FinalHome({
           <section id="education" className="scroll-mt-20">
             <Reveal>
               <SectionTitle index="03">{label('education', language)}</SectionTitle>
-              <Education content={content} layout={educationLayout} />
+              <Education content={content} />
             </Reveal>
           </section>
 
@@ -373,7 +333,6 @@ export function FinalHome({
                 language={language}
                 active={skill}
                 setActive={setSkill}
-                layout={skillsLayout}
               />
             </Reveal>
           </section>

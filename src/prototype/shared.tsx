@@ -377,21 +377,18 @@ export function ProjectCard({
 }
 
 // The skill chips. Hovering (or focusing) one shows, beside them, what proves it.
-// Layout 1: chips on the left, a wider proof panel centred in the right part.
-// Layout 2: each skill group in a card (2 by 2), the proof panel beside them.
-// Layout 3: one row per group (name, then chips) over the full width, the proofs below.
+// One row per skill group (its name, then its chips) over the full width; the proofs of
+// the hovered skill in a band below.
 export function SkillExplorer({
   content,
   language,
   active,
   setActive,
-  layout = 1,
 }: {
   content: Content
   language: Language
   active: string | null
   setActive: (skill: string | null) => void
-  layout?: 1 | 2 | 3
 }) {
   const proofs = active ? proofsOf(active, content) : null
   const names = skillNames(content)
@@ -401,34 +398,12 @@ export function SkillExplorer({
     return found.projects.length + found.experiences.length + found.guidedLabs.length
   }
   return (
-    <div
-      className={
-        {
-          1: 'grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12',
-          2: 'grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
-          3: 'flex flex-col gap-8',
-        }[layout]
-      }
-    >
-      <div
-        className={
-          {
-            1: 'flex flex-col gap-6',
-            2: 'grid gap-4 md:grid-cols-2',
-            3: 'flex flex-col divide-y divide-slate-200 dark:divide-white/10',
-          }[layout]
-        }
-      >
+    <div className={'flex flex-col gap-8'}>
+      <div className={'flex flex-col divide-y divide-slate-200 dark:divide-white/10'}>
         {content.skills.map((group) => (
           <div
             key={group.id}
-            className={
-              {
-                1: '',
-                2: 'rounded-2xl border border-slate-200 p-5 dark:border-white/10',
-                3: 'grid gap-3 py-5 first:pt-0 md:grid-cols-[14rem_1fr] md:items-baseline',
-              }[layout]
-            }
+            className={'grid gap-3 py-5 first:pt-0 md:grid-cols-[14rem_1fr] md:items-baseline'}
           >
             <h3 className="mb-3 text-lg font-bold text-slate-900 dark:text-white">{group.name}</h3>
             <div className="flex flex-wrap gap-2">
@@ -458,13 +433,7 @@ export function SkillExplorer({
         ))}
       </div>
       <div
-        className={`rounded-2xl border border-slate-200 p-6 dark:border-white/10 ${
-          {
-            1: 'w-full lg:sticky lg:top-24 lg:max-w-lg lg:self-start lg:justify-self-center',
-            2: 'lg:sticky lg:top-24 lg:self-start',
-            3: 'min-h-32 bg-slate-50 dark:bg-white/[0.03]',
-          }[layout]
-        }`}
+        className={`rounded-2xl border border-slate-200 p-6 dark:border-white/10 ${'min-h-32 bg-slate-50 dark:bg-white/[0.03]'}`}
       >
         {!proofs || !active ? (
           <p className="text-base text-slate-500 dark:text-slate-400">
