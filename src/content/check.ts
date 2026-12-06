@@ -10,7 +10,7 @@ export type Problem =
   | { kind: 'missing-translation' | 'duplicate-id'; language: Language; path: string }
   | {
       // broken-reference: `match` is an id that names no Compétence (or no Fiche projet).
-      kind: 'forbidden-term' | 'phone-number' | 'cover-letter' | 'broken-reference'
+      kind: 'forbidden-term' | GenericKind | 'broken-reference'
       language: Language
       path: string
       match: string
@@ -118,7 +118,10 @@ export function parsePrivateTerms(fileText: string): string[] {
     .filter((line) => line !== '')
 }
 
-const genericPatterns: { kind: 'phone-number' | 'cover-letter'; pattern: RegExp }[] = [
+// The problems always looked for, with or without the local list of forbidden terms.
+type GenericKind = 'phone-number' | 'cover-letter' | 'email-address'
+
+const genericPatterns: { kind: GenericKind; pattern: RegExp }[] = [
   {
     kind: 'phone-number',
     // One pattern with two alternatives, so a number is reported once:
@@ -129,6 +132,14 @@ const genericPatterns: { kind: 'phone-number' | 'cover-letter'; pattern: RegExp 
   },
   { kind: 'cover-letter', pattern: /\b(?:cover|motivation)\s+letters?\b/gi },
   { kind: 'cover-letter', pattern: /\blettres?\s+de\s+motivation\b/gi },
+  // A whole address. The site keeps the e-mail split in two (see contact.ts) and joins
+  // it in the browser only, so that robots reading the page source never find it.
+  // Each part of the domain starts with a letter, and it ends in letters (.com, .fr):
+  // "python@3.11" or "logo@2x.png" are not addresses.
+  {
+    kind: 'email-address',
+    pattern: /[\w.+-]+@[a-z][\w-]*(?:\.[a-z][\w-]*)*\.[a-z]{2,}\b/gi,
+  },
 ]
 
 // Every non-empty text of the tree, keyed by its path (e.g. "profile.title").

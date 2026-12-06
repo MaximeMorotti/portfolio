@@ -6,7 +6,9 @@ import { useLanguage } from './language/useLanguage'
 import { About } from './sections/About'
 import { Education } from './sections/Education'
 import { Engagements } from './sections/Engagements'
+import { CvPreviewButton } from './sections/CvPreview'
 import { Experiences } from './sections/Experiences'
+import { Footer } from './sections/Footer'
 import { StylePrototype } from './prototype/StylePrototype'
 import { Home } from './sections/Home'
 import { ProjectPage } from './sections/ProjectPage'
@@ -33,7 +35,16 @@ export default function App({ getContent = getRealContent }: AppProps) {
       {/* PROTOTYPE: in development, the validated style replaces the home page and the Fiche projet (?variant=actuel for the real site). */}
       <PrototypeVariant content={content} language={language} setLanguage={setLanguage} />
       <PrototypeHidden>
-        <header className="fixed top-0 right-0 z-10 p-4">
+        <header className="fixed top-0 right-0 z-10 flex items-center gap-3 p-4">
+          {/* The CV of the Langue d'affichage; the footer offers both. */}
+          <CvPreviewButton
+            cv={content.contact.cvs[language]}
+            name={content.ui.contact.cvs[language]}
+            labels={content.ui.contact}
+            className="rounded-full bg-teal-700 px-3 py-1 text-sm font-semibold text-white hover:bg-teal-800"
+          >
+            {content.ui.contact.headerCv}
+          </CvPreviewButton>
           <LanguageSwitch
             labels={content.ui.languageSwitch}
             language={language}
@@ -70,6 +81,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        <Footer contact={content.contact} labels={content.ui.contact} />
       </PrototypeHidden>
     </BrowserRouter>
   )

@@ -1,3 +1,4 @@
+import { contact } from './contact'
 import { assembleExperiences } from './experiences'
 import { assembleGuidedLabs } from './guidedLabs'
 import { en } from './locales/en'
@@ -10,6 +11,7 @@ import photo from './photo.webp'
 
 export { languages } from './types'
 export type {
+  Contact,
   Content,
   Degree,
   Education,
@@ -53,6 +55,7 @@ function assembleContent(language: Language): Content {
     projects: assembleProjects(projectFiles, language),
     skills: assembleSkills(locale.skills),
     guidedLabs: assembleGuidedLabs(locale.guidedLabs),
+    contact,
   }
 }
 

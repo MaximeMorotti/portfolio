@@ -1,7 +1,21 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import type { Content, Experience, GuidedLab, Language, Project, SkillGroup } from './content'
+import type {
+  Contact,
+  Content,
+  Experience,
+  GuidedLab,
+  Language,
+  Project,
+  SkillGroup,
+} from './content'
+
+// react-pdf draws a PDF with the browser's canvas, which the simulated browser of the
+// tests does not have: the preview is replaced by a line naming the file it would show.
+vi.mock('./sections/PdfViewer', () => ({
+  PdfViewer: ({ url }: { url: string }) => <p>Test preview of {url}</p>,
+}))
 
 // `as const` keeps the exact values ('courseProject', not just any string);
 // `satisfies Partial<Project>` checks the object has the shape of part of a Project.
@@ -62,6 +76,18 @@ const skillGroups = (names: Record<string, string>): SkillGroup[] =>
     name: names[group],
     skills: skills.map((skill) => ({ id: skill, name: names[skill] })),
   }))
+
+// The e-mail is split in two, as in the real content: the page must never hold it whole
+// before the Visiteur reaches for it.
+const testContact: Contact = {
+  email: { user: 'ada', domain: 'example.com' },
+  linkedinUrl: 'https://example.com/linkedin',
+  githubUrl: 'https://example.com/github',
+  cvs: {
+    en: { url: '/cv-en.pdf', fileName: 'Ada_CV_EN.pdf' },
+    fr: { url: '/cv-fr.pdf', fileName: 'Ada_CV_FR.pdf' },
+  },
+}
 
 const testContent: Record<Language, Content> = {
   en: {
@@ -168,6 +194,7 @@ const testContent: Record<Language, Content> = {
       docker: 'Docker',
     }),
     guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'Test lab' }],
+    contact: testContact,
     ui: {
       languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } },
       about: { heading: 'Test about' },
@@ -204,6 +231,20 @@ const testContent: Record<Language, Content> = {
         intro: 'Test skills intro',
         experience: 'Test experience kind',
         guidedLab: 'Test guided lab',
+      },
+      contact: {
+        heading: 'Test contact',
+        email: 'Test e-mail',
+        linkedin: 'Test LinkedIn',
+        github: 'Test GitHub',
+        cvHeading: 'Test CVs',
+        cvs: { en: 'Test CV in English', fr: 'Test CV in French' },
+        preview: 'Test preview',
+        download: 'Test download',
+        close: 'Test close',
+        loading: 'Test loading',
+        previewError: 'Test preview error',
+        headerCv: 'Test CV',
       },
     },
   },
@@ -311,6 +352,7 @@ const testContent: Record<Language, Content> = {
       docker: 'Docker',
     }),
     guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'TP de test' }],
+    contact: testContact,
     ui: {
       languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } },
       about: { heading: 'À propos de test' },
@@ -347,6 +389,20 @@ const testContent: Record<Language, Content> = {
         intro: 'Intro des compétences de test',
         experience: 'Expérience de test',
         guidedLab: 'TP guidé de test',
+      },
+      contact: {
+        heading: 'Contact de test',
+        email: 'E-mail de test',
+        linkedin: 'LinkedIn de test',
+        github: 'GitHub de test',
+        cvHeading: 'CV de test',
+        cvs: { en: 'CV de test en anglais', fr: 'CV de test en français' },
+        preview: 'Aperçu de test',
+        download: 'Téléchargement de test',
+        close: 'Fermer de test',
+        loading: 'Chargement de test',
+        previewError: "Erreur d'aperçu de test",
+        headerCv: 'CV court de test',
       },
     },
   },
@@ -767,5 +823,91 @@ describe('Compétences', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Beta' })).toBeInTheDocument()
     // The new Fiche starts with its Compétences closed.
     expect(screen.getByRole('button', { name: 'Python' })).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+describe('the footer: contact and CVs', () => {
+  const footer = () => screen.getByRole('contentinfo')
+
+  it.each(['/', '/projects/alpha'])('is on every page (%s)', (path) => {
+    renderSite(path)
+
+    expect(within(footer()).getByRole('link', { name: 'Test LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://example.com/linkedin',
+    )
+    expect(within(footer()).getByRole('link', { name: 'Test GitHub' })).toHaveAttribute(
+      'href',
+      'https://example.com/github',
+    )
+    expect(within(footer()).getByRole('link', { name: 'Test e-mail' })).toBeInTheDocument()
+    expect(
+      within(footer()).getByRole('button', { name: 'Test preview Test CV in English' }),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps the e-mail address out of the page until the Visiteur reaches for it', async () => {
+    renderSite()
+
+    // Robots read the page source without interacting: nothing to collect there.
+    expect(document.body.innerHTML).not.toContain('ada@example.com')
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull()
+
+    const email = within(footer()).getByRole('link', { name: 'Test e-mail' })
+    // jsdom cannot open a mail app: the click stops at the page, after the site handled it.
+    document.addEventListener('click', (event) => event.preventDefault(), { once: true })
+    await userEvent.click(email)
+
+    expect(email).toHaveAttribute('href', 'mailto:ada@example.com')
+    // Shown too, for a Visiteur who would rather copy it.
+    expect(email).toHaveTextContent('ada@example.com')
+  })
+
+  it("offers both CVs to download whatever the Langue d'affichage", async () => {
+    renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+
+    const english = within(footer()).getByRole('link', {
+      name: 'Téléchargement de test CV de test en anglais',
+    })
+    expect(english).toHaveAttribute('href', '/cv-en.pdf')
+    expect(english).toHaveAttribute('download', 'Ada_CV_EN.pdf')
+    const french = within(footer()).getByRole('link', {
+      name: 'Téléchargement de test CV de test en français',
+    })
+    expect(french).toHaveAttribute('href', '/cv-fr.pdf')
+    expect(french).toHaveAttribute('download', 'Ada_CV_FR.pdf')
+  })
+
+  it('previews a CV in a modal window, with its download, before closing it', async () => {
+    renderSite()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(
+      within(footer()).getByRole('button', { name: 'Test preview Test CV in French' }),
+    )
+
+    const dialog = screen.getByRole('dialog', { name: 'Test CV in French' })
+    expect(await within(dialog).findByText('Test preview of /cv-fr.pdf')).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: /Test download/ })).toHaveAttribute(
+      'href',
+      '/cv-fr.pdf',
+    )
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Test close' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it("opens the CV of the Langue d'affichage from the header", async () => {
+    renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'Test CV' }))
+    expect(screen.getByRole('dialog', { name: 'Test CV in English' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+    await userEvent.click(screen.getByRole('button', { name: 'CV court de test' }))
+    expect(screen.getByRole('dialog', { name: 'CV de test en français' })).toBeInTheDocument()
   })
 })

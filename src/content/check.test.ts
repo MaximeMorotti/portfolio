@@ -241,6 +241,35 @@ describe('content check', () => {
       { kind: 'cover-letter', language: 'fr', path: 'note', match: 'lettre de motivation' },
     ])
   })
+
+  // The site joins the e-mail address in the browser only (see contact.ts): written
+  // whole in a content file, it would be readable by robots scanning the page source.
+  it('always reports an e-mail address written in full', () => {
+    const email = { user: 'ada.example', domain: 'mail.example.com' }
+    const problems = checkContent({
+      en: { email, note: 'Write to ada.example@mail.example.com today' },
+      fr: { email, note: 'Écrivez-moi' },
+    })
+
+    // The address split in two parts is fine.
+    expect(problems).toEqual([
+      {
+        kind: 'email-address',
+        language: 'en',
+        path: 'note',
+        match: 'ada.example@mail.example.com',
+      },
+    ])
+  })
+
+  it('does not mistake a version tag or an image name for an e-mail address', () => {
+    const problems = checkContent({
+      en: { note: 'Built with python@3.11 and node@20.x, logo@2x.png' },
+      fr: { note: 'Fait avec python@3.11 et node@20.x, logo@2x.png' },
+    })
+
+    expect(problems).toEqual([])
+  })
 })
 
 describe('local forbidden list file', () => {

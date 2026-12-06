@@ -188,5 +188,20 @@ export const fr: LocaleContent = {
       experience: 'Expérience',
       guidedLab: 'TP guidé',
     },
+    contact: {
+      heading: 'Contact',
+      email: 'E-mail',
+      linkedin: 'LinkedIn',
+      github: 'GitHub',
+      cvHeading: 'CV',
+      cvs: { en: 'CV en anglais', fr: 'CV en français' },
+      preview: 'Aperçu',
+      download: 'Télécharger',
+      close: 'Fermer',
+      loading: "Chargement de l'aperçu…",
+      previewError:
+        "L'aperçu ne peut pas s'afficher ici. Vous pouvez quand même télécharger le CV.",
+      headerCv: 'CV',
+    },
   },
 }
