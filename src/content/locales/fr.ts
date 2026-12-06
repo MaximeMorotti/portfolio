@@ -12,7 +12,6 @@ export const fr: LocaleContent = {
       "Je cherche un stage de fin d'études de 6 mois à partir de février 2027 · mobile à l'international",
     photoAlt: 'Portrait de Maxime Morotti',
   },
-  // Brouillon écrit à partir des CV : à valider par Maxime.
   about: [
     "Je suis élève ingénieur en dernière année à l'EPF, à Montpellier, en majeure Data Engineering. Pendant mon stage chez NTICO, j'ai conçu et livré seul un système multi-agents LLM, de l'architecture de données jusqu'à un outil interne utilisé par l'entreprise.",
     "Ce que je préfère, c'est transformer des problèmes complexes en outils simples et utiles. Plus de 15 ans de judo en compétition m'ont rendu rigoureux et persévérant, et l'enseignement du judo comme le bénévolat m'ont donné un vrai esprit d'équipe.",

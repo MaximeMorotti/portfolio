@@ -12,7 +12,6 @@ export const en: LocaleContent = {
       'Looking for a 6-month end-of-studies internship from February 2027 · open to international relocation',
     photoAlt: 'Portrait of Maxime Morotti',
   },
-  // Draft written from the CVs: to be validated by Maxime.
   about: [
     'I am a final-year engineering student in the Data Engineering major at EPF, in Montpellier. During my internship at NTICO, I designed and delivered an LLM multi-agent system on my own, from the data architecture to an internal tool the company now uses.',
     'What I enjoy most is turning complex problems into simple, useful tools. Over 15 years of competitive judo made me rigorous and persistent, and teaching judo and volunteering gave me a real team spirit.',
