@@ -1,4 +1,6 @@
-// PROTOTYPE — la Fiche projet validée par Maxime, sur /projects/<id>, sur 80 % de la
+// Style FINAL, validé par Maxime : c'est le site qu'il voit avec npm run dev (ADR 0003).
+// Toute fonction visible s'y branche (composant de src/sections/, textes dans src/content/).
+// La Fiche projet validée par Maxime, sur /projects/<id>, sur 80 % de la
 // largeur d'un écran de PC.
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'

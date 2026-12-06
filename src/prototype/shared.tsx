@@ -1,6 +1,7 @@
-/* eslint-disable react-refresh/only-export-components -- PROTOTYPE jetable */
-// PROTOTYPE jetable (branche prototype/style-portfolio) : ne pas fusionner dans main.
-// Les textes en dur ici (libellés, chiffres clés) iront dans src/content/ si le style est retenu.
+/* eslint-disable react-refresh/only-export-components -- style final, à réécrire (#13) */
+// Style FINAL, validé par Maxime : c'est le site qu'il voit avec npm run dev (ADR 0003).
+// Toute fonction visible s'y branche (composant de src/sections/, textes dans src/content/).
+// Les textes encore en dur ici (libellés, chiffres clés) iront dans src/content/ (issue #13).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { proofsOf, type Content, type Experience, type Language, type Project } from '../content'

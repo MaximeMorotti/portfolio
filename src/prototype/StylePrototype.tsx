@@ -1,6 +1,7 @@
-// PROTOTYPE (branche prototype/style-portfolio) : le style validé par Maxime, l'accueil
-// « Final » et sa Fiche projet. Affiché par défaut en développement ; ?variant=actuel
-// montre le site actuel.
+// Style FINAL, validé par Maxime : c'est le site qu'il voit avec npm run dev (ADR 0003).
+// Toute fonction visible s'y branche (composant de src/sections/, textes dans src/content/).
+// L'accueil « Final » et sa Fiche projet, affichés par défaut en développement ;
+// ?variant=actuel montre l'ANCIEN habillage de src/sections/ (nom historique).
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 import type { Content, Language } from '../content'

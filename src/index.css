@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* PROTOTYPE (branche prototype/style-portfolio) : thème sombre piloté par une classe,
+/* Style final validé (src/prototype/, ADR 0003) : thème sombre piloté par une classe,
    et apparition du nom lettre par lettre. */
 @custom-variant dark (&:where(.dark, .dark *));
 

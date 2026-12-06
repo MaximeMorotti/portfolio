@@ -1,4 +1,6 @@
-// PROTOTYPE jetable — Accueil « Final » (ex-F) : l'accueil (gros nom, photo, bandeau de
+// Style FINAL, validé par Maxime : c'est le site qu'il voit avec npm run dev (ADR 0003).
+// Toute fonction visible s'y branche (composant de src/sections/, textes dans src/content/).
+// Accueil « Final » (ex-F) : l'accueil (gros nom, photo, bandeau de
 // chiffres), puis le contenu avec la colonne fixe à gauche, dans l'ordre choisi par Maxime :
 // À propos, Expériences, Formation, Compétences, Projets, Engagements.
 // Validé par Maxime : la Formation en cartes, les Compétences sur toute la largeur.

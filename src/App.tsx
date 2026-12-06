@@ -32,7 +32,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
   return (
     <BrowserRouter>
       <ScrollOnNavigate />
-      {/* PROTOTYPE: in development, the validated style replaces the home page and the Fiche projet (?variant=actuel for the real site). */}
+      {/* In development, the validated style (the final look) replaces the home page and the Fiche projet. ?variant=actuel shows the OLD look of src/sections/. */}
       <PrototypeVariant content={content} language={language} setLanguage={setLanguage} />
       <PrototypeHidden>
         <header className="fixed top-0 right-0 z-10 flex items-center gap-3 p-4">
@@ -88,7 +88,8 @@ export default function App({ getContent = getRealContent }: AppProps) {
   )
 }
 
-// PROTOTYPE (branche prototype/style-portfolio) — à retirer avant toute fusion dans main.
+// The validated style (src/prototype/) is the site Maxime sees in development (ADR 0003).
+// It goes away once rewritten into src/sections/ (issue #13).
 function useShowPrototype() {
   const [params] = useSearchParams()
   const { pathname } = useLocation()
