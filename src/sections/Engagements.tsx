@@ -1,4 +1,5 @@
 import type { Engagement, Interest, UiLabels } from '../content'
+import { Section } from './Section'
 
 type EngagementsProps = {
   engagements: Engagement[]
@@ -6,52 +7,40 @@ type EngagementsProps = {
   labels: UiLabels['engagements']
 }
 
-// The Engagements (volunteering) and the interests, in two separate lists:
-// an Engagement is a commitment, an interest is a hobby.
+// The Engagements (volunteering) in cards, the interests in a list beside them.
+// The two lists are named for screen readers, since they have no visible title.
 export function Engagements({ engagements, interests, labels }: EngagementsProps) {
   return (
-    <section
-      id="engagements"
-      aria-labelledby="engagements-heading"
-      className="mx-auto max-w-5xl px-6 py-16"
-    >
-      <h2 id="engagements-heading" className="mb-8 text-3xl font-bold text-teal-900">
-        {labels.heading}
-      </h2>
-
+    <Section id="engagements" index="06" heading={labels.heading}>
       <div className="grid gap-10 md:grid-cols-2">
-        <div>
-          <h3 id="volunteering-heading" className="mb-4 text-xl font-bold text-teal-900">
-            {labels.engagements}
-          </h3>
-          <ul aria-labelledby="volunteering-heading" className="flex flex-col gap-4">
-            {engagements.map((engagement) => (
-              <li key={engagement.id} className="rounded-2xl border border-teal-100 p-5">
-                <p className="font-bold text-teal-900">{engagement.role}</p>
-                <p className="font-semibold text-teal-700">
-                  {[engagement.organisation, engagement.place].filter(Boolean).join(' · ')}
-                </p>
-                <p className="text-sm text-slate-600">{engagement.period}</p>
-                <p className="mt-2 text-slate-700">{engagement.description}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h3 id="interests-heading" className="mb-4 text-xl font-bold text-teal-900">
-            {labels.interests}
-          </h3>
-          <ul aria-labelledby="interests-heading" className="flex flex-col gap-3">
-            {interests.map((interest) => (
-              <li key={interest.id} className="text-slate-700">
-                <span className="font-semibold text-teal-900">{interest.name}</span>
-                {interest.detail && <> · {interest.detail}</>}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul aria-label={labels.engagements} className="flex flex-col gap-4">
+          {engagements.map((engagement) => (
+            <li
+              key={engagement.id}
+              className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.03]"
+            >
+              <p className="font-mono text-xs text-teal-600 dark:text-teal-300">
+                {engagement.period}
+              </p>
+              <h3 className="mt-1 font-bold text-slate-900 dark:text-white">{engagement.role}</h3>
+              <p className="text-sm text-slate-500">
+                {[engagement.organisation, engagement.place].filter(Boolean).join(' · ')}
+              </p>
+              <p className="mt-2 text-sm">{engagement.description}</p>
+            </li>
+          ))}
+        </ul>
+        <ul aria-label={labels.interests} className="flex flex-col gap-3">
+          {interests.map((interest) => (
+            <li key={interest.id} className="border-b border-slate-200 pb-3 dark:border-white/10">
+              <span className="font-semibold text-slate-900 dark:text-white">{interest.name}</span>
+              {interest.detail && (
+                <span className="block text-sm text-slate-500">{interest.detail}</span>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
+    </Section>
   )
 }

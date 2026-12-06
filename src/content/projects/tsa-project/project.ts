@@ -10,6 +10,7 @@ const project: ProjectData = {
   stack: ['pandas', 'NumPy', 'SciPy', 'statsmodels', 'Prophet', 'Matplotlib', 'Jupyter'],
   repositoryUrl: 'https://github.com/MaximeMorotti/TSA-project',
   // Charts from the repository, with English labels: one file for both languages.
+  imagesBeside: true,
   images: [
     { id: 'series', src: series },
     { id: 'forecast', src: forecast },

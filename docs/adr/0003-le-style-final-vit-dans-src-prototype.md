@@ -1,6 +1,8 @@
 # 0003 — Le style final vit dans `src/prototype/` jusqu'à sa réécriture
 
-Date : 2026-12-06 · Statut : accepté
+Date : 2026-12-06 · Statut : remplacé le 2026-12-06
+
+> **Remplacé** : le même jour, Maxime a demandé de supprimer l'ancien habillage. Le style validé a été réécrit dans `src/sections/` (textes dans `src/content/`), `src/prototype/` et `?variant=` ont été supprimés. Il n'y a plus qu'un habillage, celui que montrent `npm run dev` et les tests. Cette décision reste pour l'historique.
 
 ## Contexte
 

@@ -8,10 +8,26 @@ export const fr: LocaleContent = {
   profile: {
     name: 'Maxime Morotti',
     title: 'Data & AI Engineer',
-    lookingFor:
-      "Je cherche un stage de fin d'études de 6 mois à partir de février 2027 · mobile à l'international",
+    lookingFor: "Stage de 6 mois · février 2027 · mobile à l'international",
     photoAlt: 'Portrait de Maxime Morotti',
   },
+  highlights: [
+    {
+      id: 'degree',
+      value: "Diplôme d'ingénieur",
+      detail: 'Master Data & IA · EPF',
+      href: 'https://www.epf.fr/formations/majeure-data-and-ai',
+    },
+    {
+      id: 'experience',
+      value: '4 mois',
+      label: "d'expérience en data & IA",
+      detail: '6 mois en ingénierie, avec Colas',
+      href: '#experience',
+    },
+    { id: 'toeic', value: '925', label: 'au TOEIC' },
+    { id: 'judo', value: '15+', label: 'ans de judo en compétition' },
+  ],
   about: [
     "Je suis élève ingénieur en dernière année à l'EPF, à Montpellier, en majeure Data Engineering. Pendant mon stage chez NTICO, j'ai conçu et livré seul un système multi-agents LLM, de l'architecture de données jusqu'à un outil interne utilisé par l'entreprise.",
     "Ce que je préfère, c'est transformer des problèmes complexes en outils simples et utiles. Plus de 15 ans de judo en compétition m'ont rendu rigoureux et persévérant, et l'enseignement du judo comme le bénévolat m'ont donné un vrai esprit d'équipe.",
@@ -144,6 +160,15 @@ export const fr: LocaleContent = {
     mathutrice: { name: 'MATHutrice (fork)' },
   },
   ui: {
+    topBar: {
+      title: 'Portfolio',
+      darkTheme: 'Thème sombre',
+      menu: 'Menu',
+      sections: 'Sections',
+    },
+    home: {
+      seeProjects: 'Voir mes projets',
+    },
     languageSwitch: {
       label: "Langue d'affichage",
       options: { en: 'EN', fr: 'FR' },
@@ -157,6 +182,7 @@ export const fr: LocaleContent = {
     },
     engagements: {
       heading: "Engagements et centres d'intérêt",
+      navLabel: 'Engagements',
       engagements: 'Engagements bénévoles',
       interests: "Centres d'intérêt",
     },
@@ -181,10 +207,17 @@ export const fr: LocaleContent = {
       repository: 'Voir le code',
       codeNotPublic: 'Code non public',
       backHome: "Retour à l'accueil",
+      skillCount: 'compétences',
+      alsoProvenBy: 'Aussi prouvée par',
+      onlyHere: 'Prouvée par ce seul projet pour l’instant.',
+      previous: 'Projet précédent',
+      next: 'Projet suivant',
     },
     skills: {
       heading: 'Compétences',
-      intro: "Cliquez sur une compétence pour voir les projets et expériences où je l'ai utilisée.",
+      intro: 'Survolez ou touchez une compétence pour voir ce qui la prouve.',
+      provenBy: 'Prouvée par',
+      noProof: 'Sur le CV, pas encore de projet sur le site.',
       experience: 'Expérience',
       guidedLab: 'TP guidé',
     },

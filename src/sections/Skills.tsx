@@ -1,38 +1,99 @@
-import { proofsOf, type Content } from '../content'
-import { SkillProofs } from './SkillProofs'
+import { useId } from 'react'
+import { proofCount, proofsOf, type Content } from '../content'
+import { ProofList } from './ProofList'
+import { Section } from './Section'
 
 type SkillsProps = {
   content: Content
+  // The Compétence whose proofs are shown, or none. The home page keeps it, so that
+  // the project cards that prove it can stand out too.
+  active: string | null
+  setActive: (skill: string | null) => void
 }
 
-// The Compétences by group, as on the CV. No level, no gauge: each Compétence opens
-// the Projets vitrine, Expériences and TP guidés that prove it.
-export function Skills({ content }: SkillsProps) {
+// One row per group of Compétences, over the full width; pointing at one (mouse,
+// keyboard focus or tap) shows what proves it in the band below. No level, no gauge.
+export function Skills({ content, active, setActive }: SkillsProps) {
   const labels = content.ui.skills
+  const bandId = useId()
+  const skills = content.skills.flatMap((group) => group.skills)
+  const activeSkill = skills.find((skill) => skill.id === active)
+  const proofs = activeSkill ? proofsOf(activeSkill.id, content) : null
+
   return (
-    <section id="skills" aria-labelledby="skills-heading" className="mx-auto max-w-5xl px-6 py-16">
-      <h2 id="skills-heading" className="mb-2 text-3xl font-bold text-teal-900">
-        {labels.heading}
-      </h2>
-      <p className="mb-8 text-slate-600">{labels.intro}</p>
-      <div className="grid gap-8 sm:grid-cols-2">
-        {content.skills.map((group) => (
-          <div key={group.id}>
-            <h3 className="mb-3 text-lg font-bold text-teal-900">{group.name}</h3>
-            <ul className="flex flex-col gap-2">
-              {group.skills.map((skill) => (
-                <li key={skill.id}>
-                  <SkillProofs
-                    skill={skill}
-                    proofs={proofsOf(skill.id, content)}
-                    labels={content.ui}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <Section id="skills" index="04" heading={labels.heading}>
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col divide-y divide-slate-200 dark:divide-white/10">
+          {content.skills.map((group) => (
+            <div
+              key={group.id}
+              className="grid gap-3 py-5 first:pt-0 md:grid-cols-[14rem_1fr] md:items-baseline"
+            >
+              <h3 className="mb-3 text-lg font-bold text-slate-900 dark:text-white">
+                {group.name}
+              </h3>
+              <ul className="flex flex-wrap gap-2">
+                {group.skills.map((skill) => {
+                  const count = proofCount(proofsOf(skill.id, content))
+                  // With no proof, plain text: nothing is claimed that cannot be checked.
+                  if (count === 0)
+                    return (
+                      <li
+                        key={skill.id}
+                        title={labels.noProof}
+                        className="rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-base text-slate-500 dark:border-white/15"
+                      >
+                        {skill.name}
+                      </li>
+                    )
+                  const isActive = skill.id === active
+                  return (
+                    <li key={skill.id}>
+                      {/* aria-expanded and aria-controls tell screen readers that the
+                          button opens the band of proofs. */}
+                      <button
+                        type="button"
+                        aria-expanded={isActive}
+                        aria-controls={bandId}
+                        onMouseEnter={() => setActive(skill.id)}
+                        onFocus={() => setActive(skill.id)}
+                        onClick={() => setActive(skill.id)}
+                        className={`rounded-full border px-3.5 py-1.5 text-base transition duration-200 ${
+                          isActive
+                            ? 'scale-105 border-teal-500 bg-teal-500 text-white dark:text-slate-950'
+                            : 'border-teal-600/30 text-slate-800 hover:border-teal-500 dark:border-teal-400/30 dark:text-slate-200'
+                        }`}
+                      >
+                        {skill.name}
+                        {/* The number of proofs, for the eye; the band gives them to screen readers. */}
+                        <span aria-hidden="true" className="ml-1.5 text-xs opacity-60">
+                          {count}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div
+          id={bandId}
+          className="min-h-32 rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-white/10 dark:bg-white/[0.03]"
+        >
+          {activeSkill && proofs ? (
+            <>
+              <p className="mb-3 text-base text-slate-500 dark:text-slate-400">
+                {labels.provenBy}{' '}
+                <strong className="text-teal-600 dark:text-teal-300">{activeSkill.name}</strong>
+              </p>
+              <ProofList proofs={proofs} skillName={activeSkill.name} labels={content.ui} />
+            </>
+          ) : (
+            <p className="text-base text-slate-500 dark:text-slate-400">{labels.intro}</p>
+          )}
+        </div>
       </div>
-    </section>
+    </Section>
   )
 }

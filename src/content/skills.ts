@@ -78,3 +78,12 @@ export function proofsOf<P extends Proof, E extends Proof, L extends Proof>(
     guidedLabs: content.guidedLabs.filter(uses),
   }
 }
+
+// How many entries prove a Compétence, all kinds together.
+export function proofCount(proofs: {
+  projects: unknown[]
+  experiences: unknown[]
+  guidedLabs: unknown[]
+}) {
+  return proofs.projects.length + proofs.experiences.length + proofs.guidedLabs.length
+}

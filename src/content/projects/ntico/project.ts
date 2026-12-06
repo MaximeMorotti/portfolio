@@ -11,6 +11,7 @@ const project: ProjectData = {
   // No repositoryUrl: the code belongs to NTICO and is not public.
   // No screenshot or logo either (no written agreement from the company): the
   // architecture is redrawn, one file per language since the diagram has words in it.
+  imagesBeside: true,
   images: [{ id: 'architecture', src: { en: architectureEn, fr: architectureFr } }],
 }
 

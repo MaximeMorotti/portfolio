@@ -20,7 +20,7 @@ export type PageMeta = {
 export type ProfileText = {
   name: string
   title: string
-  // One line on the position Maxime is looking for.
+  // One short line on the position Maxime is looking for (the badge above his name).
   lookingFor: string
   // The description of the photo, for screen readers.
   photoAlt: string
@@ -28,6 +28,18 @@ export type ProfileText = {
 
 export type Profile = Omit<ProfileText, 'photoAlt'> & {
   photo: { src: string; alt: string }
+}
+
+// A key fact of the grey band under the home page header: "925 · TOEIC score".
+export type Highlight = {
+  id: string
+  // The big text: "925", "Engineering degree".
+  value: string
+  label?: string
+  // A second line; with `href`, the whole fact is a link and this line is coloured like one.
+  detail?: string
+  // A web address, or "#experience" for a section of the page.
+  href?: string
 }
 
 // A diploma, newest first. `place` is optional (`?`): a line can leave it out.
@@ -87,6 +99,20 @@ export type Contact = {
 
 // Interface labels (buttons, menus): translated like the rest of the content.
 export type UiLabels = {
+  // The bar at the top of every page.
+  topBar: {
+    // The title in the middle, a link to the top of the home page.
+    title: string
+    // The button that switches between the light and dark themes.
+    darkTheme: string
+    // The menu button of small screens, and the list of sections it opens.
+    menu: string
+    sections: string
+  }
+  home: {
+    // The button of the header that leads to the Projects section.
+    seeProjects: string
+  }
   languageSwitch: {
     label: string
     // Record<Language, string>: an object with exactly one text per language ('en' and 'fr').
@@ -102,6 +128,8 @@ export type UiLabels = {
   }
   engagements: {
     heading: string
+    // The shorter name of the section in the list of sections.
+    navLabel: string
     engagements: string
     interests: string
   }
@@ -127,11 +155,23 @@ export type UiLabels = {
     repository: string
     codeNotPublic: string
     backHome: string
+    // The grey band of a Fiche projet: "6 skills".
+    skillCount: string
+    // Under a Compétence of a Fiche projet: the other proofs, or none.
+    alsoProvenBy: string
+    onlyHere: string
+    // The links to the neighbouring Fiches, at the bottom.
+    previous: string
+    next: string
   }
   skills: {
     heading: string
-    // One sentence telling the Visiteur to click a Compétence to see its proofs.
+    // One sentence telling the Visiteur to point at a Compétence to see its proofs.
     intro: string
+    // Above the proofs of the chosen Compétence: "Proven by Python".
+    provenBy: string
+    // A Compétence on the CV that no project of the site proves yet.
+    noProof: string
     // The nature of a proof that is not a Projet vitrine.
     experience: string
     guidedLab: string
@@ -170,6 +210,8 @@ export type LocaleContent = {
   profile: ProfileText
   // The About text, one paragraph per entry, in Maxime's own voice.
   about: string[]
+  // The key facts of the grey band under the home page header.
+  highlights: Highlight[]
   education: Education
   engagements: Engagement[]
   interests: Interest[]

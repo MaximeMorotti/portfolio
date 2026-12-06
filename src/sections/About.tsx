@@ -1,23 +1,19 @@
-import type { UiLabels } from '../content'
+import { Section } from './Section'
 
 type AboutProps = {
   paragraphs: string[]
-  labels: UiLabels['about']
+  heading: string
 }
 
-// A short text in Maxime's own voice.
-export function About({ paragraphs, labels }: AboutProps) {
+// The About text, in Maxime's own voice.
+export function About({ paragraphs, heading }: AboutProps) {
   return (
-    <section id="about" aria-labelledby="about-heading" className="mx-auto max-w-3xl px-6 py-16">
-      <h2 id="about-heading" className="mb-6 text-3xl font-bold text-teal-900">
-        {labels.heading}
-      </h2>
-      <div className="flex flex-col gap-4 text-lg text-slate-700">
-        {/* The index as key: the paragraphs never change order. */}
+    <Section id="about" index="01" heading={heading}>
+      <div className="flex max-w-6xl flex-col gap-4 text-lg leading-relaxed">
         {paragraphs.map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
       </div>
-    </section>
+    </Section>
   )
 }

@@ -99,6 +99,15 @@ const testContent: Record<Language, Content> = {
       photo: { src: '/ada.webp', alt: 'Test portrait' },
     },
     about: ['Test about first', 'Test about second'],
+    highlights: [
+      { id: 'toeic', value: '925', label: 'Test TOEIC' },
+      {
+        id: 'school',
+        value: 'Test degree',
+        detail: 'Test school link',
+        href: 'https://example.com/school',
+      },
+    ],
     education: {
       degrees: [
         {
@@ -196,11 +205,19 @@ const testContent: Record<Language, Content> = {
     guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'Test lab' }],
     contact: testContact,
     ui: {
+      topBar: {
+        title: 'Test portfolio',
+        darkTheme: 'Test dark theme',
+        menu: 'Test menu',
+        sections: 'Test sections',
+      },
+      home: { seeProjects: 'Test see my projects' },
       languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } },
       about: { heading: 'Test about' },
       education: { heading: 'Test education', languages: 'Test languages' },
       engagements: {
         heading: 'Test engagements and interests',
+        navLabel: 'Test engagements nav',
         engagements: 'Test volunteering',
         interests: 'Test interests',
       },
@@ -225,10 +242,17 @@ const testContent: Record<Language, Content> = {
         repository: 'Test see the code',
         codeNotPublic: 'Test code not public',
         backHome: 'Test back home',
+        skillCount: 'test skills',
+        alsoProvenBy: 'Test also proven by',
+        onlyHere: 'Test only here',
+        previous: 'Test previous project',
+        next: 'Test next project',
       },
       skills: {
         heading: 'Test skills',
         intro: 'Test skills intro',
+        provenBy: 'Test proven by',
+        noProof: 'Test no proof yet',
         experience: 'Test experience kind',
         guidedLab: 'Test guided lab',
       },
@@ -259,6 +283,15 @@ const testContent: Record<Language, Content> = {
       photo: { src: '/ada.webp', alt: 'Portrait de test' },
     },
     about: ['Premier À propos de test', 'Second À propos de test'],
+    highlights: [
+      { id: 'toeic', value: '925', label: 'TOEIC de test' },
+      {
+        id: 'school',
+        value: 'Diplôme de test',
+        detail: "Lien d'école de test",
+        href: 'https://example.com/school',
+      },
+    ],
     education: {
       degrees: [
         {
@@ -356,11 +389,19 @@ const testContent: Record<Language, Content> = {
     guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'TP de test' }],
     contact: testContact,
     ui: {
+      topBar: {
+        title: 'Portfolio de test',
+        darkTheme: 'Thème sombre de test',
+        menu: 'Menu de test',
+        sections: 'Sections de test',
+      },
+      home: { seeProjects: 'Voir mes projets de test' },
       languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } },
       about: { heading: 'À propos de test' },
       education: { heading: 'Formation de test', languages: 'Langues de test' },
       engagements: {
         heading: 'Engagements et intérêts de test',
+        navLabel: 'Engagements de test',
         engagements: 'Bénévolat de test',
         interests: 'Intérêts de test',
       },
@@ -385,10 +426,17 @@ const testContent: Record<Language, Content> = {
         repository: 'Voir le code de test',
         codeNotPublic: 'Code de test non public',
         backHome: "Retour à l'accueil de test",
+        skillCount: 'compétences de test',
+        alsoProvenBy: 'Aussi prouvée par de test',
+        onlyHere: 'Seulement ici de test',
+        previous: 'Projet précédent de test',
+        next: 'Projet suivant de test',
       },
       skills: {
         heading: 'Compétences de test',
         intro: 'Intro des compétences de test',
+        provenBy: 'Prouvée par de test',
+        noProof: 'Pas encore de preuve de test',
         experience: 'Expérience de test',
         guidedLab: 'TP guidé de test',
       },
@@ -480,6 +528,47 @@ describe('the site', () => {
 })
 
 describe('the header and the profile sections', () => {
+  it('shows the key facts under the header, a fact with an address being a link', () => {
+    renderSite()
+
+    expect(screen.getByText('925')).toBeInTheDocument()
+    expect(screen.getByText('Test TOEIC')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Test degree.*Test school link/ })).toHaveAttribute(
+      'href',
+      'https://example.com/school',
+    )
+  })
+
+  it('lists the sections in the order Maxime chose, each leading to its section', () => {
+    renderSite()
+
+    const nav = screen.getByRole('navigation', { name: 'Test sections' })
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Test about', '#about'],
+      ['Test experience', '#experience'],
+      ['Test education', '#education'],
+      ['Test skills', '#skills'],
+      ['Test projects', '#projects'],
+      ['Test engagements nav', '#engagements'],
+    ])
+  })
+
+  it('switches to the dark theme and back', async () => {
+    renderSite()
+    const theme = screen.getByRole('button', { name: 'Test dark theme' })
+    expect(theme).toHaveAttribute('aria-pressed', 'false')
+
+    await userEvent.click(theme)
+    expect(theme).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(theme)
+    expect(theme).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('shows the photo and what Maxime is looking for at the top of the page', () => {
     renderSite()
 
@@ -573,9 +662,9 @@ describe('Projets vitrine', () => {
     const section = screen.getByRole('region', { name: 'Test projects' })
     const cards = within(section).getAllByRole('link')
     expect(cards).toHaveLength(2)
-    expect(within(cards[0]).getByText('Alpha')).toBeInTheDocument()
+    expect(within(cards[0]).getByRole('heading', { name: 'Alpha' })).toBeInTheDocument()
     expect(within(cards[0]).getByText('Test course project')).toBeInTheDocument()
-    expect(within(cards[1]).getByText('Beta')).toBeInTheDocument()
+    expect(within(cards[1]).getByRole('heading', { name: 'Beta' })).toBeInTheDocument()
     expect(within(cards[1]).getByText('Test internship')).toBeInTheDocument()
   })
 
@@ -807,9 +896,9 @@ describe('Compétences', () => {
     renderSite('/projects/alpha')
     const skills = screen.getByRole('list', { name: 'Test skills used' })
 
-    // RAG is proven by Alpha alone: nothing else to show, so no button.
-    expect(within(skills).getByText('RAG')).toBeInTheDocument()
-    expect(within(skills).queryByRole('button', { name: 'RAG' })).not.toBeInTheDocument()
+    // RAG is proven by Alpha alone: the Fiche says so.
+    await userEvent.click(within(skills).getByRole('button', { name: 'RAG' }))
+    expect(screen.getByText('Test only here')).toBeInTheDocument()
 
     await userEvent.click(within(skills).getByRole('button', { name: 'Python' }))
 
@@ -903,21 +992,24 @@ describe('the footer: contact and CVs', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  // The header and the side column both have the button: the first one is enough here.
+  const cvButton = (name: string) => screen.getAllByRole('button', { name })[0]
+
   it("opens the CV of the Langue d'affichage from the header", async () => {
     renderSite()
-    await userEvent.click(screen.getByRole('button', { name: 'Test CV' }))
+    await userEvent.click(cvButton('Test CV'))
     expect(screen.getByRole('dialog', { name: 'Test CV in English' })).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'FR' }))
-    await userEvent.click(screen.getByRole('button', { name: 'CV court de test' }))
+    await userEvent.click(cvButton('CV court de test'))
     expect(screen.getByRole('dialog', { name: 'CV de test en français' })).toBeInTheDocument()
   })
 
   it('lets the Visiteur pick the other version of the CV, with a warning', async () => {
     renderSite()
-    await userEvent.click(screen.getByRole('button', { name: 'Test CV' }))
+    await userEvent.click(cvButton('Test CV'))
     const dialog = screen.getByRole('dialog')
     const versions = within(dialog).getByRole('group', { name: 'Test CV version' })
     expect(within(versions).getByRole('button', { name: 'Test CV in English' })).toHaveAttribute(

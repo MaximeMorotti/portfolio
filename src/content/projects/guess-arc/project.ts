@@ -17,6 +17,7 @@ const project: ProjectData = {
   repositoryUrl: 'https://github.com/EPF-MDE/GUESS.ARC',
   // The team's diagram, taken from the repository. Kept in French on both versions of
   // the site: the client is French, so the source is shown as it is.
+  imagesBeside: true,
   images: [{ id: 'pipeline', src: pipeline }],
 }
 

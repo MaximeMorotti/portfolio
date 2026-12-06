@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
 import type { Experience, Language, UiLabels } from '../content'
+import { linkClass } from './ContactButtons'
+import { Section } from './Section'
 
 type ExperiencesProps = {
   experiences: Experience[]
@@ -7,29 +9,26 @@ type ExperiencesProps = {
   language: Language
 }
 
-// The Expériences, newest first. One with a Fiche projet (NTICO) links to it.
+// The Expériences on a timeline, newest first. One with a Fiche projet (NTICO) links to it.
 export function Experiences({ experiences, labels, language }: ExperiencesProps) {
   return (
-    <section
-      id="experience"
-      aria-labelledby="experience-heading"
-      className="mx-auto max-w-5xl px-6 py-16"
-    >
-      <h2 id="experience-heading" className="mb-8 text-3xl font-bold text-teal-900">
-        {labels.heading}
-      </h2>
-      <ol className="flex flex-col gap-6">
+    <Section id="experience" index="02" heading={labels.heading}>
+      <ol className="relative flex flex-col gap-10 border-l-2 border-teal-500/30 pl-8">
         {newestFirst(experiences).map((experience) => (
-          <li key={experience.id}>
-            <ExperienceCard experience={experience} labels={labels} language={language} />
+          <li key={experience.id} className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 -left-[41px] size-4 rounded-full border-4 border-white bg-teal-500 dark:border-[#0b1416]"
+            />
+            <ExperienceEntry experience={experience} labels={labels} language={language} />
           </li>
         ))}
       </ol>
-    </section>
+    </Section>
   )
 }
 
-function ExperienceCard({
+function ExperienceEntry({
   experience,
   labels,
   language,
@@ -42,50 +41,42 @@ function ExperienceCard({
   const where = [experience.company, experience.place].filter(Boolean).join(' · ')
 
   return (
-    <article
-      aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-2xl border border-teal-100 p-6"
-    >
-      <header className="flex flex-col gap-1">
-        <h3 id={headingId} className="text-xl font-bold text-teal-900">
-          {experience.role}
-        </h3>
-        {where && <p className="font-semibold text-teal-700">{where}</p>}
-        {experience.companyDescription && (
-          <p className="text-sm text-slate-600">{experience.companyDescription}</p>
+    <article aria-labelledby={headingId}>
+      <p className="font-mono text-xs text-teal-600 dark:text-teal-300">
+        {experience.dates ? (
+          <>
+            <DateText date={experience.dates.start} language={language} />
+            {' – '}
+            <DateText date={experience.dates.end} language={language} />
+            {' · '}
+            {formatDuration(experience.dates, labels)}
+          </>
+        ) : (
+          experience.period
         )}
-        <p className="text-sm text-slate-600">
-          {experience.dates ? (
-            <>
-              <DateText date={experience.dates.start} language={language} />
-              {' – '}
-              <DateText date={experience.dates.end} language={language} />
-              {' · '}
-              {formatDuration(experience.dates, labels)}
-            </>
-          ) : (
-            experience.period
-          )}
-        </p>
-      </header>
-
-      {experience.summary && <p className="text-slate-700">{experience.summary}</p>}
-
+      </p>
+      <h3 id={headingId} className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+        {experience.role}
+      </h3>
+      {where && <p className="text-sm font-semibold text-slate-500">{where}</p>}
+      {experience.companyDescription && (
+        <p className="text-sm text-slate-500">{experience.companyDescription}</p>
+      )}
+      {experience.summary && <p className="mt-3 max-w-6xl text-base">{experience.summary}</p>}
       {experience.highlights.length > 0 && (
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-slate-700">
+        <ul className="mt-3 flex max-w-6xl list-disc flex-col gap-1 pl-5 text-base">
           {/* The index as key: the list never changes order, and two highlights may share a text. */}
           {experience.highlights.map((highlight, index) => (
             <li key={index}>{highlight}</li>
           ))}
         </ul>
       )}
-
       {experience.projectId && (
         <Link
           to={`/projects/${experience.projectId}`}
-          className="self-start font-semibold text-teal-700 hover:underline"
+          className={`mt-3 inline-block text-base font-semibold ${linkClass}`}
         >
-          {labels.projectLink} <span aria-hidden="true">→</span>
+          {labels.projectLink}
         </Link>
       )}
     </article>

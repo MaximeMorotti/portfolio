@@ -12,22 +12,13 @@ Avant de toucher au contenu ou à l'architecture, lis :
 - `npm test`, `npm run typecheck`, `npm run lint`, `npm run format` (ou `format:check`).
 - `npm run check:content` : vérification du contenu (entrée dans une seule langue, Information privée). Lancée par le hook pre-commit (Husky). La liste locale des termes interdits se met dans `private-terms.local.txt` (un terme par ligne, `#` pour un commentaire), jamais versionnée. Le hook vérifie les fichiers du disque, pas seulement ce qui est indexé : indexe tes corrections avant de commiter.
 
-## Le style final vit dans `src/prototype/` (ADR 0003)
+## Le style
 
-**Ce que Maxime voit avec `npm run dev`, c'est `src/prototype/`** : l'accueil « Final » et la Fiche projet, son style validé et définitif. Malgré son nom, ce dossier n'est ni un essai ni du code jetable : c'est le site. `src/sections/` est l'ancien habillage ; `?variant=actuel` l'affiche (« actuel » est un nom historique : ce n'est **pas** le site actuel).
+Le site n'a qu'un habillage : le style validé par Maxime le 2026-12-06 (issue #13), dans `src/sections/`. C'est ce que montre `npm run dev` et ce qu'affichent les tests. Il n'y a plus de prototype ni de `?variant=` (ADR 0003).
 
-Les tests (seam 1) affichent pourtant `src/sections/` : une fonction branchée seulement dans `src/sections/` passe les tests mais reste **invisible** pour Maxime. C'est l'erreur faite sur l'issue #12.
-
-Pour toute fonction visible (bouton, section, lien, fenêtre…), dans le même travail :
-
-1. Écris-la comme composant de `src/sections/`, textes dans `src/content/` en FR et EN, avec ses tests du seam 1.
-2. Habille-la du style validé : liens bleus « sky » sans flèches (↗ ↓ →), thème clair et sombre (classes `dark:`), largeur à 80 % sur PC.
-3. Branche-la dans `src/prototype/`, à la place de tout bouton ou lien factice (`href="#"`).
-4. Vérifie dans `npm run dev` **sans** `?variant=actuel`, et dis à Maxime ce que tu n'as pas pu voir à l'écran.
-
-Les issues écrites avant ce choix (#1, #13, #14) parlent de `src/sections/` : applique quand même ces quatre étapes.
-
-Le dossier ne respecte pas encore toutes les règles ci-dessous (textes en dur dans `shared.tsx` et `FinalHome.tsx`, choix de mise en page codés en dur). La réécriture propre dans `src/sections/` et `src/content/`, puis la suppression de `src/prototype/` et de `useShowPrototype` dans `src/App.tsx`, sont l'objet de l'issue #13 (parcours et reste à faire dans ses derniers commentaires). D'ici là, n'ajoute pas de nouveau texte en dur : passe par `src/content/`.
+- Accueil : grand en-tête (nom sur deux lignes, photo, CV), bandeau gris de chiffres clés (`highlights` dans les fichiers de langue), colonne fixe à gauche sur PC, sections dans l'ordre À propos, Expériences, Formation, Compétences, Projets, Engagements.
+- Fiche projet : titre, bandeau gris, une ligne par partie ; `imagesBeside` dans `project.ts` met les images à droite du texte.
+- Toute fonction visible suit ce style : liens bleus « sky » sans flèches (↗ ↓ →), thème clair et sombre (classes `dark:`), largeur à 80 % sur PC. Vérifie-la dans `npm run dev` et dis à Maxime ce que tu n'as pas pu voir à l'écran.
 
 ## Règles
 

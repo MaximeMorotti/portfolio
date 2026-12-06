@@ -27,6 +27,9 @@ export type ProjectData = {
   // (a chart) gives one file per language: `src: { en: chartEn, fr: chartFr }`.
   // `A | B` is a union type: the value is either a text or an object.
   images: { id: string; src: string | Record<Language, string> }[]
+  // true: on a computer screen, the Fiche projet puts the images beside the text (they
+  // stay in view while scrolling). Otherwise they come under the Result.
+  imagesBeside?: boolean
 }
 
 // What en.ts and fr.ts export.

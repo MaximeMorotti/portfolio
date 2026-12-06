@@ -19,6 +19,7 @@ export type {
   Interest,
   Language,
   PageMeta,
+  Highlight,
   Profile,
   SpokenLanguage,
   UiLabels,
@@ -27,7 +28,7 @@ export type { Project, ProjectKind } from './projects'
 export type { Experience } from './experiences'
 export type { GuidedLab } from './guidedLabs'
 export type { Skill, SkillGroup } from './skills'
-export { proofsOf } from './skills'
+export { proofCount, proofsOf } from './skills'
 
 const localeByLanguage: Record<Language, LocaleContent> = { en, fr }
 

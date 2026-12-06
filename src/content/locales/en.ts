@@ -8,10 +8,26 @@ export const en: LocaleContent = {
   profile: {
     name: 'Maxime Morotti',
     title: 'Data & AI Engineer',
-    lookingFor:
-      'Looking for a 6-month end-of-studies internship from February 2027 · open to international relocation',
+    lookingFor: 'Open to a 6-month internship · Feb 2027 · relocation welcome',
     photoAlt: 'Portrait of Maxime Morotti',
   },
+  highlights: [
+    {
+      id: 'degree',
+      value: 'Engineering degree',
+      detail: "Master's in Data & AI · EPF",
+      href: 'https://www.epf.fr/formations/majeure-data-and-ai',
+    },
+    {
+      id: 'experience',
+      value: '4 months',
+      label: 'of experience in data & AI',
+      detail: '6 months in engineering, with Colas',
+      href: '#experience',
+    },
+    { id: 'toeic', value: '925', label: 'TOEIC score' },
+    { id: 'judo', value: '15+', label: 'years of competitive judo' },
+  ],
   about: [
     'I am a final-year engineering student in the Data Engineering major at EPF, in Montpellier. During my internship at NTICO, I designed and delivered an LLM multi-agent system on my own, from the data architecture to an internal tool the company now uses.',
     'What I enjoy most is turning complex problems into simple, useful tools. Over 15 years of competitive judo made me rigorous and persistent, and teaching judo and volunteering gave me a real team spirit.',
@@ -140,6 +156,15 @@ export const en: LocaleContent = {
     mathutrice: { name: 'MATHutrice (fork)' },
   },
   ui: {
+    topBar: {
+      title: 'Portfolio',
+      darkTheme: 'Dark theme',
+      menu: 'Menu',
+      sections: 'Sections',
+    },
+    home: {
+      seeProjects: 'See my projects',
+    },
     languageSwitch: {
       label: 'Display language',
       options: { en: 'EN', fr: 'FR' },
@@ -153,6 +178,7 @@ export const en: LocaleContent = {
     },
     engagements: {
       heading: 'Volunteering & interests',
+      navLabel: 'Volunteering',
       engagements: 'Volunteering',
       interests: 'Interests',
     },
@@ -177,10 +203,17 @@ export const en: LocaleContent = {
       repository: 'See the code',
       codeNotPublic: 'Code not public',
       backHome: 'Back to home',
+      skillCount: 'skills',
+      alsoProvenBy: 'Also proven by',
+      onlyHere: 'Only proven by this project for now.',
+      previous: 'Previous project',
+      next: 'Next project',
     },
     skills: {
       heading: 'Skills',
-      intro: 'Click a skill to see the projects and experience where I used it.',
+      intro: 'Hover, focus or tap a skill to see what proves it.',
+      provenBy: 'Proven by',
+      noProof: 'Listed on the CV, no project on the site yet.',
       experience: 'Experience',
       guidedLab: 'Guided lab',
     },
