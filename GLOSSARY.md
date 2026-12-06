@@ -29,7 +29,7 @@ Poste réellement occupé (NTICO, COLAS, cours particuliers). Une Expérience pe
 Projet d'équipe de l'EPF, mené pendant un semestre en méthode agile (une semaine sur trois) pour un client réel. Exemples : OceENS (client : l'EPF), GUESS.ARC (client : un particulier, projet de recherche). Maxime y touche à toutes les parties, mais jamais seul.
 
 **Projet de cours**
-Travail scolaire mené en autonomie, seul ou en binôme (ex. Poc_to_Prod, 7_Continent, TSA project). Peut être un Projet vitrine.
+Travail scolaire mené en autonomie, seul ou en binôme (ex. 7_Continent, TSA project). Peut être un Projet vitrine.
 
 **TP guidé**
 Travail scolaire qui suit un énoncé pas à pas (ex. Devops, projet NLP, fork de MATHutrice). Ce n'est jamais un Projet vitrine, mais il peut prouver une Compétence.
