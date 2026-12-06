@@ -45,7 +45,7 @@ export type Project = Omit<ProjectData, 'images'> &
     images: { src: string; alt: string }[]
   }
 
-// The files found on disk, keyed by their path (e.g. './projects/poc-to-prod/en.ts').
+// The files found on disk, keyed by their path (e.g. './projects/oceens/en.ts').
 export type ProjectFiles = {
   data: Record<string, ProjectData>
   texts: Record<string, ProjectText>
