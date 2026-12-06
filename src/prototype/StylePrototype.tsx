@@ -6,12 +6,13 @@ import type { Content, Language } from '../content'
 import * as A from './VariantA'
 import * as B from './VariantB'
 import * as C from './VariantC'
+import * as D from './VariantD'
 
 export const prototypeVariants = [
   { key: 'actuel', name: 'Site actuel' },
   { key: 'A', name: A.name },
   { key: 'B', name: B.name },
-  { key: 'C', name: C.name },
+  { key: 'D', name: D.name },
 ]
 
 type Props = {
@@ -31,6 +32,7 @@ export function StylePrototype({ variant, ...props }: Props) {
       {variant === 'A' && <A.VariantA {...variantProps} />}
       {variant === 'B' && <B.VariantB {...variantProps} />}
       {variant === 'C' && <C.VariantC {...variantProps} />}
+      {variant === 'D' && <D.VariantD {...variantProps} />}
     </div>
   )
 }

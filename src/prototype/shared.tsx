@@ -68,7 +68,40 @@ export const links = {
 }
 
 // The name, letter by letter, each one rising a little after the previous.
-export function AnimatedName({ name, className }: { name: string; className?: string }) {
+export function AnimatedName({
+  name,
+  className,
+  stacked = false,
+}: {
+  name: string
+  className?: string
+  // One word per line ("Maxime" / "Morotti"), so the name is never cut in the middle.
+  stacked?: boolean
+}) {
+  if (stacked) {
+    const words = name.split(' ')
+    // Where each word starts in the full name, so the delays follow on from one word to the next.
+    const starts = words.map((_, index) =>
+      words.slice(0, index).reduce((total, word) => total + word.length + 1, 0),
+    )
+    return (
+      <span className={className} aria-label={name}>
+        {words.map((word, wordIndex) => (
+          <span key={word} className="block" aria-hidden="true">
+            {[...word].map((letter, index) => (
+              <span
+                key={index}
+                className="proto-letter"
+                style={{ animationDelay: `${(starts[wordIndex] + index) * 40}ms` }}
+              >
+                {letter}
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
+    )
+  }
   return (
     <span className={className} aria-label={name}>
       {[...name].map((letter, index) => (
