@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="system-ui, sans-serif">
+<rect width="720" height="420" fill="#ffffff"/>
+<text x="60" y="32" font-size="16" font-weight="600" fill="#134e4a">Jeu de test (441 Posts) : chaque modèle à son propre seuil de confiance</text>
+<rect x="60" y="50" width="14" height="14" rx="3" fill="#0d9488"/><text x="82" y="62" font-size="13" fill="#475569">Modèle classique (TF-IDF + régression logistique)</text>
+<rect x="60" y="72" width="14" height="14" rx="3" fill="#d97706"/><text x="82" y="84" font-size="13" fill="#475569">Modèle BERT (DistilBERT fine-tuné)</text>
+<line x1="60" x2="700" y1="370" y2="370" stroke="#94a3b8" stroke-width="1"/><text x="52" y="374" font-size="12" text-anchor="end" fill="#475569">0 %</text>
+<line x1="60" x2="700" y1="305" y2="305" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="309" font-size="12" text-anchor="end" fill="#475569">25 %</text>
+<line x1="60" x2="700" y1="240" y2="240" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="244" font-size="12" text-anchor="end" fill="#475569">50 %</text>
+<line x1="60" x2="700" y1="175" y2="175" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="179" font-size="12" text-anchor="end" fill="#475569">75 %</text>
+<line x1="60" x2="700" y1="110" y2="110" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="114" font-size="12" text-anchor="end" fill="#475569">100 %</text>
+<path d="M129,370 V145.46 q0,-4 4,-4 h82 q4,0 4,4 V370 Z" fill="#0d9488"/><text x="174" y="133.46" font-size="13" font-weight="600" text-anchor="middle" fill="#134e4a">87,9 %</text>
+<path d="M221,370 V157.42000000000002 q0,-4 4,-4 h82 q4,0 4,4 V370 Z" fill="#d97706"/><text x="266" y="145.42000000000002" font-size="13" font-weight="600" text-anchor="middle" fill="#134e4a">83,3 %</text>
+<line x1="110" x2="330" y1="149" y2="149" stroke="#134e4a" stroke-width="2" stroke-dasharray="6 4"/><text x="336" y="153" font-size="12" fill="#134e4a">objectif 85 %</text>
+<text x="220" y="394" font-size="14" font-weight="600" text-anchor="middle" fill="#134e4a">Précision</text>
+<path d="M449,370 V260.12 q0,-4 4,-4 h82 q4,0 4,4 V370 Z" fill="#0d9488"/><text x="494" y="248.12" font-size="13" font-weight="600" text-anchor="middle" fill="#134e4a">43,8 %</text>
+<path d="M541,370 V293.14 q0,-4 4,-4 h82 q4,0 4,4 V370 Z" fill="#d97706"/><text x="586" y="281.14" font-size="13" font-weight="600" text-anchor="middle" fill="#134e4a">31,1 %</text>
+<line x1="430" x2="650" y1="240" y2="240" stroke="#134e4a" stroke-width="2" stroke-dasharray="6 4"/><text x="656" y="244" font-size="12" fill="#134e4a">objectif 50 %</text>
+<text x="540" y="394" font-size="14" font-weight="600" text-anchor="middle" fill="#134e4a">Couverture</text>
+</svg>

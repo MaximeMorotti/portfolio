@@ -1,8 +1,12 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { getContent as getRealContent, type Content, type Language } from './content'
 import { LanguageSwitch } from './language/LanguageSwitch'
 import { useDocumentMeta } from './language/useDocumentMeta'
 import { useLanguage } from './language/useLanguage'
 import { Home } from './sections/Home'
+import { ProjectPage } from './sections/ProjectPage'
+import { Projects } from './sections/Projects'
+import { ScrollOnNavigate } from './sections/ScrollOnNavigate'
 
 type AppProps = {
   // Tests pass a small fake content here; the real site uses the default.
@@ -14,9 +18,13 @@ export default function App({ getContent = getRealContent }: AppProps) {
   const content = getContent(language)
   useDocumentMeta(language, content.meta)
 
+  // BrowserRouter keeps the page in step with the address bar: each <Route> says
+  // what to show for one URL. The language stays out of the URL, so a shared
+  // link opens in the Visiteur's own Langue d'affichage.
   return (
-    <>
-      <header className="fixed top-0 right-0 p-4">
+    <BrowserRouter>
+      <ScrollOnNavigate />
+      <header className="fixed top-0 right-0 z-10 p-4">
         <LanguageSwitch
           labels={content.ui.languageSwitch}
           language={language}
@@ -24,8 +32,23 @@ export default function App({ getContent = getRealContent }: AppProps) {
         />
       </header>
       <main className="min-h-screen bg-white">
-        <Home profile={content.profile} />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <Home profile={content.profile} />
+                <Projects projects={content.projects} labels={content.ui.projects} />
+              </>
+            }
+          />
+          <Route
+            path="/projects/:id"
+            element={<ProjectPage projects={content.projects} labels={content.ui.projects} />}
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
-    </>
+    </BrowserRouter>
   )
 }

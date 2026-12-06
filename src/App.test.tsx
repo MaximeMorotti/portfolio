@@ -1,19 +1,116 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import type { Content, Language } from './content'
+import type { Content, Language, Project } from './content'
 
+// `as const` keeps the exact values ('courseProject', not just any string);
+// `satisfies Partial<Project>` checks the object has the shape of part of a Project.
 // Small fake content: tests must not break each time Maxime edits his real texts.
+// Two projects: Alpha has a public repository and an image, Beta has neither.
+const alphaData = {
+  id: 'alpha',
+  order: 1,
+  kind: 'courseProject',
+  stack: ['Python', 'BERT'],
+  repositoryUrl: 'https://example.com/alpha',
+} as const satisfies Partial<Project>
+
+const betaData = {
+  id: 'beta',
+  order: 2,
+  kind: 'internship',
+  stack: ['n8n'],
+  images: [],
+} as const satisfies Partial<Project>
+
 const testContent: Record<Language, Content> = {
   en: {
     meta: { title: 'Ada Example – portfolio', description: 'Test description' },
     profile: { name: 'Ada Example', title: 'Test Engineer' },
-    ui: { languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } } },
+    projects: [
+      {
+        ...alphaData,
+        stack: [...alphaData.stack],
+        images: [{ src: '/alpha.svg', alt: 'Alpha chart' }],
+        title: 'Alpha',
+        summary: 'Alpha summary',
+        context: 'Alpha context',
+        role: 'Alpha role',
+        result: 'Alpha result',
+      },
+      {
+        ...betaData,
+        stack: [...betaData.stack],
+        images: [],
+        title: 'Beta',
+        summary: 'Beta summary',
+        context: 'Beta context',
+        role: 'Beta role',
+        result: 'Beta result',
+      },
+    ],
+    ui: {
+      languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } },
+      projects: {
+        heading: 'Test projects',
+        kinds: {
+          internship: 'Test internship',
+          semesterProject: 'Test semester project',
+          courseProject: 'Test course project',
+        },
+        context: 'Test context',
+        role: 'Test role',
+        stack: 'Test stack',
+        result: 'Test result',
+        repository: 'Test see the code',
+        codeNotPublic: 'Test code not public',
+        backHome: 'Test back home',
+      },
+    },
   },
   fr: {
     meta: { title: 'Ada Exemple – portfolio', description: 'Description de test' },
     profile: { name: 'Ada Exemple', title: 'Ingénieure de test' },
-    ui: { languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } } },
+    projects: [
+      {
+        ...alphaData,
+        stack: [...alphaData.stack],
+        images: [{ src: '/alpha.svg', alt: 'Graphique Alpha' }],
+        title: 'Alpha FR',
+        summary: 'Résumé Alpha',
+        context: 'Contexte Alpha',
+        role: 'Rôle Alpha',
+        result: 'Résultat Alpha',
+      },
+      {
+        ...betaData,
+        stack: [...betaData.stack],
+        images: [],
+        title: 'Bêta',
+        summary: 'Résumé Bêta',
+        context: 'Contexte Bêta',
+        role: 'Rôle Bêta',
+        result: 'Résultat Bêta',
+      },
+    ],
+    ui: {
+      languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } },
+      projects: {
+        heading: 'Projets de test',
+        kinds: {
+          internship: 'Stage de test',
+          semesterProject: 'Projet de semestre de test',
+          courseProject: 'Projet de cours de test',
+        },
+        context: 'Contexte de test',
+        role: 'Rôle de test',
+        stack: 'Stack de test',
+        result: 'Résultat de test',
+        repository: 'Voir le code de test',
+        codeNotPublic: 'Code de test non public',
+        backHome: "Retour à l'accueil de test",
+      },
+    },
   },
 }
 
@@ -22,7 +119,11 @@ const getTestContent = (language: Language) => testContent[language]
 const pageDescription = () =>
   document.querySelector('meta[name="description"]')?.getAttribute('content')
 
-const renderSite = () => render(<App getContent={getTestContent} />)
+// Opens the site at a given address, as a Visiteur following a link would.
+const renderSite = (path = '/') => {
+  window.history.pushState({}, '', path)
+  return render(<App getContent={getTestContent} />)
+}
 
 describe('the site', () => {
   it('shows the name and title on the home page, in English by default', () => {
@@ -77,5 +178,96 @@ describe('the site', () => {
     await userEvent.click(screen.getByRole('button', { name: 'FR' }))
 
     expect(window.location.href).toBe(urlBefore)
+  })
+})
+
+describe('Projets vitrine', () => {
+  it('shows a card per project on the home page, in order, with its nature', () => {
+    renderSite()
+
+    const section = screen.getByRole('region', { name: 'Test projects' })
+    const cards = within(section).getAllByRole('link')
+    expect(cards).toHaveLength(2)
+    expect(within(cards[0]).getByText('Alpha')).toBeInTheDocument()
+    expect(within(cards[0]).getByText('Test course project')).toBeInTheDocument()
+    expect(within(cards[1]).getByText('Beta')).toBeInTheDocument()
+    expect(within(cards[1]).getByText('Test internship')).toBeInTheDocument()
+  })
+
+  it('opens the Fiche projet at its own URL from its card', async () => {
+    renderSite()
+
+    await userEvent.click(screen.getByRole('link', { name: /Alpha/ }))
+
+    expect(window.location.pathname).toBe('/projects/alpha')
+    expect(screen.getByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
+  })
+
+  it('shows context, role, stack, result, images and the repository link', () => {
+    renderSite('/projects/alpha')
+
+    expect(screen.getByRole('heading', { name: 'Test context' })).toBeInTheDocument()
+    expect(screen.getByText('Alpha context')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Test role' })).toBeInTheDocument()
+    expect(screen.getByText('Alpha role')).toBeInTheDocument()
+    const stack = screen.getByRole('list', { name: 'Test stack' })
+    expect(
+      within(stack)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Python', 'BERT'])
+    expect(screen.getByRole('heading', { name: 'Test result' })).toBeInTheDocument()
+    expect(screen.getByText('Alpha result')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Alpha chart' })).toHaveAttribute('src', '/alpha.svg')
+    expect(screen.getByRole('link', { name: /Test see the code/ })).toHaveAttribute(
+      'href',
+      'https://example.com/alpha',
+    )
+    expect(screen.queryByText('Test code not public')).not.toBeInTheDocument()
+  })
+
+  it('says « code not public » when the project has no repository', () => {
+    renderSite('/projects/beta')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Beta' })).toBeInTheDocument()
+    expect(screen.getByText('Test code not public')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Test see the code/ })).not.toBeInTheDocument()
+  })
+
+  it("opens a shared Fiche projet link in the remembered Langue d'affichage", async () => {
+    const firstVisit = renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+    firstVisit.unmount()
+
+    renderSite('/projects/alpha')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Alpha FR' })).toBeInTheDocument()
+    expect(screen.getByText('Contexte Alpha')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Graphique Alpha' })).toBeInTheDocument()
+  })
+
+  it('switches a Fiche projet to French without leaving it', async () => {
+    renderSite('/projects/alpha')
+
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+
+    expect(window.location.pathname).toBe('/projects/alpha')
+    expect(screen.getByRole('heading', { level: 1, name: 'Alpha FR' })).toBeInTheDocument()
+  })
+
+  it('brings the Visiteur back to the home page from a Fiche projet', async () => {
+    renderSite('/projects/alpha')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Test back home' }))
+
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByRole('heading', { level: 1, name: 'Ada Example' })).toBeInTheDocument()
+  })
+
+  it('brings an unknown project id back to the home page', () => {
+    renderSite('/projects/does-not-exist')
+
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByRole('heading', { level: 1, name: 'Ada Example' })).toBeInTheDocument()
   })
 })

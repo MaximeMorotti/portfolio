@@ -1,5 +1,6 @@
 import { checkContent, parsePrivateTerms } from './check'
-import { getContent } from '.'
+import { getContent, projectFiles } from '.'
+import { checkProjectFiles } from './projects'
 
 // The local list of forbidden terms (companies applied to…) is never committed.
 // Vite reads it here, in the test only, so that it can never end up in the site bundle.
@@ -11,11 +12,35 @@ const localFiles = import.meta.glob<string>('/private-terms.local.txt', {
 })
 const localPrivateTerms = Object.values(localFiles).flatMap(parsePrivateTerms)
 
+// Words drawn inside the project images (chart titles, labels) are shown to the
+// Visiteur too: their text goes through the same check as the content files.
+const svgFiles = import.meta.glob<string>('./projects/*/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+const svgTexts = Object.fromEntries(
+  Object.entries(svgFiles).map(([path, svg]) => [
+    path,
+    [...svg.matchAll(/>([^<]+)</g)].map((match) => match[1].trim()).join(' '),
+  ]),
+)
+
 describe('content check', () => {
   it('finds no problem in the real English and French content', () => {
     const problems = checkContent({ en: getContent('en'), fr: getContent('fr') }, localPrivateTerms)
 
     expect(problems).toEqual([])
+  })
+
+  it('finds no missing file or image description in the real project folders', () => {
+    expect(checkProjectFiles(projectFiles)).toEqual([])
+  })
+
+  it('finds no Information privée in the text of the real project images', () => {
+    // Same texts on both sides: an image may exist in one language only (one file per
+    // language), which is not a missing translation.
+    expect(checkContent({ en: svgTexts, fr: svgTexts }, localPrivateTerms)).toEqual([])
   })
 
   it('reports an entry present in only one language', () => {
