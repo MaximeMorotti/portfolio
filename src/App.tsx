@@ -8,6 +8,7 @@ import { Home } from './sections/Home'
 import { ProjectPage } from './sections/ProjectPage'
 import { Projects } from './sections/Projects'
 import { ScrollOnNavigate } from './sections/ScrollOnNavigate'
+import { Skills } from './sections/Skills'
 
 type AppProps = {
   // Tests pass a small fake content here; the real site uses the default.
@@ -45,13 +46,11 @@ export default function App({ getContent = getRealContent }: AppProps) {
                   language={language}
                 />
                 <Projects projects={content.projects} labels={content.ui.projects} />
+                <Skills content={content} />
               </>
             }
           />
-          <Route
-            path="/projects/:id"
-            element={<ProjectPage projects={content.projects} labels={content.ui.projects} />}
-          />
+          <Route path="/projects/:id" element={<ProjectPage content={content} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

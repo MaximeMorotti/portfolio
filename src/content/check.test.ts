@@ -132,6 +132,76 @@ describe('content check', () => {
     expect(problems).toEqual([{ kind: 'duplicate-id', language: 'en', path: 'projects[alpha]' }])
   })
 
+  describe('references between entries', () => {
+    // A tiny content with one Compétence, Python; the same in both languages.
+    const withReferences = (references: object) => {
+      const content = { skills: [{ id: 'programming', skills: [{ id: 'python' }] }], ...references }
+      return { en: content, fr: content }
+    }
+
+    it('finds nothing wrong when every reference exists', () => {
+      const problems = checkContent(
+        withReferences({
+          projects: [{ id: 'alpha', skills: ['python'] }],
+          experiences: [{ id: 'job', skills: ['python'], projectId: 'alpha' }],
+          guidedLabs: [{ id: 'lab', skills: ['python'] }],
+        }),
+      )
+
+      expect(problems).toEqual([])
+    })
+
+    it('reports a Compétence that does not exist, used by a project, an Expérience or a TP guidé', () => {
+      const problems = checkContent(
+        withReferences({
+          projects: [{ id: 'alpha', skills: ['python', 'pyhton'] }],
+          experiences: [{ id: 'job', skills: ['cobol'] }],
+          guidedLabs: [{ id: 'lab', skills: ['docker'] }],
+        }),
+      )
+
+      expect(problems).toEqual(
+        ['en', 'fr'].flatMap((language) => [
+          { kind: 'broken-reference', language, path: 'projects[alpha].skills', match: 'pyhton' },
+          { kind: 'broken-reference', language, path: 'experiences[job].skills', match: 'cobol' },
+          { kind: 'broken-reference', language, path: 'guidedLabs[lab].skills', match: 'docker' },
+        ]),
+      )
+    })
+
+    it('reports a Compétence listed twice by the same entry', () => {
+      const problems = checkContent(
+        withReferences({ projects: [{ id: 'alpha', skills: ['python', 'python'] }] }),
+      )
+
+      expect(problems).toEqual(
+        ['en', 'fr'].map((language) => ({
+          kind: 'duplicate-id',
+          language,
+          path: 'projects[alpha].skills[python]',
+        })),
+      )
+    })
+
+    it('reports an Expérience that points to a Fiche projet that does not exist', () => {
+      const problems = checkContent(
+        withReferences({
+          projects: [{ id: 'alpha', skills: [] }],
+          experiences: [{ id: 'job', projectId: 'beta' }],
+        }),
+      )
+
+      expect(problems).toEqual(
+        ['en', 'fr'].map((language) => ({
+          kind: 'broken-reference',
+          language,
+          path: 'experiences[job].projectId',
+          match: 'beta',
+        })),
+      )
+    })
+  })
+
   it.each([
     ['06 12 34 56 78'],
     ['06.12.34.56.78'],

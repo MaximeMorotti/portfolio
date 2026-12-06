@@ -1,9 +1,11 @@
 // Projets vitrine: one folder per project in src/content/projects/<id>/, holding
-//   project.ts  the data that does not depend on the language (order, kind, stack, links, images)
+//   project.ts  the data that does not depend on the language (order, kind, Compétences,
+//               stack, links, images)
 //   en.ts, fr.ts  the texts, one file per language
 //   images used by the Fiche projet
 // There is no central list: Vite finds the folders at build time (import.meta.glob).
 // Adding a folder adds the project; deleting it removes the project.
+import type { SkillId } from './skills'
 import { languages, type Language } from './types'
 
 export type ProjectKind = 'internship' | 'semesterProject' | 'courseProject'
@@ -13,6 +15,10 @@ export type ProjectData = {
   // Display order: the smallest number comes first.
   order: number
   kind: ProjectKind
+  // The Compétences the project proves: ids from skills.ts ('python', 'rag'…).
+  // SkillId only accepts a known id, so the editor flags a typo right away.
+  skills: SkillId[]
+  // The other tools, shown as they are written: those that are not Compétences.
   stack: string[]
   // `?` makes the field optional: no repositoryUrl means "code not public".
   repositoryUrl?: string

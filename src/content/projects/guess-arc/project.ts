@@ -5,8 +5,8 @@ const project: ProjectData = {
   // Spec order: NTICO, OceENS, GUESS.ARC, then the Projets de cours newest first.
   order: 3,
   kind: 'semesterProject',
+  skills: ['python', 'machine-learning', 'ci-cd'],
   stack: [
-    'Python',
     'sentence-transformers',
     'Knowledge graph',
     'GRU',

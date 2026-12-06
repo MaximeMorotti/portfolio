@@ -9,7 +9,8 @@ import { languages, type Language } from './types'
 export type Problem =
   | { kind: 'missing-translation' | 'duplicate-id'; language: Language; path: string }
   | {
-      kind: 'forbidden-term' | 'phone-number' | 'cover-letter'
+      // broken-reference: `match` is an id that names no Compétence (or no Fiche projet).
+      kind: 'forbidden-term' | 'phone-number' | 'cover-letter' | 'broken-reference'
       language: Language
       path: string
       match: string
@@ -29,6 +30,10 @@ export function checkContent(
 
   for (const { language, duplicateIds } of trees) {
     for (const path of duplicateIds) problems.push({ kind: 'duplicate-id', language, path })
+  }
+
+  for (const language of languages) {
+    problems.push(...findBrokenReferences(contents[language], language))
   }
 
   for (const { language, texts } of trees) {
@@ -56,6 +61,53 @@ export function checkContent(
   }
 
   return problems
+}
+
+// A Projet vitrine, an Expérience or a TP guidé lists the ids of the Compétences it
+// proves; an Expérience may also name its Fiche projet. Each id must exist, or the
+// site would show a proof under no Compétence, or a link to no page.
+function findBrokenReferences(content: unknown, language: Language): Problem[] {
+  const skillIds = new Set(
+    entriesOf(content, 'skills').flatMap((group) => entriesOf(group, 'skills').map(idOf)),
+  )
+  const projectIds = new Set(entriesOf(content, 'projects').map(idOf))
+
+  const problems: Problem[] = []
+  const report = (path: string, match: unknown) =>
+    problems.push({ kind: 'broken-reference', language, path, match: String(match) })
+
+  for (const list of ['projects', 'experiences', 'guidedLabs']) {
+    entriesOf(content, list).forEach((entry, index) => {
+      // `??`: the id, or the position in the list when the entry has none.
+      const path = `${list}[${idOf(entry) ?? index}]`
+      const skills = 'skills' in entry && Array.isArray(entry.skills) ? entry.skills : []
+      // A Compétence listed twice would show the same proof twice.
+      skills.forEach((skill, position) => {
+        if (!skillIds.has(skill)) report(`${path}.skills`, skill)
+        else if (skills.indexOf(skill) !== position)
+          problems.push({ kind: 'duplicate-id', language, path: `${path}.skills[${skill}]` })
+      })
+      if ('projectId' in entry && entry.projectId !== undefined && !projectIds.has(entry.projectId))
+        report(`${path}.projectId`, entry.projectId)
+    })
+  }
+  return problems
+}
+
+// The objects of the list `node[key]`, or none if there is no such list.
+// `object` is any value that is an object (not a text, a number…), so `'skills' in entry` is allowed.
+// `as Record<string, unknown>` tells TypeScript to read the object as a dictionary of
+// unknown values, and `(item): item is object =>` that the items kept by filter are objects.
+function entriesOf(node: unknown, key: string): object[] {
+  if (typeof node !== 'object' || node === null || !(key in node)) return []
+  const list: unknown = (node as Record<string, unknown>)[key]
+  return Array.isArray(list)
+    ? list.filter((item): item is object => typeof item === 'object' && item !== null)
+    : []
+}
+
+function idOf(entry: object): unknown {
+  return 'id' in entry ? entry.id : undefined
 }
 
 // The local list file: one term per line. Anything after # is a comment.

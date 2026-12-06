@@ -1,13 +1,18 @@
 import { assembleExperiences } from './experiences'
+import { assembleGuidedLabs } from './guidedLabs'
 import { en } from './locales/en'
 import { fr } from './locales/fr'
 import { assembleProjects, type ProjectData, type ProjectText } from './projects'
+import { assembleSkills } from './skills'
 import type { Content, Language, LocaleContent } from './types'
 
 export { languages } from './types'
 export type { Content, Language, PageMeta, Profile, UiLabels } from './types'
 export type { Project, ProjectKind } from './projects'
 export type { Experience } from './experiences'
+export type { GuidedLab } from './guidedLabs'
+export type { Skill, SkillGroup } from './skills'
+export { proofsOf } from './skills'
 
 const localeByLanguage: Record<Language, LocaleContent> = { en, fr }
 
@@ -31,6 +36,8 @@ function assembleContent(language: Language): Content {
     ...locale,
     experiences: assembleExperiences(locale.experiences),
     projects: assembleProjects(projectFiles, language),
+    skills: assembleSkills(locale.skills),
+    guidedLabs: assembleGuidedLabs(locale.guidedLabs),
   }
 }
 

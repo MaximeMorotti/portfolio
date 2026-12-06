@@ -1,17 +1,20 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import type { Content, Experience, Language, Project } from './content'
+import type { Content, Experience, GuidedLab, Language, Project, SkillGroup } from './content'
 
 // `as const` keeps the exact values ('courseProject', not just any string);
 // `satisfies Partial<Project>` checks the object has the shape of part of a Project.
 // Small fake content: tests must not break each time Maxime edits his real texts.
 // Two projects: Alpha has a public repository and an image, Beta has neither.
+// Compétences: Python is proven by Alpha, Beta and a TP guidé; Docker by an Expérience
+// and the TP guidé; RAG by Alpha only; VBA by nothing.
 const alphaData = {
   id: 'alpha',
   order: 1,
   kind: 'courseProject',
-  stack: ['Python', 'BERT'],
+  skills: ['python', 'rag'],
+  stack: ['BERT'],
   repositoryUrl: 'https://example.com/alpha',
 } as const satisfies Partial<Project>
 
@@ -19,6 +22,7 @@ const betaData = {
   id: 'beta',
   order: 2,
   kind: 'internship',
+  skills: ['python'],
   stack: ['n8n'],
   images: [],
 } as const satisfies Partial<Project>
@@ -34,9 +38,30 @@ const recentData = {
   id: 'recent',
   dates: { start: '2025-08-01', end: '2026-01-09' },
   projectId: 'beta',
+  skills: ['docker'],
 } as const satisfies Partial<Experience>
 
 const undatedData = { id: 'undated' } as const satisfies Partial<Experience>
+
+const labData = {
+  id: 'lab',
+  repositoryUrl: 'https://example.com/lab',
+  skills: ['python', 'docker'],
+} as const satisfies Partial<GuidedLab>
+
+// Groups listed in display order, as the content module gives them.
+const skillGroups = (names: Record<string, string>): SkillGroup[] =>
+  (
+    [
+      ['ai', ['rag']],
+      ['programming', ['python', 'vba']],
+      ['cloud', ['docker']],
+    ] as const
+  ).map(([group, skills]) => ({
+    id: group,
+    name: names[group],
+    skills: skills.map((skill) => ({ id: skill, name: names[skill] })),
+  }))
 
 const testContent: Record<Language, Content> = {
   en: {
@@ -59,6 +84,7 @@ const testContent: Record<Language, Content> = {
       {
         ...recentData,
         dates: { ...recentData.dates },
+        skills: [...recentData.skills],
         role: 'Recent role',
         company: 'Recent Corp',
         place: 'Recent City',
@@ -69,6 +95,7 @@ const testContent: Record<Language, Content> = {
     projects: [
       {
         ...alphaData,
+        skills: [...alphaData.skills],
         stack: [...alphaData.stack],
         images: [{ src: '/alpha.svg', alt: 'Alpha chart' }],
         title: 'Alpha',
@@ -79,6 +106,7 @@ const testContent: Record<Language, Content> = {
       },
       {
         ...betaData,
+        skills: [...betaData.skills],
         stack: [...betaData.stack],
         images: [],
         title: 'Beta',
@@ -88,6 +116,16 @@ const testContent: Record<Language, Content> = {
         result: 'Beta result',
       },
     ],
+    skills: skillGroups({
+      ai: 'Test AI',
+      programming: 'Test programming',
+      cloud: 'Test cloud',
+      rag: 'RAG',
+      python: 'Python',
+      vba: 'VBA',
+      docker: 'Docker',
+    }),
+    guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'Test lab' }],
     ui: {
       languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } },
       experiences: {
@@ -105,11 +143,18 @@ const testContent: Record<Language, Content> = {
         },
         context: 'Test context',
         role: 'Test role',
+        skills: 'Test skills used',
         stack: 'Test stack',
         result: 'Test result',
         repository: 'Test see the code',
         codeNotPublic: 'Test code not public',
         backHome: 'Test back home',
+      },
+      skills: {
+        heading: 'Test skills',
+        intro: 'Test skills intro',
+        experience: 'Test experience kind',
+        guidedLab: 'Test guided lab',
       },
     },
   },
@@ -133,6 +178,7 @@ const testContent: Record<Language, Content> = {
       {
         ...recentData,
         dates: { ...recentData.dates },
+        skills: [...recentData.skills],
         role: 'Rôle récent',
         company: 'Récente SA',
         place: 'Ville récente',
@@ -143,6 +189,7 @@ const testContent: Record<Language, Content> = {
     projects: [
       {
         ...alphaData,
+        skills: [...alphaData.skills],
         stack: [...alphaData.stack],
         images: [{ src: '/alpha.svg', alt: 'Graphique Alpha' }],
         title: 'Alpha FR',
@@ -153,6 +200,7 @@ const testContent: Record<Language, Content> = {
       },
       {
         ...betaData,
+        skills: [...betaData.skills],
         stack: [...betaData.stack],
         images: [],
         title: 'Bêta',
@@ -162,6 +210,16 @@ const testContent: Record<Language, Content> = {
         result: 'Résultat Bêta',
       },
     ],
+    skills: skillGroups({
+      ai: 'IA de test',
+      programming: 'Programmation de test',
+      cloud: 'Cloud de test',
+      rag: 'RAG',
+      python: 'Python FR',
+      vba: 'VBA',
+      docker: 'Docker',
+    }),
+    guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'TP de test' }],
     ui: {
       languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } },
       experiences: {
@@ -179,11 +237,18 @@ const testContent: Record<Language, Content> = {
         },
         context: 'Contexte de test',
         role: 'Rôle de test',
+        skills: 'Compétences utilisées de test',
         stack: 'Stack de test',
         result: 'Résultat de test',
         repository: 'Voir le code de test',
         codeNotPublic: 'Code de test non public',
         backHome: "Retour à l'accueil de test",
+      },
+      skills: {
+        heading: 'Compétences de test',
+        intro: 'Intro des compétences de test',
+        experience: 'Expérience de test',
+        guidedLab: 'TP guidé de test',
       },
     },
   },
@@ -290,7 +355,7 @@ describe('Projets vitrine', () => {
       within(stack)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Python', 'BERT'])
+    ).toEqual(['BERT'])
     expect(screen.getByRole('heading', { name: 'Test result' })).toBeInTheDocument()
     expect(screen.getByText('Alpha result')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Alpha chart' })).toHaveAttribute('src', '/alpha.svg')
@@ -402,5 +467,120 @@ describe('Expériences', () => {
 
     expect(window.location.pathname).toBe('/projects/beta')
     expect(screen.getByRole('heading', { level: 1, name: 'Beta' })).toBeInTheDocument()
+  })
+})
+
+describe('Compétences', () => {
+  const skillsSection = () => screen.getByRole('region', { name: 'Test skills' })
+  // The texts of the proofs shown under a Compétence, once it is opened.
+  const proofsOf = (skill: string) =>
+    within(screen.getByRole('list', { name: skill }))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent)
+
+  it('lists the Compétences by group, in the order of the content, with no level', () => {
+    renderSite()
+    const section = skillsSection()
+
+    expect(
+      within(section)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Test AI', 'Test programming', 'Test cloud'])
+    expect(within(section).queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(within(section).queryByRole('meter')).not.toBeInTheDocument()
+    expect(section.textContent).not.toMatch(/%/)
+  })
+
+  it('shows exactly the Projets vitrine, Expériences and TP guidés that prove a Compétence', async () => {
+    renderSite()
+    const python = within(skillsSection()).getByRole('button', { name: 'Python' })
+    expect(python).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(python)
+
+    expect(python).toHaveAttribute('aria-expanded', 'true')
+    expect(proofsOf('Python')).toEqual([
+      expect.stringContaining('Alpha'),
+      expect.stringContaining('Beta'),
+      expect.stringContaining('Test lab'),
+    ])
+
+    await userEvent.click(within(skillsSection()).getByRole('button', { name: 'Docker' }))
+
+    expect(proofsOf('Docker')).toEqual([
+      expect.stringMatching(/Recent role.*Recent Corp/),
+      expect.stringContaining('Test lab'),
+    ])
+  })
+
+  it('opens the Fiche projet of a Projet vitrine that proves a Compétence', async () => {
+    renderSite()
+    await userEvent.click(within(skillsSection()).getByRole('button', { name: 'Python' }))
+
+    const list = screen.getByRole('list', { name: 'Python' })
+    await userEvent.click(within(list).getByRole('link', { name: /Beta/ }))
+
+    expect(window.location.pathname).toBe('/projects/beta')
+    expect(screen.getByRole('heading', { level: 1, name: 'Beta' })).toBeInTheDocument()
+  })
+
+  it('gives a TP guidé no Fiche projet: just its name and a link to its repository', async () => {
+    renderSite()
+    await userEvent.click(within(skillsSection()).getByRole('button', { name: 'Docker' }))
+
+    const list = screen.getByRole('list', { name: 'Docker' })
+    const lab = within(list).getByRole('link', { name: /Test lab/ })
+    expect(lab).toHaveAttribute('href', 'https://example.com/lab')
+    expect(within(list).getByText(/Test guided lab/)).toBeInTheDocument()
+  })
+
+  it('keeps a Compétence with no proof in the list, without a link', () => {
+    renderSite()
+    const section = skillsSection()
+
+    expect(within(section).getByText('VBA')).toBeInTheDocument()
+    expect(within(section).queryByRole('button', { name: 'VBA' })).not.toBeInTheDocument()
+    expect(within(section).queryByRole('link', { name: 'VBA' })).not.toBeInTheDocument()
+  })
+
+  it('shows the Compétences in French', async () => {
+    renderSite()
+
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+    const section = screen.getByRole('region', { name: 'Compétences de test' })
+    await userEvent.click(within(section).getByRole('button', { name: 'Python FR' }))
+
+    expect(proofsOf('Python FR')).toEqual([
+      expect.stringContaining('Alpha FR'),
+      expect.stringContaining('Bêta'),
+      expect.stringContaining('TP de test'),
+    ])
+  })
+
+  it('shows the Compétences of a Fiche projet, leading to the other projects that use them', async () => {
+    renderSite('/projects/alpha')
+    const skills = screen.getByRole('list', { name: 'Test skills used' })
+
+    // RAG is proven by Alpha alone: nothing else to show, so no button.
+    expect(within(skills).getByText('RAG')).toBeInTheDocument()
+    expect(within(skills).queryByRole('button', { name: 'RAG' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(skills).getByRole('button', { name: 'Python' }))
+
+    // The other proofs of Python, without the project already open.
+    expect(proofsOf('Python')).toEqual([
+      expect.stringContaining('Beta'),
+      expect.stringContaining('Test lab'),
+    ])
+
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'Python' })).getByRole('link', { name: /Beta/ }),
+    )
+
+    expect(window.location.pathname).toBe('/projects/beta')
+    expect(screen.getByRole('heading', { level: 1, name: 'Beta' })).toBeInTheDocument()
+    // The new Fiche starts with its Compétences closed.
+    expect(screen.getByRole('button', { name: 'Python' })).toHaveAttribute('aria-expanded', 'false')
   })
 })

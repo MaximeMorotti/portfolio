@@ -6,19 +6,8 @@ const project: ProjectData = {
   // Spec order: NTICO, OceENS, GUESS.ARC, then the Projets de cours newest first.
   order: 1,
   kind: 'internship',
-  stack: [
-    'Python',
-    'Flask',
-    'n8n',
-    'LLM',
-    'RAG',
-    'PostgreSQL',
-    'pgvector',
-    'SSE',
-    'WordPress API',
-    'Replicate',
-    'HTML/CSS/JS',
-  ],
+  skills: ['python', 'sql', 'html-css-js', 'llm', 'rag', 'multi-agent'],
+  stack: ['Flask', 'n8n', 'PostgreSQL', 'pgvector', 'SSE', 'WordPress API', 'Replicate'],
   // No repositoryUrl: the code belongs to NTICO and is not public.
   // No screenshot or logo either (no written agreement from the company): the
   // architecture is redrawn, one file per language since the diagram has words in it.

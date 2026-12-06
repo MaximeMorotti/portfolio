@@ -6,7 +6,8 @@ import { assembleProjects, checkProjectFiles, type ProjectData, type ProjectText
 const data = (order: number): ProjectData => ({
   order,
   kind: 'courseProject',
-  stack: ['Python'],
+  skills: ['python'],
+  stack: [],
   images: [],
 })
 

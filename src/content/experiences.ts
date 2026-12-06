@@ -1,6 +1,7 @@
 // Expériences: the jobs Maxime really held. The data that does not depend on the
 // language (dates, link to a Fiche projet) is written once, here; the texts live in
 // locales/en.ts and locales/fr.ts, keyed by the same id.
+import type { SkillId } from './skills'
 
 // A union of the known ids. Locale files use `Record<ExperienceId, ExperienceText>`,
 // so TypeScript refuses a locale file that forgets an Expérience or adds an unknown one.
@@ -12,6 +13,9 @@ export type ExperienceData = {
   dates?: { start: string; end: string }
   // The id of the Fiche projet that tells this Expérience in detail (NTICO).
   projectId?: string
+  // The Compétences this Expérience proves (ids from skills.ts). An Expérience with a
+  // Fiche projet leaves them to its Fiche, so that a proof is not shown twice.
+  skills?: SkillId[]
 }
 
 export type ExperienceText = {
