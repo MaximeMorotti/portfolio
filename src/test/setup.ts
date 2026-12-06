@@ -4,4 +4,6 @@ import { afterEach } from 'vitest'
 
 afterEach(() => {
   cleanup()
+  // Each test starts as a first visit: no remembered Langue d'affichage.
+  localStorage.clear()
 })
