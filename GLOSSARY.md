@@ -26,7 +26,7 @@ _À éviter_ : jauge, niveau, pourcentage
 Poste réellement occupé (NTICO, COLAS, cours particuliers). Une Expérience peut aussi avoir sa Fiche projet (cas de NTICO, présenté sans code ni capture d'écran, avec un schéma d'architecture redessiné). Chez NTICO, Maxime a travaillé seul, encadré par son tuteur (points d'avancement plusieurs fois par semaine, méthode agile).
 
 **Projet de semestre**
-Projet d'équipe de l'EPF, mené pendant un semestre en méthode agile (une semaine sur trois) pour un client réel. Exemples : OceENS (client : l'EPF), GUESS.ARC (client : un particulier, projet de recherche). Maxime y touche à toutes les parties, mais jamais seul.
+Projet d'équipe de l'EPF, mené pendant un semestre en méthode agile (une semaine sur trois) pour un client réel. Exemples : OceENS (client : l'EPF), GUESS.ARC (client : un élève, projet de recherche). Maxime y touche à toutes les parties, mais jamais seul.
 
 **Projet de cours**
 Travail scolaire mené en autonomie, seul ou en binôme (ex. 7_Continent, TSA project). Peut être un Projet vitrine.
