@@ -1,10 +1,8 @@
 # Informations privées : candidatures, lettres, suivi de recherche (ne jamais versionner)
 emploi-copie/
 
-# Sources de travail (soutenance NTICO, CV originaux avec téléphone, photo originale) : lues pour écrire le contenu, jamais publiées
+# Sources de travail (soutenance NTICO) : lues pour écrire le contenu, jamais publiées
 docs/ntico/
-docs/CV_Maxime_Morotti_*.pdf
-docs/Morotti Maxime-*.jpg
 
 # Liste locale des termes interdits (entreprises visées, etc.) utilisée par la vérification du contenu
 private-terms.local.*
