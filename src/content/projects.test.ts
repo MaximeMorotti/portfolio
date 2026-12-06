@@ -163,13 +163,27 @@ describe('project folders check', () => {
 
 describe('the real Projets vitrine', () => {
   it('come in the spec order: NTICO, the Projets de semestre, then the Projets de cours newest first', () => {
-    const specOrder = ['ntico', 'oceens', 'guess-arc', 'tsa-project', '7th-continent']
-    // NTICO has its own ticket: the test checks the order of the folders that exist.
     const ids = getContent('en').projects.map((project) => project.id)
 
-    expect(ids).toEqual(specOrder.filter((id) => ids.includes(id)))
-    expect(ids).toEqual(
-      expect.arrayContaining(['oceens', 'guess-arc', 'tsa-project', '7th-continent']),
-    )
+    expect(ids).toEqual(['ntico', 'oceens', 'guess-arc', 'tsa-project', '7th-continent'])
+  })
+})
+
+describe('the NTICO Fiche projet', () => {
+  const ntico = (language: 'en' | 'fr') =>
+    getContent(language).projects.find((project) => project.id === 'ntico')
+
+  it('is an internship whose code is not public', () => {
+    expect(ntico('en')?.kind).toBe('internship')
+    expect(ntico('en')?.repositoryUrl).toBeUndefined()
+  })
+
+  it('shows the architecture diagram drawn in each language, with a description', () => {
+    const [en] = ntico('en')?.images ?? []
+    const [fr] = ntico('fr')?.images ?? []
+
+    expect(en.alt).toMatch(/n8n/)
+    expect(fr.alt).toMatch(/n8n/)
+    expect(en.src).not.toBe(fr.src)
   })
 })
