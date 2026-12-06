@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import type { Contact, Language, UiLabels } from '../content'
+import { languages, type Contact, type Language, type UiLabels } from '../content'
 
 // lazy(): the PDF viewer (react-pdf and pdf.js, a heavy library) is downloaded only
 // when a Visiteur opens a preview, so that the site itself loads fast. Until it
@@ -14,17 +14,20 @@ type Cv = Contact['cvs'][Language]
 type Labels = UiLabels['contact']
 
 type CvPreviewButtonProps = {
-  cv: Cv
-  // The name of the CV, title of the preview window: "CV in English".
-  name: string
+  // Both CVs: the window lets the Visiteur switch from one to the other.
+  cvs: Contact['cvs']
+  // The CV shown first.
+  cvLanguage: Language
+  // The Langue d'affichage: picking the other CV shows a warning.
+  siteLanguage: Language
   labels: Labels
   className?: string
   // What the button shows. `ReactNode`: anything React can display (text, elements…).
   children: ReactNode
 }
 
-// A button that opens the CV in a modal window: the preview, then the download.
-export function CvPreviewButton({ cv, name, labels, className, children }: CvPreviewButtonProps) {
+// A button that opens a CV in a modal window: the preview, then the download.
+export function CvPreviewButton({ children, className, ...dialogProps }: CvPreviewButtonProps) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -32,19 +35,21 @@ export function CvPreviewButton({ cv, name, labels, className, children }: CvPre
       <button type="button" onClick={() => setOpen(true)} className={className}>
         {children}
       </button>
-      {open && <CvDialog cv={cv} name={name} labels={labels} onClose={() => setOpen(false)} />}
+      {open && <CvDialog {...dialogProps} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
-type CvDialogProps = {
-  cv: Cv
-  name: string
-  labels: Labels
+// `Omit<…, 'children' | 'className'>`: the same props as the button, minus those two.
+type CvDialogProps = Omit<CvPreviewButtonProps, 'children' | 'className'> & {
   onClose: () => void
 }
 
-function CvDialog({ cv, name, labels, onClose }: CvDialogProps) {
+function CvDialog({ cvs, cvLanguage, siteLanguage, labels, onClose }: CvDialogProps) {
+  // The CV shown: the one asked for at first, then the one the Visiteur picks.
+  const [shown, setShown] = useState(cvLanguage)
+  const cv = cvs[shown]
+  const name = labels.cvs[shown]
   // useRef gives access to the <dialog> element itself, to call its showModal().
   const dialog = useRef<HTMLDialogElement>(null)
   // useId makes an id unique in the page: there can be several CV buttons.
@@ -100,9 +105,44 @@ function CvDialog({ cv, name, labels, onClose }: CvDialogProps) {
           {labels.close}
         </button>
       </div>
+      {/* The other version stays one click away; it is not in the Langue
+          d'affichage, so a warning says so, without stopping the download. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-3">
+        <div
+          role="group"
+          aria-label={labels.version}
+          className="inline-flex overflow-hidden rounded-full border border-slate-300 text-sm font-semibold dark:border-white/20"
+        >
+          {languages.map((language) => (
+            <button
+              key={language}
+              type="button"
+              aria-pressed={language === shown}
+              onClick={() => setShown(language)}
+              className={
+                language === shown
+                  ? 'bg-slate-900 px-3 py-1 text-white dark:bg-white dark:text-slate-900'
+                  : 'px-3 py-1 hover:bg-slate-100 dark:hover:bg-white/10'
+              }
+            >
+              {labels.cvs[language]}
+            </button>
+          ))}
+        </div>
+        {shown !== siteLanguage && (
+          <p className="rounded-lg bg-orange-50 px-3 py-1 text-sm text-orange-800 ring-1 ring-orange-200 dark:bg-orange-400/10 dark:text-orange-300 dark:ring-orange-400/30">
+            {labels.languageWarning}
+          </p>
+        )}
+      </div>
       <div className="min-h-0 overflow-y-auto">
         <Suspense fallback={<p className="text-slate-500">{labels.loading}</p>}>
-          <PdfViewer url={cv.url} loading={labels.loading} error={labels.previewError} />
+          <PdfViewer
+            key={cv.url}
+            url={cv.url}
+            loading={labels.loading}
+            error={labels.previewError}
+          />
         </Suspense>
       </div>
     </dialog>

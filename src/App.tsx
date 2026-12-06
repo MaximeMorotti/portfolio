@@ -38,8 +38,9 @@ export default function App({ getContent = getRealContent }: AppProps) {
         <header className="fixed top-0 right-0 z-10 flex items-center gap-3 p-4">
           {/* The CV of the Langue d'affichage; the footer offers both. */}
           <CvPreviewButton
-            cv={content.contact.cvs[language]}
-            name={content.ui.contact.cvs[language]}
+            cvs={content.contact.cvs}
+            cvLanguage={language}
+            siteLanguage={language}
             labels={content.ui.contact}
             className="rounded-full bg-teal-700 px-3 py-1 text-sm font-semibold text-white hover:bg-teal-800"
           >
@@ -81,7 +82,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <Footer contact={content.contact} labels={content.ui.contact} />
+        <Footer contact={content.contact} labels={content.ui.contact} language={language} />
       </PrototypeHidden>
     </BrowserRouter>
   )

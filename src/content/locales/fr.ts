@@ -202,6 +202,8 @@ export const fr: LocaleContent = {
       previewError:
         "L'aperçu ne peut pas s'afficher ici. Vous pouvez quand même télécharger le CV.",
       headerCv: 'Télécharger le CV',
+      version: 'Version du CV',
+      languageWarning: 'Ce CV est en anglais, alors que vous lisez le site en français.',
     },
   },
 }

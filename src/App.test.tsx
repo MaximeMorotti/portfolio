@@ -245,6 +245,8 @@ const testContent: Record<Language, Content> = {
         loading: 'Test loading',
         previewError: 'Test preview error',
         headerCv: 'Test CV',
+        version: 'Test CV version',
+        languageWarning: 'Test not the language of the site',
       },
     },
   },
@@ -403,6 +405,8 @@ const testContent: Record<Language, Content> = {
         loading: 'Chargement de test',
         previewError: "Erreur d'aperçu de test",
         headerCv: 'CV court de test',
+        version: 'Version du CV de test',
+        languageWarning: 'Pas la langue du site de test',
       },
     },
   },
@@ -909,5 +913,44 @@ describe('the footer: contact and CVs', () => {
     await userEvent.click(screen.getByRole('button', { name: 'FR' }))
     await userEvent.click(screen.getByRole('button', { name: 'CV court de test' }))
     expect(screen.getByRole('dialog', { name: 'CV de test en français' })).toBeInTheDocument()
+  })
+
+  it('lets the Visiteur pick the other version of the CV, with a warning', async () => {
+    renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'Test CV' }))
+    const dialog = screen.getByRole('dialog')
+    const versions = within(dialog).getByRole('group', { name: 'Test CV version' })
+    expect(within(versions).getByRole('button', { name: 'Test CV in English' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(within(dialog).queryByText('Test not the language of the site')).not.toBeInTheDocument()
+
+    await userEvent.click(within(versions).getByRole('button', { name: 'Test CV in French' }))
+
+    // Still possible: the French CV is shown and downloaded, with a warning.
+    expect(dialog).toHaveAccessibleName('Test CV in French')
+    expect(await within(dialog).findByText('Test preview of /cv-fr.pdf')).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: /Test download/ })).toHaveAttribute(
+      'href',
+      '/cv-fr.pdf',
+    )
+    expect(within(dialog).getByText('Test not the language of the site')).toBeInTheDocument()
+
+    await userEvent.click(within(versions).getByRole('button', { name: 'Test CV in English' }))
+
+    expect(within(dialog).queryByText('Test not the language of the site')).not.toBeInTheDocument()
+  })
+
+  it('warns when the footer opens the CV that is not in the language of the site', async () => {
+    renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+
+    await userEvent.click(
+      within(footer()).getByRole('button', { name: 'Aperçu de test CV de test en anglais' }),
+    )
+
+    const dialog = screen.getByRole('dialog', { name: 'CV de test en anglais' })
+    expect(within(dialog).getByText('Pas la langue du site de test')).toBeInTheDocument()
   })
 })

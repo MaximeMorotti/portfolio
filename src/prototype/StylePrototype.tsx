@@ -28,7 +28,11 @@ export function StylePrototype(props: Props) {
         <FinalHome {...variantProps} />
       )}
       {/* Contact and both CVs, on every page. */}
-      <Footer contact={props.content.contact} labels={props.content.ui.contact} />
+      <Footer
+        contact={props.content.contact}
+        labels={props.content.ui.contact}
+        language={props.language}
+      />
     </div>
   )
 }

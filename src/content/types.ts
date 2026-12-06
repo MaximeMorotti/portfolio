@@ -152,8 +152,12 @@ export type UiLabels = {
     // Shown in the preview window while the PDF loads, or when it cannot be shown.
     loading: string
     previewError: string
-    // The button of the header that opens the CV of the Langue d'affichage.
+    // The button that opens the CV of the Langue d'affichage (header, side column).
     headerCv: string
+    // The choice between the two CVs, inside the preview window.
+    version: string
+    // The orange warning shown when the chosen CV is not in the Langue d'affichage.
+    languageWarning: string
   }
 }
 

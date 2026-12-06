@@ -197,6 +197,8 @@ export const en: LocaleContent = {
       loading: 'Loading the preview…',
       previewError: 'The preview cannot be shown here. You can still download the CV.',
       headerCv: 'Download CV',
+      version: 'CV version',
+      languageWarning: 'This CV is in French, while you are reading the site in English.',
     },
   },
 }

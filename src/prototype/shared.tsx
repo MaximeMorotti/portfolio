@@ -272,8 +272,9 @@ export function CvButton({
 }) {
   return (
     <CvPreviewButton
-      cv={content.contact.cvs[language]}
-      name={content.ui.contact.cvs[language]}
+      cvs={content.contact.cvs}
+      cvLanguage={language}
+      siteLanguage={language}
       labels={content.ui.contact}
       className={`inline-flex items-center justify-center gap-2 rounded-full bg-teal-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:-translate-y-0.5 hover:bg-teal-700 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300 ${className}`}
     >
