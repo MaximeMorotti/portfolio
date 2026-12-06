@@ -3,7 +3,7 @@
 Avant de toucher au contenu ou à l'architecture, lis :
 
 - [`GLOSSARY.md`](GLOSSARY.md) pour le vocabulaire (Projet vitrine, TP guidé, Référence…). Utilise ces termes partout : code, docs, commits.
-- La spec dans les issues GitHub (`gh issue view 2` pour la première Release ; les specs portent le label `ready-for-agent`) pour les pages, la langue, le style, la stack et l'ajout ou le retrait d'un projet.
+- La spec dans les issues GitHub (`gh issue view 1` pour la Release 1 ; les specs portent le label `ready-for-agent`) pour les pages, la langue, le style, la stack et l'ajout ou le retrait d'un projet.
 - [`docs/adr/`](docs/adr/) pour les décisions d'architecture et leur raison.
 
 ## Règles
