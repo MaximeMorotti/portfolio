@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import type { Content, Language, Project } from './content'
+import type { Content, Experience, Language, Project } from './content'
 
 // `as const` keeps the exact values ('courseProject', not just any string);
 // `satisfies Partial<Project>` checks the object has the shape of part of a Project.
@@ -23,10 +23,49 @@ const betaData = {
   images: [],
 } as const satisfies Partial<Project>
 
+// Three Expériences, listed out of order on purpose: the section sorts them newest
+// first. Recent has exact days and a Fiche projet, Old only months, Undated no dates.
+const oldData = {
+  id: 'old',
+  dates: { start: '2023-06', end: '2023-07' },
+} as const satisfies Partial<Experience>
+
+const recentData = {
+  id: 'recent',
+  dates: { start: '2025-08-01', end: '2026-01-09' },
+  projectId: 'beta',
+} as const satisfies Partial<Experience>
+
+const undatedData = { id: 'undated' } as const satisfies Partial<Experience>
+
 const testContent: Record<Language, Content> = {
   en: {
     meta: { title: 'Ada Example – portfolio', description: 'Test description' },
     profile: { name: 'Ada Example', title: 'Test Engineer' },
+    experiences: [
+      {
+        ...undatedData,
+        role: 'Undated role',
+        period: 'Alongside studies',
+        highlights: [],
+      },
+      {
+        ...oldData,
+        dates: { ...oldData.dates },
+        role: 'Old role',
+        company: 'Old Corp',
+        highlights: ['Old highlight'],
+      },
+      {
+        ...recentData,
+        dates: { ...recentData.dates },
+        role: 'Recent role',
+        company: 'Recent Corp',
+        place: 'Recent City',
+        summary: 'Recent summary',
+        highlights: ['Recent highlight 1', 'Recent highlight 2'],
+      },
+    ],
     projects: [
       {
         ...alphaData,
@@ -51,6 +90,12 @@ const testContent: Record<Language, Content> = {
     ],
     ui: {
       languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } },
+      experiences: {
+        heading: 'Test experience',
+        month: 'test month',
+        months: 'test months',
+        projectLink: 'Test see the project',
+      },
       projects: {
         heading: 'Test projects',
         kinds: {
@@ -71,6 +116,30 @@ const testContent: Record<Language, Content> = {
   fr: {
     meta: { title: 'Ada Exemple – portfolio', description: 'Description de test' },
     profile: { name: 'Ada Exemple', title: 'Ingénieure de test' },
+    experiences: [
+      {
+        ...undatedData,
+        role: 'Rôle sans date',
+        period: 'En parallèle des études',
+        highlights: [],
+      },
+      {
+        ...oldData,
+        dates: { ...oldData.dates },
+        role: 'Ancien rôle',
+        company: 'Ancienne SA',
+        highlights: ['Point ancien'],
+      },
+      {
+        ...recentData,
+        dates: { ...recentData.dates },
+        role: 'Rôle récent',
+        company: 'Récente SA',
+        place: 'Ville récente',
+        summary: 'Résumé récent',
+        highlights: ['Point récent 1', 'Point récent 2'],
+      },
+    ],
     projects: [
       {
         ...alphaData,
@@ -95,6 +164,12 @@ const testContent: Record<Language, Content> = {
     ],
     ui: {
       languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } },
+      experiences: {
+        heading: 'Expériences de test',
+        month: 'mois de test',
+        months: 'mois de test',
+        projectLink: 'Voir le projet de test',
+      },
       projects: {
         heading: 'Projets de test',
         kinds: {
@@ -269,5 +344,63 @@ describe('Projets vitrine', () => {
 
     expect(window.location.pathname).toBe('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Ada Example' })).toBeInTheDocument()
+  })
+})
+
+describe('Expériences', () => {
+  const experienceCards = () =>
+    within(screen.getByRole('region', { name: 'Test experience' })).getAllByRole('article')
+
+  it('lists the Expériences newest first, the undated one last', () => {
+    renderSite()
+
+    expect(experienceCards().map((card) => within(card).getByRole('heading').textContent)).toEqual([
+      'Recent role',
+      'Old role',
+      'Undated role',
+    ])
+  })
+
+  it('shows role, company, place, exact dates and duration', () => {
+    renderSite()
+    const [recent, old, undated] = experienceCards()
+
+    expect(within(recent).getByText(/Recent Corp/)).toBeInTheDocument()
+    expect(within(recent).getByText(/Recent City/)).toBeInTheDocument()
+    expect(within(recent).getByText('1 August 2025')).toHaveAttribute('datetime', '2025-08-01')
+    expect(within(recent).getByText('9 January 2026')).toHaveAttribute('datetime', '2026-01-09')
+    expect(within(recent).getByText(/5 test months/)).toBeInTheDocument()
+    expect(within(recent).getByText('Recent summary')).toBeInTheDocument()
+    expect(within(recent).getByText('Recent highlight 2')).toBeInTheDocument()
+
+    // Only the months are known: no day shown, both months counted.
+    expect(within(old).getByText('June 2023')).toHaveAttribute('datetime', '2023-06')
+    expect(within(old).getByText('July 2023')).toBeInTheDocument()
+    expect(within(old).getByText(/2 test months/)).toBeInTheDocument()
+
+    expect(within(undated).getByText('Alongside studies')).toBeInTheDocument()
+  })
+
+  it('shows dates and duration in French', async () => {
+    renderSite()
+
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+
+    const section = screen.getByRole('region', { name: 'Expériences de test' })
+    expect(within(section).getByText('1 août 2025')).toBeInTheDocument()
+    expect(within(section).getByText('9 janvier 2026')).toBeInTheDocument()
+    expect(within(section).getByText(/5 mois de test/)).toBeInTheDocument()
+    expect(within(section).getByRole('heading', { name: 'Rôle récent' })).toBeInTheDocument()
+  })
+
+  it('opens the Fiche projet of an Expérience that has one', async () => {
+    renderSite()
+    const [recent, old] = experienceCards()
+    expect(within(old).queryByRole('link')).not.toBeInTheDocument()
+
+    await userEvent.click(within(recent).getByRole('link', { name: /Test see the project/ }))
+
+    expect(window.location.pathname).toBe('/projects/beta')
+    expect(screen.getByRole('heading', { level: 1, name: 'Beta' })).toBeInTheDocument()
   })
 })

@@ -3,6 +3,7 @@ import { getContent as getRealContent, type Content, type Language } from './con
 import { LanguageSwitch } from './language/LanguageSwitch'
 import { useDocumentMeta } from './language/useDocumentMeta'
 import { useLanguage } from './language/useLanguage'
+import { Experiences } from './sections/Experiences'
 import { Home } from './sections/Home'
 import { ProjectPage } from './sections/ProjectPage'
 import { Projects } from './sections/Projects'
@@ -38,6 +39,11 @@ export default function App({ getContent = getRealContent }: AppProps) {
             element={
               <>
                 <Home profile={content.profile} />
+                <Experiences
+                  experiences={content.experiences}
+                  labels={content.ui.experiences}
+                  language={language}
+                />
                 <Projects projects={content.projects} labels={content.ui.projects} />
               </>
             }
