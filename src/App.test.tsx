@@ -992,8 +992,9 @@ describe('the footer: contact and CVs', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  // The header and the side column both have the button: the first one is enough here.
-  const cvButton = (name: string) => screen.getAllByRole('button', { name })[0]
+  // getByRole fails if the button is there twice: the side column has none (the
+  // footer already offers both CVs).
+  const cvButton = (name: string) => screen.getByRole('button', { name })
 
   it("opens the CV of the Langue d'affichage from the header", async () => {
     renderSite()

@@ -33,7 +33,7 @@ const sectionLabel = (id: SectionId, ui: Content['ui']) =>
 
 // The home page: a large header (name, photo, CV), a grey band of key facts, then the
 // sections, with a column fixed on the left on a computer screen (photo, list of
-// sections, CV and links).
+// sections).
 export function Home(props: PageProps) {
   const { content, language } = props
   const { profile, ui } = content
@@ -136,7 +136,7 @@ export function Home(props: PageProps) {
       {/* The column is pushed to the left edge, so that the text and the projects use
           most of the width of a computer screen. */}
       <div className="mx-auto max-w-[120rem] lg:grid lg:grid-cols-[12rem_1fr] lg:gap-16 lg:px-10 2xl:gap-24 2xl:px-16">
-        <aside className="hidden lg:sticky lg:top-14 lg:flex lg:h-[calc(100vh-3.5rem)] lg:flex-col lg:justify-between lg:py-14">
+        <aside className="hidden lg:sticky lg:top-14 lg:flex lg:h-[calc(100vh-3.5rem)] lg:flex-col lg:py-14">
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-3">
               <img
@@ -154,10 +154,7 @@ export function Home(props: PageProps) {
             </div>
             {nav}
           </div>
-          <div className="flex flex-col gap-3">
-            <CvButton content={content} language={language} className="self-start px-4" />
-            <SocialLinks content={content} className="text-base" />
-          </div>
+          {/* No CV or contact links here: the header and the footer already have them. */}
         </aside>
 
         <main className="flex min-w-0 flex-col gap-24 px-6 py-14 lg:px-0 lg:pr-6">
