@@ -12,6 +12,12 @@ Avant de toucher au contenu ou à l'architecture, lis :
 - `npm test`, `npm run typecheck`, `npm run lint`, `npm run format` (ou `format:check`).
 - `npm run check:content` : vérification du contenu (entrée dans une seule langue, Information privée). Lancée par le hook pre-commit (Husky). La liste locale des termes interdits se met dans `private-terms.local.txt` (un terme par ligne, `#` pour un commentaire), jamais versionnée. Le hook vérifie les fichiers du disque, pas seulement ce qui est indexé : indexe tes corrections avant de commiter.
 
+## Style validé, à intégrer (issue #13)
+
+`src/prototype/` contient le style validé par Maxime (accueil « Final » et Fiche projet). En développement, il remplace l'Accueil et la Fiche projet ; `?variant=actuel` montre le site de `src/sections/`. Les tests vérifient `src/sections/`.
+
+Ce prototype ne respecte pas les règles ci-dessous : textes en dur, choix de mise en page codés en dur. La suite est de le réécrire dans `src/sections/` et `src/content/`, puis de supprimer `src/prototype/` et le branchement `useShowPrototype` de `src/App.tsx`. Le parcours, les choix de Maxime et la liste de ce qu'il reste à faire sont dans le dernier commentaire de l'issue #13. N'ajoute pas de fonction au prototype.
+
 ## Règles
 
 - Écris les docs, les commits et les échanges en français. Le code et ses identifiants sont en anglais.
