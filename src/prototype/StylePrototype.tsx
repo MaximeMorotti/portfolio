@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 import type { Content, Language } from '../content'
+import { Footer } from '../sections/Footer'
 import { FinalHome } from './FinalHome'
 import { ProjectPrototype } from './ProjectPrototype'
 
@@ -26,6 +27,8 @@ export function StylePrototype(props: Props) {
       ) : (
         <FinalHome {...variantProps} />
       )}
+      {/* Contact and both CVs, on every page. */}
+      <Footer contact={props.content.contact} labels={props.content.ui.contact} />
     </div>
   )
 }

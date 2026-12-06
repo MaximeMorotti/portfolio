@@ -199,8 +199,8 @@ export function FinalHome({ content, language, setLanguage, dark, toggleDark }: 
               >
                 {text[language].seeProjects}
               </a>
-              <CvButton language={language} />
-              <SocialLinks />
+              <CvButton content={content} language={language} />
+              <SocialLinks content={content} />
             </div>
           </div>
           <img
@@ -267,8 +267,8 @@ export function FinalHome({ content, language, setLanguage, dark, toggleDark }: 
             {nav}
           </div>
           <div className="flex flex-col gap-3">
-            <CvButton language={language} className="self-start px-4" />
-            <SocialLinks className="text-base" />
+            <CvButton content={content} language={language} className="self-start px-4" />
+            <SocialLinks content={content} className="text-base" />
           </div>
         </aside>
 

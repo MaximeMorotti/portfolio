@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { proofsOf, type Content, type Experience, type Language, type Project } from '../content'
+import { CvPreviewButton } from '../sections/CvPreview'
 
 export type VariantProps = {
   content: Content
@@ -24,7 +25,6 @@ export const sections = [
 
 export const text = {
   en: {
-    cv: 'Download CV',
     seeProjects: 'See my projects',
     menu: 'Menu',
     theme: 'Switch theme',
@@ -39,7 +39,6 @@ export const text = {
     skillCount: 'skills',
   },
   fr: {
-    cv: 'Télécharger le CV',
     seeProjects: 'Voir mes projets',
     menu: 'Menu',
     theme: 'Changer de thème',
@@ -72,10 +71,8 @@ export const figures = {
   ],
 }
 
-export const links = {
-  linkedin: 'https://www.linkedin.com/in/maxime-morotti',
-  github: 'https://github.com/MaximeMorotti',
-}
+// Links in sky blue, without arrows (choice of Maxime).
+const linkClass = 'text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300'
 
 // The name, letter by letter, each one rising a little after the previous.
 export function AnimatedName({
@@ -248,33 +245,40 @@ export function TopBar({
   )
 }
 
-export function SocialLinks({ className = '' }: { className?: string }) {
+// LinkedIn and GitHub from the content (contact.ts), same addresses as on the CV.
+export function SocialLinks({ content, className = '' }: { content: Content; className?: string }) {
+  const labels = content.ui.contact
   return (
     <div className={`flex gap-3 text-sm font-semibold ${className}`}>
-      <a
-        href={links.linkedin}
-        className="text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
-      >
-        LinkedIn
+      <a href={content.contact.linkedinUrl} target="_blank" rel="noreferrer" className={linkClass}>
+        {labels.linkedin}
       </a>
-      <a
-        href={links.github}
-        className="text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
-      >
-        GitHub
+      <a href={content.contact.githubUrl} target="_blank" rel="noreferrer" className={linkClass}>
+        {labels.github}
       </a>
     </div>
   )
 }
 
-export function CvButton({ language, className = '' }: { language: Language; className?: string }) {
+// Opens the CV of the Langue d'affichage in the preview window, then its download.
+export function CvButton({
+  content,
+  language,
+  className = '',
+}: {
+  content: Content
+  language: Language
+  className?: string
+}) {
   return (
-    <a
-      href="#"
+    <CvPreviewButton
+      cv={content.contact.cvs[language]}
+      name={content.ui.contact.cvs[language]}
+      labels={content.ui.contact}
       className={`inline-flex items-center justify-center gap-2 rounded-full bg-teal-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:-translate-y-0.5 hover:bg-teal-700 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300 ${className}`}
     >
-      {text[language].cv}
-    </a>
+      {content.ui.contact.headerCv}
+    </CvPreviewButton>
   )
 }
 

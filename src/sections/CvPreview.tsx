@@ -80,28 +80,28 @@ function CvDialog({ cv, name, labels, onClose }: CvDialogProps) {
       }}
       // `open:flex`: a column only once open (a closed <dialog> must stay hidden).
       // The buttons stay at the top; only the CV scrolls, so Close is always in view.
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(52rem,calc(100%-2rem))] flex-col gap-4 overflow-hidden rounded-2xl bg-white p-4 shadow-2xl backdrop:bg-slate-900/60 open:flex sm:p-6"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(52rem,calc(100%-2rem))] flex-col gap-4 overflow-hidden rounded-2xl bg-white p-4 text-slate-700 shadow-2xl dark:bg-[#0b1416] dark:text-slate-300 backdrop:bg-slate-900/60 open:flex sm:p-6"
     >
       <div className="flex shrink-0 flex-wrap items-center gap-3">
-        <h2 id={titleId} className="mr-auto text-xl font-bold text-teal-900">
+        <h2 id={titleId} className="mr-auto text-xl font-bold text-slate-900 dark:text-white">
           {name}
         </h2>
         <CvDownloadLink
           cv={cv}
           name={name}
           labels={labels}
-          className="rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+          className="rounded-full bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300"
         />
         <button
           type="button"
           onClick={() => dialog.current?.close()}
-          className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+          className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-white/20 dark:hover:bg-white/10"
         >
           {labels.close}
         </button>
       </div>
       <div className="min-h-0 overflow-y-auto">
-        <Suspense fallback={<p className="text-slate-600">{labels.loading}</p>}>
+        <Suspense fallback={<p className="text-slate-500">{labels.loading}</p>}>
           <PdfViewer url={cv.url} loading={labels.loading} error={labels.previewError} />
         </Suspense>
       </div>

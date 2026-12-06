@@ -7,21 +7,28 @@ type FooterProps = {
   labels: UiLabels['contact']
 }
 
-const linkClass = 'font-semibold text-teal-700 hover:underline'
+// The validated style: links in sky blue, without arrows, light and dark themes.
+const linkClass =
+  'font-semibold text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300'
+const headingClass =
+  'text-sm font-semibold tracking-[0.2em] text-slate-900 uppercase dark:text-white'
 
 // On every page: how to reach Maxime, and both CVs whatever the Langue d'affichage.
 // No phone number and no form: the phone is only in the CV PDFs.
 export function Footer({ contact, labels }: FooterProps) {
   return (
-    <footer id="contact" className="border-t border-slate-200 bg-slate-50 px-6 py-12">
-      <div className="mx-auto grid max-w-3xl gap-10 sm:grid-cols-2">
+    <footer
+      id="contact"
+      className="border-t border-slate-200 bg-slate-50 text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300"
+    >
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:w-4/5 lg:max-w-none lg:px-0">
         <section aria-labelledby="contact-heading" className="flex flex-col gap-3">
-          <h2 id="contact-heading" className="text-xl font-bold text-teal-900">
+          <h2 id="contact-heading" className={headingClass}>
             {labels.heading}
           </h2>
           <ul className="flex flex-col gap-2">
             <li>
-              <EmailLink email={contact.email} label={labels.email} />
+              <EmailLink email={contact.email} label={labels.email} className={linkClass} />
             </li>
             <li>
               <a href={contact.linkedinUrl} target="_blank" rel="noreferrer" className={linkClass}>
@@ -37,7 +44,7 @@ export function Footer({ contact, labels }: FooterProps) {
         </section>
 
         <section aria-labelledby="cv-heading" className="flex flex-col gap-3">
-          <h2 id="cv-heading" className="text-xl font-bold text-teal-900">
+          <h2 id="cv-heading" className={headingClass}>
             {labels.cvHeading}
           </h2>
           <ul className="flex flex-col gap-2">
@@ -45,7 +52,7 @@ export function Footer({ contact, labels }: FooterProps) {
               const name = labels.cvs[language]
               return (
                 <li key={language} className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <span className="text-slate-700">{name}</span>
+                  <span>{name}</span>
                   <CvPreviewButton
                     cv={contact.cvs[language]}
                     name={name}

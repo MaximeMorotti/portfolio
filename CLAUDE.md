@@ -16,7 +16,9 @@ Avant de toucher au contenu ou à l'architecture, lis :
 
 `src/prototype/` contient le style validé par Maxime (accueil « Final » et Fiche projet). En développement, il remplace l'Accueil et la Fiche projet ; `?variant=actuel` montre le site de `src/sections/`. Les tests vérifient `src/sections/`.
 
-Ce prototype ne respecte pas les règles ci-dessous : textes en dur, choix de mise en page codés en dur. La suite est de le réécrire dans `src/sections/` et `src/content/`, puis de supprimer `src/prototype/` et le branchement `useShowPrototype` de `src/App.tsx`. Le parcours, les choix de Maxime et la liste de ce qu'il reste à faire sont dans le dernier commentaire de l'issue #13. N'ajoute pas de fonction au prototype.
+Ce prototype ne respecte pas les règles ci-dessous : textes en dur, choix de mise en page codés en dur. La suite est de le réécrire dans `src/sections/` et `src/content/`, puis de supprimer `src/prototype/` et le branchement `useShowPrototype` de `src/App.tsx`. Le parcours, les choix de Maxime et la liste de ce qu'il reste à faire sont dans le dernier commentaire de l'issue #13.
+
+C'est pourtant **la version finale du style**, celle que Maxime regarde : toute nouvelle fonction visible doit y être branchée tout de suite, pas seulement dans `src/sections/`. Écris la fonction comme un composant de `src/sections/` (textes dans `src/content/`, tests du seam 1), habille-la avec le style validé (liens bleus « sky » sans flèches, thème clair et sombre), puis utilise-la depuis `src/prototype/`.
 
 ## Règles
 

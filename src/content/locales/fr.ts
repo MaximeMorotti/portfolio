@@ -201,7 +201,7 @@ export const fr: LocaleContent = {
       loading: "Chargement de l'aperçu…",
       previewError:
         "L'aperçu ne peut pas s'afficher ici. Vous pouvez quand même télécharger le CV.",
-      headerCv: 'CV',
+      headerCv: 'Télécharger le CV',
     },
   },
 }

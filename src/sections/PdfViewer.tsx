@@ -37,8 +37,8 @@ export function PdfViewer({ url, loading, error }: PdfViewerProps) {
       <Document
         file={url}
         onLoadSuccess={(pdf) => setPageCount(pdf.numPages)}
-        loading={<p className="text-slate-600">{loading}</p>}
-        error={<p className="text-slate-600">{error}</p>}
+        loading={<p className="text-slate-500">{loading}</p>}
+        error={<p className="text-slate-500">{error}</p>}
         className="flex flex-col gap-4"
       >
         {width !== undefined &&

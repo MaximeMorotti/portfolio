@@ -196,7 +196,7 @@ export const en: LocaleContent = {
       close: 'Close',
       loading: 'Loading the preview…',
       previewError: 'The preview cannot be shown here. You can still download the CV.',
-      headerCv: 'CV',
+      headerCv: 'Download CV',
     },
   },
 }
