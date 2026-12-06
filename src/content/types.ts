@@ -15,9 +15,60 @@ export type PageMeta = {
   description: string
 }
 
-export type Profile = {
+// The header at the top of the home page. The photo file is the same in both
+// languages (see index.ts): a locale file gives only its description.
+export type ProfileText = {
   name: string
   title: string
+  // One line on the position Maxime is looking for.
+  lookingFor: string
+  // The description of the photo, for screen readers.
+  photoAlt: string
+}
+
+export type Profile = Omit<ProfileText, 'photoAlt'> & {
+  photo: { src: string; alt: string }
+}
+
+// A diploma, newest first. `place` is optional (`?`): a line can leave it out.
+export type Degree = {
+  id: string
+  title: string
+  school: string
+  place?: string
+  // As written on the CV: "2022 – 2027".
+  period: string
+  // The average, the main courses…
+  highlights: string[]
+}
+
+export type SpokenLanguage = {
+  id: string
+  name: string
+  // "Native", "B2 · TOEIC 925/990"…
+  level: string
+}
+
+export type Education = {
+  degrees: Degree[]
+  languages: SpokenLanguage[]
+}
+
+// An Engagement: volunteering, neither an Expérience nor a Projet vitrine.
+export type Engagement = {
+  id: string
+  role: string
+  organisation: string
+  place?: string
+  period: string
+  description: string
+}
+
+export type Interest = {
+  id: string
+  name: string
+  // "2nd dan black belt, competing since age 4"; nothing for a plain "Boxing".
+  detail?: string
 }
 
 // Interface labels (buttons, menus): translated like the rest of the content.
@@ -26,6 +77,19 @@ export type UiLabels = {
     label: string
     // Record<Language, string>: an object with exactly one text per language ('en' and 'fr').
     options: Record<Language, string>
+  }
+  about: {
+    heading: string
+  }
+  education: {
+    heading: string
+    // The heading of the spoken languages, inside the Formation section.
+    languages: string
+  }
+  engagements: {
+    heading: string
+    engagements: string
+    interests: string
   }
   experiences: {
     heading: string
@@ -66,7 +130,12 @@ export type UiLabels = {
 // experiences.ts, skills.ts, guidedLabs.ts).
 export type LocaleContent = {
   meta: PageMeta
-  profile: Profile
+  profile: ProfileText
+  // The About text, one paragraph per entry, in Maxime's own voice.
+  about: string[]
+  education: Education
+  engagements: Engagement[]
+  interests: Interest[]
   experiences: Record<ExperienceId, ExperienceText>
   skills: SkillTexts
   guidedLabs: Record<GuidedLabId, GuidedLabText>
@@ -74,7 +143,8 @@ export type LocaleContent = {
 }
 
 // The content of one language, ready to display.
-export type Content = Omit<LocaleContent, 'experiences' | 'skills' | 'guidedLabs'> & {
+export type Content = Omit<LocaleContent, 'profile' | 'experiences' | 'skills' | 'guidedLabs'> & {
+  profile: Profile
   experiences: Experience[]
   projects: Project[]
   // The Compétences by group, in display order.

@@ -8,7 +8,75 @@ export const fr: LocaleContent = {
   profile: {
     name: 'Maxime Morotti',
     title: 'Data & AI Engineer',
+    lookingFor:
+      "Je cherche un stage de fin d'études de 6 mois à partir de février 2027 · mobile à l'international",
+    photoAlt: 'Portrait de Maxime Morotti',
   },
+  // Brouillon écrit à partir des CV : à valider par Maxime.
+  about: [
+    "Je suis élève ingénieur en dernière année à l'EPF, à Montpellier, en majeure Data Engineering. Pendant mon stage chez NTICO, j'ai conçu et livré seul un système multi-agents LLM, de l'architecture de données jusqu'à un outil interne utilisé par l'entreprise.",
+    "Ce que je préfère, c'est transformer des problèmes complexes en outils simples et utiles. Plus de 15 ans de judo en compétition m'ont rendu rigoureux et persévérant, et l'enseignement du judo comme le bénévolat m'ont donné un vrai esprit d'équipe.",
+  ],
+  education: {
+    degrees: [
+      {
+        id: 'epf',
+        title: "Diplôme d'ingénieur (grade de Master), majeure Data Engineering",
+        school: "EPF École d'ingénieurs",
+        place: 'Montpellier, France',
+        period: '2022 – 2027',
+        highlights: [
+          'Moyenne de 4e année : 16,35/20 (4,0 GPA)',
+          'Cours principaux : architecture de données, Big Data, DevOps, machine learning',
+          'Dont 2 ans de cycle préparatoire intégré',
+        ],
+      },
+      {
+        id: 'baccalaureate',
+        title: 'Baccalauréat général scientifique, mention Bien',
+        school: 'Lycée Georges Pompidou',
+        place: 'Castelnau-le-Lez, France',
+        period: '2022',
+        highlights: ['Maths, physique-chimie, SVT'],
+      },
+    ],
+    languages: [
+      { id: 'french', name: 'Français', level: 'Langue maternelle' },
+      { id: 'english', name: 'Anglais', level: 'B2 · TOEIC 925/990' },
+      { id: 'spanish', name: 'Espagnol', level: 'B1' },
+    ],
+  },
+  engagements: [
+    {
+      id: 'judo-instructor',
+      role: 'Assistant professeur de judo',
+      organisation: 'Olympique Judo Castelnau',
+      place: 'Castelnau-le-Lez, France',
+      period: 'Depuis 2025',
+      description:
+        "J'anime le cours hebdomadaire de kata et j'assiste le professeur sur deux cours enfants par semaine.",
+    },
+    {
+      id: 'restos-du-coeur',
+      role: 'Bénévole',
+      organisation: 'Les Restos du Cœur',
+      place: 'Vendargues et Montpellier, France',
+      period: 'Juin 2024',
+      description:
+        "J'ai préparé les commandes à l'entrepôt régional, puis servi les repas aux bénéficiaires à Montpellier.",
+    },
+  ],
+  interests: [
+    {
+      id: 'judo',
+      name: 'Judo',
+      detail: "Ceinture noire 2e dan, en compétition depuis l'âge de 4 ans",
+    },
+    { id: 'guitar', name: 'Guitare', detail: '5 ans de cours (folk et classique)' },
+    { id: 'climbing', name: 'Escalade' },
+    { id: 'boxing', name: 'Boxe' },
+    { id: 'swimming', name: 'Natation' },
+  ],
   experiences: {
     ntico: {
       role: 'Stagiaire ingénieur Data & IA',
@@ -80,6 +148,18 @@ export const fr: LocaleContent = {
     languageSwitch: {
       label: "Langue d'affichage",
       options: { en: 'EN', fr: 'FR' },
+    },
+    about: {
+      heading: 'À propos',
+    },
+    education: {
+      heading: 'Formation',
+      languages: 'Langues',
+    },
+    engagements: {
+      heading: "Engagements et centres d'intérêt",
+      engagements: 'Engagements bénévoles',
+      interests: "Centres d'intérêt",
     },
     experiences: {
       heading: 'Expériences',

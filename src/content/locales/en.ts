@@ -8,7 +8,71 @@ export const en: LocaleContent = {
   profile: {
     name: 'Maxime Morotti',
     title: 'Data & AI Engineer',
+    lookingFor:
+      'Looking for a 6-month end-of-studies internship from February 2027 · open to international relocation',
+    photoAlt: 'Portrait of Maxime Morotti',
   },
+  // Draft written from the CVs: to be validated by Maxime.
+  about: [
+    'I am a final-year engineering student in the Data Engineering major at EPF, in Montpellier. During my internship at NTICO, I designed and delivered an LLM multi-agent system on my own, from the data architecture to an internal tool the company now uses.',
+    'What I enjoy most is turning complex problems into simple, useful tools. Over 15 years of competitive judo made me rigorous and persistent, and teaching judo and volunteering gave me a real team spirit.',
+  ],
+  education: {
+    degrees: [
+      {
+        id: 'epf',
+        title: "Diplôme d'ingénieur (Master's degree in Engineering), Data Engineering major",
+        school: 'EPF Engineering School',
+        place: 'Montpellier, France',
+        period: '2022 – 2027',
+        highlights: [
+          '4th-year average: 16.35/20 (4.0 GPA)',
+          'Main courses: data architecture, Big Data, DevOps, machine learning',
+          'Including a 2-year integrated preparatory programme',
+        ],
+      },
+      {
+        id: 'baccalaureate',
+        title: 'French Baccalauréat, science track, with honours',
+        school: 'Lycée Georges Pompidou',
+        place: 'Castelnau-le-Lez, France',
+        period: '2022',
+        highlights: ['Maths, physics and chemistry, life and earth sciences'],
+      },
+    ],
+    languages: [
+      { id: 'french', name: 'French', level: 'Native' },
+      { id: 'english', name: 'English', level: 'B2 · TOEIC 925/990' },
+      { id: 'spanish', name: 'Spanish', level: 'B1' },
+    ],
+  },
+  engagements: [
+    {
+      id: 'judo-instructor',
+      role: 'Assistant judo instructor',
+      organisation: 'Olympique Judo Castelnau',
+      place: 'Castelnau-le-Lez, France',
+      period: 'Since 2025',
+      description:
+        "I teach the weekly kata class and assist the instructor in two children's classes a week.",
+    },
+    {
+      id: 'restos-du-coeur',
+      role: 'Volunteer',
+      organisation: 'Les Restos du Cœur (food-aid charity)',
+      place: 'Vendargues and Montpellier, France',
+      period: 'June 2024',
+      description:
+        'I prepared food-aid orders at the regional warehouse, then served meals in Montpellier.',
+    },
+  ],
+  interests: [
+    { id: 'judo', name: 'Judo', detail: '2nd dan black belt, competing since age 4' },
+    { id: 'guitar', name: 'Guitar', detail: '5 years of lessons (folk and classical)' },
+    { id: 'climbing', name: 'Climbing' },
+    { id: 'boxing', name: 'Boxing' },
+    { id: 'swimming', name: 'Swimming' },
+  ],
   experiences: {
     ntico: {
       role: 'Data & AI Engineering Intern',
@@ -80,6 +144,18 @@ export const en: LocaleContent = {
     languageSwitch: {
       label: 'Display language',
       options: { en: 'EN', fr: 'FR' },
+    },
+    about: {
+      heading: 'About',
+    },
+    education: {
+      heading: 'Education',
+      languages: 'Languages',
+    },
+    engagements: {
+      heading: 'Volunteering & interests',
+      engagements: 'Volunteering',
+      interests: 'Interests',
     },
     experiences: {
       heading: 'Experience',

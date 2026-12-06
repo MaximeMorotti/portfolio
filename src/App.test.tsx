@@ -66,7 +66,49 @@ const skillGroups = (names: Record<string, string>): SkillGroup[] =>
 const testContent: Record<Language, Content> = {
   en: {
     meta: { title: 'Ada Example – portfolio', description: 'Test description' },
-    profile: { name: 'Ada Example', title: 'Test Engineer' },
+    profile: {
+      name: 'Ada Example',
+      title: 'Test Engineer',
+      lookingFor: 'Test looking for an internship',
+      photo: { src: '/ada.webp', alt: 'Test portrait' },
+    },
+    about: ['Test about first', 'Test about second'],
+    education: {
+      degrees: [
+        {
+          id: 'master',
+          title: 'Test master',
+          school: 'Test school',
+          place: 'Test town',
+          period: '2022 – 2027',
+          highlights: ['Test average', 'Test courses'],
+        },
+        {
+          id: 'bac',
+          title: 'Test baccalaureate',
+          school: 'Test high school',
+          period: '2022',
+          highlights: [],
+        },
+      ],
+      languages: [
+        { id: 'french', name: 'Test French', level: 'Test native' },
+        { id: 'english', name: 'Test English', level: 'Test B2' },
+      ],
+    },
+    engagements: [
+      {
+        id: 'judo',
+        role: 'Test assistant',
+        organisation: 'Test club',
+        period: 'Test since 2025',
+        description: 'Test teaching',
+      },
+    ],
+    interests: [
+      { id: 'guitar', name: 'Test guitar', detail: 'Test 5 years' },
+      { id: 'boxing', name: 'Test boxing' },
+    ],
     experiences: [
       {
         ...undatedData,
@@ -128,6 +170,13 @@ const testContent: Record<Language, Content> = {
     guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'Test lab' }],
     ui: {
       languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } },
+      about: { heading: 'Test about' },
+      education: { heading: 'Test education', languages: 'Test languages' },
+      engagements: {
+        heading: 'Test engagements and interests',
+        engagements: 'Test volunteering',
+        interests: 'Test interests',
+      },
       experiences: {
         heading: 'Test experience',
         month: 'test month',
@@ -160,7 +209,49 @@ const testContent: Record<Language, Content> = {
   },
   fr: {
     meta: { title: 'Ada Exemple – portfolio', description: 'Description de test' },
-    profile: { name: 'Ada Exemple', title: 'Ingénieure de test' },
+    profile: {
+      name: 'Ada Exemple',
+      title: 'Ingénieure de test',
+      lookingFor: 'Recherche de stage de test',
+      photo: { src: '/ada.webp', alt: 'Portrait de test' },
+    },
+    about: ['Premier À propos de test', 'Second À propos de test'],
+    education: {
+      degrees: [
+        {
+          id: 'master',
+          title: 'Master de test',
+          school: 'École de test',
+          place: 'Ville de test',
+          period: '2022 – 2027',
+          highlights: ['Moyenne de test', 'Cours de test'],
+        },
+        {
+          id: 'bac',
+          title: 'Bac de test',
+          school: 'Lycée de test',
+          period: '2022',
+          highlights: [],
+        },
+      ],
+      languages: [
+        { id: 'french', name: 'Français de test', level: 'Natif de test' },
+        { id: 'english', name: 'Anglais de test', level: 'B2 de test' },
+      ],
+    },
+    engagements: [
+      {
+        id: 'judo',
+        role: 'Assistant de test',
+        organisation: 'Club de test',
+        period: 'Depuis 2025 de test',
+        description: 'Enseignement de test',
+      },
+    ],
+    interests: [
+      { id: 'guitar', name: 'Guitare de test', detail: '5 ans de test' },
+      { id: 'boxing', name: 'Boxe de test' },
+    ],
     experiences: [
       {
         ...undatedData,
@@ -222,6 +313,13 @@ const testContent: Record<Language, Content> = {
     guidedLabs: [{ ...labData, skills: [...labData.skills], name: 'TP de test' }],
     ui: {
       languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } },
+      about: { heading: 'À propos de test' },
+      education: { heading: 'Formation de test', languages: 'Langues de test' },
+      engagements: {
+        heading: 'Engagements et intérêts de test',
+        engagements: 'Bénévolat de test',
+        interests: 'Intérêts de test',
+      },
       experiences: {
         heading: 'Expériences de test',
         month: 'mois de test',
@@ -318,6 +416,93 @@ describe('the site', () => {
     await userEvent.click(screen.getByRole('button', { name: 'FR' }))
 
     expect(window.location.href).toBe(urlBefore)
+  })
+})
+
+describe('the header and the profile sections', () => {
+  it('shows the photo and what Maxime is looking for at the top of the page', () => {
+    renderSite()
+
+    expect(screen.getByRole('img', { name: 'Test portrait' })).toHaveAttribute('src', '/ada.webp')
+    expect(screen.getByText('Test looking for an internship')).toBeInTheDocument()
+  })
+
+  it('shows the About text', () => {
+    renderSite()
+
+    const section = screen.getByRole('region', { name: 'Test about' })
+    expect(within(section).getByText('Test about first')).toBeInTheDocument()
+    expect(within(section).getByText('Test about second')).toBeInTheDocument()
+  })
+
+  it('shows the degrees in the order of the content, with their details, and the languages', () => {
+    renderSite()
+    const section = screen.getByRole('region', { name: 'Test education' })
+
+    const degrees = within(section).getAllByRole('article')
+    expect(degrees.map((degree) => within(degree).getByRole('heading').textContent)).toEqual([
+      'Test master',
+      'Test baccalaureate',
+    ])
+    expect(within(degrees[0]).getByText(/Test school/)).toBeInTheDocument()
+    expect(within(degrees[0]).getByText(/Test town/)).toBeInTheDocument()
+    expect(within(degrees[0]).getByText('2022 – 2027')).toBeInTheDocument()
+    expect(within(degrees[0]).getByText('Test average')).toBeInTheDocument()
+    expect(within(degrees[0]).getByText('Test courses')).toBeInTheDocument()
+
+    const spoken = within(section).getByRole('list', { name: 'Test languages' })
+    expect(
+      within(spoken)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      expect.stringMatching(/Test French.*Test native/),
+      expect.stringMatching(/Test English.*Test B2/),
+    ])
+  })
+
+  it('keeps the Engagements apart from the interests', () => {
+    renderSite()
+    const section = screen.getByRole('region', { name: 'Test engagements and interests' })
+
+    const engagements = within(section).getByRole('list', { name: 'Test volunteering' })
+    expect(within(engagements).getByText('Test assistant')).toBeInTheDocument()
+    expect(within(engagements).getByText(/Test club/)).toBeInTheDocument()
+    expect(within(engagements).getByText(/Test since 2025/)).toBeInTheDocument()
+    expect(within(engagements).getByText('Test teaching')).toBeInTheDocument()
+    expect(within(engagements).queryByText(/Test guitar/)).not.toBeInTheDocument()
+
+    const interests = within(section).getByRole('list', { name: 'Test interests' })
+    expect(
+      within(interests)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([expect.stringMatching(/Test guitar.*Test 5 years/), 'Test boxing'])
+  })
+
+  it('shows every profile section in French too', async () => {
+    renderSite()
+
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+
+    expect(screen.getByRole('img', { name: 'Portrait de test' })).toBeInTheDocument()
+    expect(screen.getByText('Recherche de stage de test')).toBeInTheDocument()
+    const about = screen.getByRole('region', { name: 'À propos de test' })
+    expect(within(about).getByText('Premier À propos de test')).toBeInTheDocument()
+    const education = screen.getByRole('region', { name: 'Formation de test' })
+    expect(within(education).getByRole('heading', { name: 'Master de test' })).toBeInTheDocument()
+    expect(within(education).getByText('Moyenne de test')).toBeInTheDocument()
+    expect(within(education).getByRole('list', { name: 'Langues de test' }).textContent).toMatch(
+      /Français de test.*Natif de test/,
+    )
+    const engagements = screen.getByRole('region', { name: 'Engagements et intérêts de test' })
+    expect(
+      within(engagements).getByRole('list', { name: 'Bénévolat de test' }).textContent,
+    ).toMatch(/Assistant de test/)
+    expect(within(engagements).getByRole('list', { name: 'Intérêts de test' }).textContent).toMatch(
+      /Guitare de test.*5 ans de test/,
+    )
+    expect(screen.queryByText('Test about first')).not.toBeInTheDocument()
   })
 })
 

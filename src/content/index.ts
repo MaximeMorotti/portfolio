@@ -5,9 +5,22 @@ import { fr } from './locales/fr'
 import { assembleProjects, type ProjectData, type ProjectText } from './projects'
 import { assembleSkills } from './skills'
 import type { Content, Language, LocaleContent } from './types'
+// Vite turns an imported image into its final URL (cropped and compressed for the web).
+import photo from './photo.webp'
 
 export { languages } from './types'
-export type { Content, Language, PageMeta, Profile, UiLabels } from './types'
+export type {
+  Content,
+  Degree,
+  Education,
+  Engagement,
+  Interest,
+  Language,
+  PageMeta,
+  Profile,
+  SpokenLanguage,
+  UiLabels,
+} from './types'
 export type { Project, ProjectKind } from './projects'
 export type { Experience } from './experiences'
 export type { GuidedLab } from './guidedLabs'
@@ -32,8 +45,10 @@ export const projectFiles = {
 
 function assembleContent(language: Language): Content {
   const locale = localeByLanguage[language]
+  const { photoAlt, ...profile } = locale.profile
   return {
     ...locale,
+    profile: { ...profile, photo: { src: photo, alt: photoAlt } },
     experiences: assembleExperiences(locale.experiences),
     projects: assembleProjects(projectFiles, language),
     skills: assembleSkills(locale.skills),
