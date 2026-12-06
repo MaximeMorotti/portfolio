@@ -2,7 +2,7 @@
 // PROTOTYPE jetable (branche prototype/style-portfolio) : ne pas fusionner dans main.
 // Les textes en dur ici (libellés, chiffres clés) iront dans src/content/ si le style est retenu.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { proofsOf, type Content, type Experience, type Language, type Project } from '../content'
 
 export type VariantProps = {
@@ -32,6 +32,11 @@ export const text = {
     provenBy: 'Proven by',
     noProof: 'Listed on the CV, no project on the site yet.',
     lookingShort: 'Open to a 6-month internship · Feb 2027',
+    previous: 'Previous project',
+    next: 'Next project',
+    alsoProvenBy: 'Also proven by',
+    onlyHere: 'Only proven by this project for now.',
+    skillCount: 'skills',
   },
   fr: {
     cv: 'Télécharger le CV',
@@ -42,6 +47,11 @@ export const text = {
     provenBy: 'Prouvée par',
     noProof: 'Sur le CV, pas encore de projet sur le site.',
     lookingShort: 'Stage de 6 mois · février 2027',
+    previous: 'Projet précédent',
+    next: 'Projet suivant',
+    alsoProvenBy: 'Aussi prouvée par',
+    onlyHere: 'Prouvée par ce seul projet pour l’instant.',
+    skillCount: 'compétences',
   },
 }
 
@@ -196,14 +206,62 @@ export function ThemeToggle({
   )
 }
 
+// The links between prototype pages keep the address's ?variant=…, so that a Fiche projet
+// opens in the same version as the page it was opened from (version 1 stays version 1).
+export function useVariantLink() {
+  const { search } = useLocation()
+  return (pathname: string, hash = '') => ({ pathname, search, hash })
+}
+
+// The bar at the top of every prototype page: something on the left (menu or back link),
+// « Portfolio » in the middle, language and theme on the right.
+export function TopBar({
+  language,
+  setLanguage,
+  dark,
+  toggleDark,
+  left,
+  children,
+}: Pick<VariantProps, 'language' | 'setLanguage' | 'dark' | 'toggleDark'> & {
+  left?: ReactNode
+  children?: ReactNode
+}) {
+  const to = useVariantLink()
+  return (
+    <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-[#0b1416]/80">
+      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-6 py-3 lg:w-4/5 lg:max-w-none lg:px-0">
+        <div className="justify-self-start">{left}</div>
+        <Link
+          to={to('/')}
+          onClick={() => window.scrollTo(0, 0)}
+          className="text-sm font-semibold tracking-[0.3em] text-slate-900 uppercase dark:text-white"
+        >
+          Portfolio
+        </Link>
+        <div className="flex items-center gap-2 justify-self-end">
+          <LanguageToggle language={language} setLanguage={setLanguage} />
+          <ThemeToggle dark={dark} toggleDark={toggleDark} label={text[language].theme} />
+        </div>
+      </div>
+      {children}
+    </header>
+  )
+}
+
 export function SocialLinks({ className = '' }: { className?: string }) {
   return (
     <div className={`flex gap-3 text-sm font-semibold ${className}`}>
-      <a href={links.linkedin} className="hover:text-teal-600 dark:hover:text-teal-300">
-        LinkedIn ↗
+      <a
+        href={links.linkedin}
+        className="text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
+      >
+        LinkedIn
       </a>
-      <a href={links.github} className="hover:text-teal-600 dark:hover:text-teal-300">
-        GitHub ↗
+      <a
+        href={links.github}
+        className="text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
+      >
+        GitHub
       </a>
     </div>
   )
@@ -215,7 +273,7 @@ export function CvButton({ language, className = '' }: { language: Language; cla
       href="#"
       className={`inline-flex items-center justify-center gap-2 rounded-full bg-teal-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:-translate-y-0.5 hover:bg-teal-700 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300 ${className}`}
     >
-      ↓ {text[language].cv}
+      {text[language].cv}
     </a>
   )
 }
@@ -286,9 +344,10 @@ export function ProjectCard({
   highlighted?: boolean
 }) {
   const names = skillNames(content)
+  const to = useVariantLink()
   return (
     <Link
-      to={`/projects/${project.id}`}
+      to={to(`/projects/${project.id}`)}
       className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-slate-900 ${
         highlighted
           ? 'border-teal-500 ring-2 ring-teal-500/40'
@@ -318,31 +377,60 @@ export function ProjectCard({
 }
 
 // The skill chips. Hovering (or focusing) one shows, beside them, what proves it.
+// Layout 1: chips on the left, a wider proof panel centred in the right part.
+// Layout 2: each skill group in a card (2 by 2), the proof panel beside them.
+// Layout 3: one row per group (name, then chips) over the full width, the proofs below.
 export function SkillExplorer({
   content,
   language,
   active,
   setActive,
+  layout = 1,
 }: {
   content: Content
   language: Language
   active: string | null
   setActive: (skill: string | null) => void
+  layout?: 1 | 2 | 3
 }) {
   const proofs = active ? proofsOf(active, content) : null
   const names = skillNames(content)
+  const to = useVariantLink()
   const count = (skill: string) => {
     const found = proofsOf(skill, content)
     return found.projects.length + found.experiences.length + found.guidedLabs.length
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-      <div className="flex flex-col gap-5">
+    <div
+      className={
+        {
+          1: 'grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12',
+          2: 'grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+          3: 'flex flex-col gap-8',
+        }[layout]
+      }
+    >
+      <div
+        className={
+          {
+            1: 'flex flex-col gap-6',
+            2: 'grid gap-4 md:grid-cols-2',
+            3: 'flex flex-col divide-y divide-slate-200 dark:divide-white/10',
+          }[layout]
+        }
+      >
         {content.skills.map((group) => (
-          <div key={group.id}>
-            <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-              {group.name}
-            </h3>
+          <div
+            key={group.id}
+            className={
+              {
+                1: '',
+                2: 'rounded-2xl border border-slate-200 p-5 dark:border-white/10',
+                3: 'grid gap-3 py-5 first:pt-0 md:grid-cols-[14rem_1fr] md:items-baseline',
+              }[layout]
+            }
+          >
+            <h3 className="mb-3 text-lg font-bold text-slate-900 dark:text-white">{group.name}</h3>
             <div className="flex flex-wrap gap-2">
               {group.skills.map((skill) => {
                 const proven = count(skill.id) > 0
@@ -352,7 +440,7 @@ export function SkillExplorer({
                     type="button"
                     onMouseEnter={() => setActive(skill.id)}
                     onFocus={() => setActive(skill.id)}
-                    className={`rounded-full border px-3 py-1 text-sm transition duration-200 ${
+                    className={`rounded-full border px-3.5 py-1.5 text-base transition duration-200 ${
                       active === skill.id
                         ? 'scale-105 border-teal-500 bg-teal-500 text-white dark:text-slate-950'
                         : proven
@@ -369,26 +457,36 @@ export function SkillExplorer({
           </div>
         ))}
       </div>
-      <div className="rounded-2xl border border-slate-200 p-5 lg:sticky lg:top-24 lg:self-start dark:border-white/10">
+      <div
+        className={`rounded-2xl border border-slate-200 p-6 dark:border-white/10 ${
+          {
+            1: 'w-full lg:sticky lg:top-24 lg:max-w-lg lg:self-start lg:justify-self-center',
+            2: 'lg:sticky lg:top-24 lg:self-start',
+            3: 'min-h-32 bg-slate-50 dark:bg-white/[0.03]',
+          }[layout]
+        }`}
+      >
         {!proofs || !active ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">{text[language].hoverSkill}</p>
+          <p className="text-base text-slate-500 dark:text-slate-400">
+            {text[language].hoverSkill}
+          </p>
         ) : (
           <>
-            <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mb-3 text-base text-slate-500 dark:text-slate-400">
               {text[language].provenBy}{' '}
               <strong className="text-teal-600 dark:text-teal-300">{names.get(active)}</strong>
             </p>
             {proofs.projects.length + proofs.experiences.length + proofs.guidedLabs.length === 0 ? (
-              <p className="text-sm text-slate-500">{text[language].noProof}</p>
+              <p className="text-base text-slate-500">{text[language].noProof}</p>
             ) : (
-              <ul className="flex flex-col gap-2 text-sm">
+              <ul className="flex flex-col gap-2 text-base">
                 {proofs.projects.map((project) => (
                   <li key={project.id}>
                     <Link
-                      to={`/projects/${project.id}`}
-                      className="font-semibold text-slate-900 hover:text-teal-600 dark:text-white"
+                      to={to(`/projects/${project.id}`)}
+                      className="font-semibold text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
                     >
-                      {project.title} →
+                      {project.title}
                     </Link>
                   </li>
                 ))}
@@ -401,9 +499,9 @@ export function SkillExplorer({
                   <li key={lab.id}>
                     <a
                       href={lab.repositoryUrl}
-                      className="text-slate-700 hover:text-teal-600 dark:text-slate-300"
+                      className="text-sky-600 hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
                     >
-                      {lab.name} ({content.ui.skills.guidedLab}) ↗
+                      {lab.name} ({content.ui.skills.guidedLab})
                     </a>
                   </li>
                 ))}

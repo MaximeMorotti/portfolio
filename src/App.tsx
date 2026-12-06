@@ -8,7 +8,7 @@ import { Education } from './sections/Education'
 import { Engagements } from './sections/Engagements'
 import { Experiences } from './sections/Experiences'
 import { PrototypeSwitcher } from './prototype/PrototypeSwitcher'
-import { prototypeVariants, StylePrototype } from './prototype/StylePrototype'
+import { DEFAULT_VARIANT, prototypeVariants, StylePrototype } from './prototype/StylePrototype'
 import { Home } from './sections/Home'
 import { ProjectPage } from './sections/ProjectPage'
 import { Projects } from './sections/Projects'
@@ -31,7 +31,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
   return (
     <BrowserRouter>
       <ScrollOnNavigate />
-      {/* PROTOTYPE: in development, ?variant=A|B|C swaps the home page for a layout to compare. */}
+      {/* PROTOTYPE: in development, E1 replaces the home page and the Fiche projet (?variant=actuel for the real site). */}
       <PrototypeVariant content={content} language={language} setLanguage={setLanguage} />
       <PrototypeHidden>
         <header className="fixed top-0 right-0 z-10 p-4">
@@ -80,8 +80,11 @@ export default function App({ getContent = getRealContent }: AppProps) {
 function usePrototypeVariant() {
   const [params] = useSearchParams()
   const { pathname } = useLocation()
-  const variant = params.get('variant')
-  return import.meta.env.DEV && pathname === '/' && variant && variant !== 'actuel' ? variant : null
+  // Not in the tests (MODE 'test'): they check the real site.
+  if (!import.meta.env.DEV || import.meta.env.MODE === 'test') return null
+  const variant = params.get('variant') ?? DEFAULT_VARIANT
+  const prototyped = pathname === '/' || pathname.startsWith('/projects/')
+  return prototyped && variant !== 'actuel' ? variant : null
 }
 
 function PrototypeHidden({ children }: { children: React.ReactNode }) {
@@ -94,8 +97,7 @@ function PrototypeVariant(props: {
   setLanguage: (language: Language) => void
 }) {
   const variant = usePrototypeVariant()
-  const { pathname } = useLocation()
-  if (!import.meta.env.DEV || pathname !== '/') return null
+  if (!import.meta.env.DEV || import.meta.env.MODE === 'test') return null
   return (
     <>
       {variant && <StylePrototype variant={variant} {...props} />}
