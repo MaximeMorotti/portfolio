@@ -19,24 +19,34 @@ _À éviter_ : repo (un Projet vitrine n'est pas forcément un dépôt)
 Présentation d'un Projet vitrine : contexte, rôle de Maxime, stack, résultat, lien (ou « code non public ») et une ou deux images.
 
 **Compétence**
-Savoir-faire affiché sur le site (ex. RAG, Docker). Chaque Compétence est prouvée par les Projets vitrine ou Expériences qui l'utilisent, jamais par un niveau auto-évalué.
+Savoir-faire affiché sur le site (ex. RAG, Docker). Chaque Compétence est prouvée par les Projets vitrine, Expériences ou TP guidés qui l'utilisent, jamais par un niveau auto-évalué.
 _À éviter_ : jauge, niveau, pourcentage
 
 **Expérience**
-Poste réellement occupé (NTICO, COLAS, cours particuliers). Une Expérience peut aussi avoir sa Fiche projet (cas de NTICO, présenté sans code).
+Poste réellement occupé (NTICO, COLAS, cours particuliers). Une Expérience peut aussi avoir sa Fiche projet (cas de NTICO, présenté sans code ni capture d'écran, avec un schéma d'architecture redessiné). Chez NTICO, Maxime a travaillé seul, encadré par son tuteur (points d'avancement plusieurs fois par semaine, méthode agile).
 
 **Projet de semestre**
 Projet d'équipe de l'EPF, mené pendant un semestre en méthode agile (une semaine sur trois) pour un client réel. Exemples : OceENS (client : l'EPF), GUESS.ARC (client : un particulier, projet de recherche). Maxime y touche à toutes les parties, mais jamais seul.
 
-**Cours (dépôt de)**
-Devoir ou TP scolaire (ex. Poc_to_Prod, projet NLP, fork de MATHutrice). Peut rester public, mais ce n'est pas un Projet vitrine.
+**Projet de cours**
+Travail scolaire mené en autonomie, seul ou en binôme (ex. Poc_to_Prod, 7_Continent, TSA project). Peut être un Projet vitrine.
+
+**TP guidé**
+Travail scolaire qui suit un énoncé pas à pas (ex. Devops, projet NLP, fork de MATHutrice). Ce n'est jamais un Projet vitrine, mais il peut prouver une Compétence.
+_À éviter_ : « cours » tout court, qui ne dit pas si le travail était guidé ou autonome
 
 **Guide**
 Le chatbot du site. Il aide le Visiteur à s'orienter dans le site et répond à des questions simples sur Maxime, dans la langue du Visiteur. C'est une aide à la lecture, pas une source d'information en plus du site. Construit en dernier, une fois le site stable.
 _À éviter_ : assistant, IA
 
+**Engagement**
+Activité bénévole de Maxime (assistant professeur de judo, Restos du Cœur). Ce n'est ni une Expérience ni un Projet vitrine.
+
+**Référence**
+Personne qui a encadré Maxime et qu'on peut citer : Emmanuel Santerne, son tuteur chez NTICO. Elle est nommée une seule fois, dans l'Expérience concernée, jamais ailleurs sur le site.
+
 **Information privée**
-Ce qui ne doit jamais apparaître sur le site ni dans les réponses du Guide : les candidatures (entreprises visées) et les lettres de motivation.
+Ce qui ne doit jamais apparaître sur le site ni dans les réponses du Guide : les candidatures (entreprises visées), les lettres de motivation, les documents internes d'une entreprise (chartes, règlements, captures de ses outils) et les données personnelles (adresse, numéro de sécurité sociale, proches).
 
 **Release**
 Version stable du site, prête à être publiée en ligne. La première Release est visée environ 2 à 3 semaines après le 2026-12-05.
