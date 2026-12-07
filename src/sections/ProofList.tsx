@@ -58,5 +58,5 @@ function experienceName(experience: Experience) {
 }
 
 function Kind({ text }: { text: string }) {
-  return <span className="text-slate-500"> · {text}</span>
+  return <span className="text-slate-500 dark:text-slate-400"> · {text}</span>
 }

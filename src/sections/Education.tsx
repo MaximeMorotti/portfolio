@@ -25,7 +25,7 @@ export function Education({ education, labels }: EducationProps) {
               >
                 {degree.title}
               </h3>
-              <p className="text-sm font-semibold text-slate-500">
+              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                 {[degree.school, degree.place].filter(Boolean).join(' · ')}
               </p>
               {degree.highlights.length > 0 && (
@@ -54,7 +54,9 @@ export function Education({ education, labels }: EducationProps) {
                 <span className="text-lg font-semibold text-slate-900 dark:text-white">
                   {spoken.name}
                 </span>
-                <span className="text-right text-base text-slate-500">{spoken.level}</span>
+                <span className="text-right text-base text-slate-500 dark:text-slate-400">
+                  {spoken.level}
+                </span>
               </li>
             ))}
           </ul>

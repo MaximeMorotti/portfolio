@@ -37,7 +37,7 @@ export function CvButton({
       cvLanguage={language}
       siteLanguage={language}
       labels={content.ui.contact}
-      className={`inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:-translate-y-0.5 hover:bg-brand-700 dark:bg-brand-400 dark:text-slate-950 dark:hover:bg-brand-300 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition motion-safe:hover:-translate-y-0.5 hover:bg-brand-700 dark:bg-brand-400 dark:text-slate-950 dark:hover:bg-brand-300 ${className}`}
     >
       {content.ui.contact.headerCv}
     </CvPreviewButton>

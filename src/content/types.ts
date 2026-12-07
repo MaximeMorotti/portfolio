@@ -108,6 +108,8 @@ export type UiLabels = {
     // The menu button of small screens, and the list of sections it opens.
     menu: string
     sections: string
+    // The link a keyboard reaches first, which jumps over the bar to the content.
+    skipToContent: string
   }
   home: {
     // The button of the header that leads to the Projects section.

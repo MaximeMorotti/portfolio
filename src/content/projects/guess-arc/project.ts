@@ -1,5 +1,5 @@
 import type { ProjectData } from '../../projects'
-import pipeline from './pipeline.png'
+import pipeline from './pipeline.webp'
 
 const project: ProjectData = {
   // Spec order: NTICO, OceENS, GUESS.ARC, then the Projets de cours newest first.

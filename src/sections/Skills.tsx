@@ -41,7 +41,7 @@ export function Skills({ content, active, setActive }: SkillsProps) {
                       <li
                         key={skill.id}
                         title={labels.noProof}
-                        className="rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-base text-slate-500 dark:border-white/15"
+                        className="rounded-full border border-dashed border-slate-300 px-3.5 py-1.5 text-base text-slate-500 dark:text-slate-400 dark:border-white/15"
                       >
                         {skill.name}
                       </li>
@@ -60,7 +60,7 @@ export function Skills({ content, active, setActive }: SkillsProps) {
                         onClick={() => setActive(skill.id)}
                         className={`rounded-full border px-3.5 py-1.5 text-base transition duration-200 ${
                           isActive
-                            ? 'scale-105 border-brand-500 bg-brand-500 text-white dark:text-slate-950'
+                            ? 'scale-105 border-brand-600 bg-brand-600 text-white motion-reduce:scale-100 dark:border-brand-500 dark:bg-brand-500 dark:text-slate-950'
                             : 'border-brand-600/30 text-slate-800 hover:border-brand-500 dark:border-brand-400/30 dark:text-slate-200'
                         }`}
                       >

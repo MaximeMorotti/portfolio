@@ -210,6 +210,7 @@ const testContent: Record<Language, Content> = {
         darkTheme: 'Test dark theme',
         menu: 'Test menu',
         sections: 'Test sections',
+        skipToContent: 'Test skip to content',
       },
       home: { seeProjects: 'Test see my projects' },
       languageSwitch: { label: 'Test language', options: { en: 'EN', fr: 'FR' } },
@@ -394,6 +395,7 @@ const testContent: Record<Language, Content> = {
         darkTheme: 'Thème sombre de test',
         menu: 'Menu de test',
         sections: 'Sections de test',
+        skipToContent: 'Passer au contenu de test',
       },
       home: { seeProjects: 'Voir mes projets de test' },
       languageSwitch: { label: 'Langue de test', options: { en: 'EN', fr: 'FR' } },
@@ -1082,4 +1084,50 @@ describe('the footer: contact and CVs', () => {
     const dialog = screen.getByRole('dialog', { name: 'CV de test en anglais' })
     expect(within(dialog).getByText('Pas la langue du site de test')).toBeInTheDocument()
   })
+})
+
+describe('keyboard and screen readers', () => {
+  // The first Tab of a page reaches a link that jumps over the top bar to the content,
+  // so a keyboard user does not go through the bar on every page.
+  it.each(['/', '/projects/alpha'])(
+    'lets a keyboard user skip to the content first, on %s',
+    async (path) => {
+      renderSite(path)
+
+      await userEvent.tab()
+
+      const skip = screen.getByRole('link', { name: 'Test skip to content' })
+      expect(skip).toHaveFocus()
+      const urlBefore = window.location.href
+
+      await userEvent.keyboard('{Enter}')
+
+      expect(screen.getByRole('main')).toHaveFocus()
+      // The address (and so the Back button) stays as it was.
+      expect(window.location.href).toBe(urlBefore)
+    },
+  )
+
+  it('skips to the content in French too', async () => {
+    renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+
+    expect(screen.getByRole('link', { name: 'Passer au contenu de test' })).toBeInTheDocument()
+  })
+
+  // A screen reader announces each control by its name: an unnamed one is a mystery.
+  it.each(['/', '/projects/alpha', '/projects/beta'])(
+    'names every button, link and image on %s',
+    (path) => {
+      renderSite(path)
+
+      const controls = [
+        ...screen.getAllByRole('button'),
+        ...screen.getAllByRole('link'),
+        ...screen.queryAllByRole('img'),
+      ]
+      expect(controls.length).toBeGreaterThan(0)
+      for (const control of controls) expect(control).toHaveAccessibleName()
+    },
+  )
 })

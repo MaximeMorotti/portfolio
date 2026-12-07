@@ -1,6 +1,6 @@
 import type { ProjectData } from '../../projects'
-import forecast from './forecast.png'
-import series from './series.png'
+import forecast from './forecast.webp'
+import series from './series.webp'
 
 const project: ProjectData = {
   // Spec order: NTICO, OceENS, GUESS.ARC, then the Projets de cours newest first.

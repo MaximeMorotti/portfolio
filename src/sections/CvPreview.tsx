@@ -136,7 +136,7 @@ function CvDialog({ cvs, cvLanguage, siteLanguage, labels, onClose }: CvDialogPr
         )}
       </div>
       <div className="min-h-0 overflow-y-auto">
-        <Suspense fallback={<p className="text-slate-500">{labels.loading}</p>}>
+        <Suspense fallback={<p className="text-slate-500 dark:text-slate-400">{labels.loading}</p>}>
           <PdfViewer
             key={cv.url}
             url={cv.url}

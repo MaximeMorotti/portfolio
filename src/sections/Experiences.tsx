@@ -58,9 +58,11 @@ function ExperienceEntry({
       <h3 id={headingId} className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
         {experience.role}
       </h3>
-      {where && <p className="text-sm font-semibold text-slate-500">{where}</p>}
+      {where && <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">{where}</p>}
       {experience.companyDescription && (
-        <p className="text-sm text-slate-500">{experience.companyDescription}</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {experience.companyDescription}
+        </p>
       )}
       {experience.summary && <p className="mt-3 max-w-6xl text-base">{experience.summary}</p>}
       {experience.highlights.length > 0 && (

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { Content, Project } from '../content'
+import { HoverLift, Reveal } from './Motion'
 import { Section } from './Section'
 
 type ProjectsProps = {
@@ -13,13 +14,19 @@ export function Projects({ content, activeSkill }: ProjectsProps) {
   return (
     <Section id="projects" index="05" heading={content.ui.projects.heading}>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {content.projects.map((project) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            content={content}
-            highlighted={activeSkill !== null && project.skills.some((id) => id === activeSkill)}
-          />
+        {/* The cards appear one after the other, then lift under the mouse. */}
+        {content.projects.map((project, index) => (
+          <Reveal key={project.id} delay={(index % 3) * 0.1} className="flex">
+            <HoverLift className="flex w-full">
+              <ProjectCard
+                project={project}
+                content={content}
+                highlighted={
+                  activeSkill !== null && project.skills.some((id) => id === activeSkill)
+                }
+              />
+            </HoverLift>
+          </Reveal>
         ))}
       </div>
     </Section>
@@ -42,24 +49,27 @@ function ProjectCard({
   return (
     <Link
       to={`/projects/${project.id}`}
-      className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-slate-900 ${
+      className={`group flex w-full flex-col overflow-hidden rounded-2xl border bg-white transition duration-300 hover:shadow-xl focus-visible:shadow-xl motion-safe:focus-visible:-translate-y-1.5 dark:bg-slate-900 ${
         highlighted
           ? 'border-brand-500 ring-2 ring-brand-500/40'
           : 'border-slate-200 dark:border-white/10'
       }`}
     >
       {/* The project's picture, or a coloured tile with its title when it has none. */}
-      <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-brand-500 to-brand-deep dark:from-brand-700 dark:to-slate-900">
+      <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-brand-600 to-brand-deep dark:from-brand-700 dark:to-slate-900">
         {image ? (
           <img
             src={image.src}
             alt=""
-            className="size-full bg-white object-contain p-3 transition duration-500 group-hover:scale-105"
+            // The cards are far down the page: their images come only when they near the screen.
+            loading="lazy"
+            decoding="async"
+            className="size-full bg-white object-contain p-3 transition duration-500 motion-safe:group-hover:scale-105"
           />
         ) : (
           <div
             aria-hidden="true"
-            className="grid size-full place-items-center text-4xl font-black tracking-tight text-white/90 transition duration-500 group-hover:scale-110"
+            className="grid size-full place-items-center text-4xl font-black tracking-tight text-white/90 transition duration-500 motion-safe:group-hover:scale-110"
           >
             {project.title}
           </div>

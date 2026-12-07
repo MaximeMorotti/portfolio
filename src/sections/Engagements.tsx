@@ -17,13 +17,13 @@ export function Engagements({ engagements, interests, labels }: EngagementsProps
           {engagements.map((engagement) => (
             <li
               key={engagement.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.03]"
+              className="rounded-2xl border border-slate-200 bg-white p-5 transition motion-safe:hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/[0.03]"
             >
               <p className="font-mono text-xs text-brand-600 dark:text-brand-300">
                 {engagement.period}
               </p>
               <h3 className="mt-1 font-bold text-slate-900 dark:text-white">{engagement.role}</h3>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {[engagement.organisation, engagement.place].filter(Boolean).join(' · ')}
               </p>
               <p className="mt-2 text-sm">{engagement.description}</p>
@@ -35,7 +35,9 @@ export function Engagements({ engagements, interests, labels }: EngagementsProps
             <li key={interest.id} className="border-b border-slate-200 pb-3 dark:border-white/10">
               <span className="font-semibold text-slate-900 dark:text-white">{interest.name}</span>
               {interest.detail && (
-                <span className="block text-sm text-slate-500">{interest.detail}</span>
+                <span className="block text-sm text-slate-500 dark:text-slate-400">
+                  {interest.detail}
+                </span>
               )}
             </li>
           ))}

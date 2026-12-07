@@ -161,6 +161,7 @@ export const en: LocaleContent = {
       darkTheme: 'Dark theme',
       menu: 'Menu',
       sections: 'Sections',
+      skipToContent: 'Skip to content',
     },
     home: {
       seeProjects: 'See my projects',

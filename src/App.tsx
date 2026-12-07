@@ -4,6 +4,7 @@ import { useDocumentMeta } from './language/useDocumentMeta'
 import { useLanguage } from './language/useLanguage'
 import { Footer } from './sections/Footer'
 import { Home } from './sections/Home'
+import { AnimationProvider, PageTransition } from './sections/Motion'
 import { ProjectPage } from './sections/ProjectPage'
 import { ScrollOnNavigate } from './sections/ScrollOnNavigate'
 import type { PageProps } from './sections/TopBar'
@@ -27,18 +28,22 @@ export default function App({ getContent = getRealContent }: AppProps) {
   // link opens in the Visiteur's own Langue d'affichage.
   return (
     <BrowserRouter>
-      <ScrollOnNavigate />
-      {/* The `dark` class switches every `dark:` style of the page below. */}
-      <div className={dark ? 'dark' : ''}>
-        <div className="min-h-screen bg-white text-slate-700 dark:bg-night dark:text-slate-300">
-          <Routes>
-            <Route path="/" element={<Home {...pageProps} />} />
-            <Route path="/projects/:id" element={<ProjectPage {...pageProps} />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          <Footer contact={content.contact} labels={content.ui.contact} language={language} />
+      <AnimationProvider>
+        <ScrollOnNavigate />
+        {/* The `dark` class switches every `dark:` style of the page below. */}
+        <div className={dark ? 'dark' : ''}>
+          <div className="min-h-screen bg-white text-slate-700 dark:bg-night dark:text-slate-300">
+            <PageTransition>
+              <Routes>
+                <Route path="/" element={<Home {...pageProps} />} />
+                <Route path="/projects/:id" element={<ProjectPage {...pageProps} />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </PageTransition>
+            <Footer contact={content.contact} labels={content.ui.contact} language={language} />
+          </div>
         </div>
-      </div>
+      </AnimationProvider>
     </BrowserRouter>
   )
 }

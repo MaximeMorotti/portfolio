@@ -19,6 +19,7 @@ Le site n'a qu'un habillage : le style validé par Maxime le 2026-12-06 (issue #
 - Accueil : grand en-tête (nom sur deux lignes, photo, CV), bandeau gris de chiffres clés (`highlights` dans les fichiers de langue), colonne fixe à gauche sur PC, sections dans l'ordre À propos, Expériences, Formation, Compétences, Projets, Engagements.
 - Fiche projet : titre, bandeau gris, une ligne par partie ; `imagesBeside` dans `project.ts` met les images à droite du texte.
 - Toute fonction visible suit ce style : liens bleus (`link-*`) sans flèches (↗ ↓ →), thème clair et sombre (classes `dark:`), largeur à 80 % sur PC.
+- Les animations passent par `src/sections/Motion.tsx` (Motion) ou par des classes `motion-safe:` : quand le système demande moins d'animations, il ne reste que des fondus. Tout contrôle se nomme (test « names every button, link and image ») et se voit au clavier ; tout texte garde un contraste d'au moins 4,5:1 dans les deux thèmes.
 - La palette et les polices sont définies une seule fois, dans le bloc `@theme` de `src/index.css` : les composants emploient `brand-*` (bleu-vert du CV), `link-*` et `night`, jamais `teal-`, `sky-` ni une couleur en hexadécimal. Vérifie-la dans `npm run dev` et dis à Maxime ce que tu n'as pas pu voir à l'écran.
 
 ## Règles

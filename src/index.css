@@ -6,19 +6,22 @@
    - brand : le bleu-vert du CV (puces, dates, numéros de section, dégradés) ;
    - link : le bleu des liens ;
    - night : le fond du thème sombre.
+   Les nuances 600 et 700 sont foncées d'un cran (teal-700, sky-700…) pour que le
+   texte se lise sur fond clair : contraste d'au moins 4,5:1 (WCAG AA), que le
+   texte soit de cette couleur ou blanc sur un fond de cette couleur.
    La typographie aussi : `font-sans` pour le texte, `font-mono` pour les dates. */
 @theme inline {
   --color-brand-50: var(--color-teal-50);
   --color-brand-300: var(--color-teal-300);
   --color-brand-400: var(--color-teal-400);
   --color-brand-500: var(--color-teal-500);
-  --color-brand-600: var(--color-teal-600);
-  --color-brand-700: var(--color-teal-700);
+  --color-brand-600: var(--color-teal-700);
+  --color-brand-700: var(--color-teal-800);
   --color-brand-deep: var(--color-cyan-800);
   --color-link-300: var(--color-sky-300);
   --color-link-400: var(--color-sky-400);
-  --color-link-600: var(--color-sky-600);
-  --color-link-800: var(--color-sky-800);
+  --color-link-600: var(--color-sky-700);
+  --color-link-800: var(--color-sky-900);
   --color-night: #0b1416;
   --font-sans:
     ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
@@ -31,6 +34,20 @@
 /* Thème sombre piloté par une classe (`dark`, posée par App.tsx),
    et apparition du nom lettre par lettre. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Au clavier, l'élément qui a le focus est entouré du bleu des liens, dans les deux
+   thèmes. `:focus-visible` : seulement au clavier, pas après un clic de souris.
+   Dans `@layer base`, une classe comme `outline-none` peut encore l'enlever. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-link-600);
+    outline-offset: 3px;
+  }
+
+  .dark :focus-visible {
+    outline-color: var(--color-link-400);
+  }
+}
 
 @keyframes name-rise {
   from {
@@ -48,8 +65,15 @@
   animation: name-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+@keyframes name-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Moins d'animations demandé par le système : le nom apparaît en fondu, sans monter. */
 @media (prefers-reduced-motion: reduce) {
   .name-letter {
-    animation: none;
+    animation-name: name-fade;
   }
 }

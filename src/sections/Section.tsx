@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
+import { Reveal } from './Motion'
 
 type SectionProps = {
   // The anchor of the section (#about), used by the list of sections.
@@ -9,9 +10,10 @@ type SectionProps = {
   children: ReactNode
 }
 
-// A section of the home page: its numbered title, then its content, which fades in
-// when it scrolls into view. aria-labelledby names the section after its title, so
-// screen readers can jump from section to section.
+// A section of the home page: its numbered title, then its content, which rises and
+// fades in when it scrolls into view (a fade only for a Visiteur who asked for less
+// motion). aria-labelledby names the section after its title, so screen readers can
+// jump from section to section.
 export function Section({ id, index, heading, children }: SectionProps) {
   const headingId = useId()
   return (
@@ -26,38 +28,5 @@ export function Section({ id, index, heading, children }: SectionProps) {
         {children}
       </Reveal>
     </section>
-  )
-}
-
-// Fades a block in when it scrolls into view (just a fade for a Visiteur who asked
-// for less motion). IntersectionObserver tells when an element enters the screen; a
-// browser without it shows the block at once.
-function Reveal({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [shown, setShown] = useState(() => !('IntersectionObserver' in window))
-  useEffect(() => {
-    const node = ref.current
-    if (!node || shown) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.1 },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [shown])
-  return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out motion-reduce:translate-y-0 ${
-        shown ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
-      }`}
-    >
-      {children}
-    </div>
   )
 }

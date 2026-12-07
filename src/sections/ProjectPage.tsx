@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router'
 import { proofCount, proofsOf, type Content, type Project } from '../content'
 import { linkClass } from './ContactButtons'
 import { ProofList } from './ProofList'
-import { TopBar, type PageProps } from './TopBar'
+import { MAIN_ID, TopBar, type PageProps } from './TopBar'
 
 const CARD = 'rounded-2xl border border-slate-200 dark:border-white/10'
 // 80 % of the width of a computer screen.
@@ -82,7 +82,7 @@ function ProjectDetails({
   ])
 
   return (
-    <main className="flex flex-col py-14">
+    <main id={MAIN_ID} tabIndex={-1} className="flex scroll-mt-14 flex-col py-14 outline-none">
       <article>
         <header className={`${WIDE} flex flex-col gap-4 pb-10`}>
           <h1 className="text-5xl font-black tracking-tight text-slate-900 lg:text-6xl dark:text-white">
@@ -100,7 +100,9 @@ function ProjectDetails({
               <span className="block text-3xl font-black text-slate-900 dark:text-white">
                 {project.skills.length}
               </span>
-              <span className="mt-1 block text-sm text-slate-500">{labels.skillCount}</span>
+              <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
+                {labels.skillCount}
+              </span>
             </p>
             <CodeLink project={project} labels={labels} />
           </div>
@@ -145,6 +147,9 @@ function Images({ project }: { project: Project }) {
       key={image.src}
       src={image.src}
       alt={image.alt}
+      // loading="lazy": the browser downloads the image only when it nears the screen.
+      loading="lazy"
+      decoding="async"
       className={`${CARD} w-full bg-white p-3`}
     />
   ))
@@ -172,12 +177,12 @@ function CodeLink({ project, labels }: { project: Project; labels: Content['ui']
       href={project.repositoryUrl}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex rounded-full bg-brand-600 px-5 py-2 text-base font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:-translate-y-0.5 hover:bg-brand-700 dark:bg-brand-400 dark:text-slate-950 dark:hover:bg-brand-300"
+      className="inline-flex rounded-full bg-brand-600 px-5 py-2 text-base font-semibold text-white shadow-lg shadow-brand-600/20 transition motion-safe:hover:-translate-y-0.5 hover:bg-brand-700 dark:bg-brand-400 dark:text-slate-950 dark:hover:bg-brand-300"
     >
       {labels.repository}
     </a>
   ) : (
-    <p className="rounded-full border border-slate-300 px-5 py-2 text-base text-slate-500 dark:border-white/15">
+    <p className="rounded-full border border-slate-300 px-5 py-2 text-base text-slate-500 dark:text-slate-400 dark:border-white/15">
       {labels.codeNotPublic}
     </p>
   )
@@ -216,7 +221,7 @@ function ProjectSkills({ project, content }: { project: Project; content: Conten
                 onClick={() => setActive(isActive ? null : skill.id)}
                 className={`rounded-full border px-3.5 py-1.5 text-base transition ${
                   isActive
-                    ? 'border-brand-500 bg-brand-500 text-white dark:text-slate-950'
+                    ? 'border-brand-600 bg-brand-600 text-white dark:border-brand-500 dark:bg-brand-500 dark:text-slate-950'
                     : 'border-brand-600/30 text-slate-800 hover:border-brand-500 dark:border-brand-400/30 dark:text-slate-200'
                 }`}
               >
@@ -229,10 +234,10 @@ function ProjectSkills({ project, content }: { project: Project; content: Conten
       {activeSkill && shown && (
         <div className="border-l-2 border-brand-500/40 pl-4 text-base">
           {proofCount(shown) === 0 ? (
-            <p className="text-slate-500">{labels.onlyHere}</p>
+            <p className="text-slate-500 dark:text-slate-400">{labels.onlyHere}</p>
           ) : (
             <>
-              <p className="mb-1 text-slate-500">{labels.alsoProvenBy}</p>
+              <p className="mb-1 text-slate-500 dark:text-slate-400">{labels.alsoProvenBy}</p>
               <ProofList proofs={shown} skillName={activeSkill.name} labels={content.ui} />
             </>
           )}
@@ -267,7 +272,9 @@ function NeighbourLinks({
                 <img
                   src={image.src}
                   alt=""
-                  className="size-full object-contain p-3 transition duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                  className="size-full object-contain p-3 transition duration-500 motion-safe:group-hover:scale-105"
                 />
               </div>
             ) : (
@@ -277,10 +284,12 @@ function NeighbourLinks({
                 <span className="text-3xl font-black tracking-tight text-slate-900 group-hover:text-link-600 dark:text-white dark:group-hover:text-link-400">
                   {other.title}
                 </span>
-                <span className="line-clamp-2 text-base text-slate-500">{other.summary}</span>
+                <span className="line-clamp-2 text-base text-slate-500 dark:text-slate-400">
+                  {other.summary}
+                </span>
               </div>
             )}
-            <span className="text-sm text-slate-500">{labels[side]}</span>
+            <span className="text-sm text-slate-500 dark:text-slate-400">{labels[side]}</span>
             {/* Without an image, the title is already in the preview: not written twice. */}
             {image && (
               <span className="text-2xl font-bold text-slate-900 group-hover:text-link-600 dark:text-white dark:group-hover:text-link-400">

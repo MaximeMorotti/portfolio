@@ -7,7 +7,7 @@ import { Engagements } from './Engagements'
 import { Experiences } from './Experiences'
 import { Projects } from './Projects'
 import { Skills } from './Skills'
-import { TopBar, type PageProps } from './TopBar'
+import { MAIN_ID, TopBar, type PageProps } from './TopBar'
 
 // The sections, in the order Maxime chose.
 const sectionIds = [
@@ -59,7 +59,7 @@ export function Home(props: PageProps) {
         >
           <span
             aria-hidden="true"
-            className={`h-px transition-all duration-300 ${
+            className={`h-px transition-all duration-300 motion-reduce:transition-none ${
               active === id ? 'w-10 bg-brand-500' : 'w-5 bg-slate-400 group-hover:w-8'
             }`}
           />
@@ -127,6 +127,8 @@ export function Home(props: PageProps) {
             alt={profile.photo.alt}
             width={512}
             height={512}
+            // The first image of the page: the browser fetches it before the others.
+            fetchPriority="high"
             className="mx-auto aspect-[4/5] w-full max-w-md rotate-2 rounded-[2rem] object-cover shadow-2xl transition duration-500 hover:rotate-0 motion-reduce:rotate-0"
           />
         </div>
@@ -157,7 +159,12 @@ export function Home(props: PageProps) {
           {/* No CV or contact links here: the header and the footer already have them. */}
         </aside>
 
-        <main className="flex min-w-0 flex-col gap-24 px-6 py-14 lg:px-0 lg:pr-6">
+        {/* tabIndex={-1}: the skip link can give it the focus, the Tab key never stops on it. */}
+        <main
+          id={MAIN_ID}
+          tabIndex={-1}
+          className="flex min-w-0 scroll-mt-14 outline-none flex-col gap-24 px-6 py-14 lg:px-0 lg:pr-6"
+        >
           <About paragraphs={content.about} heading={ui.about.heading} />
           <Experiences
             experiences={content.experiences}
@@ -191,14 +198,16 @@ function Highlights({ highlights }: { highlights: Highlight[] }) {
                 {highlight.value}
               </span>
               {highlight.label && (
-                <span className="mt-1 block text-sm text-slate-500">{highlight.label}</span>
+                <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
+                  {highlight.label}
+                </span>
               )}
               {highlight.detail && (
                 <span
                   className={`mt-1 block text-sm font-semibold ${
                     highlight.href
                       ? 'text-link-600 group-hover:text-link-800 group-hover:underline dark:text-link-400 dark:group-hover:text-link-300'
-                      : 'text-slate-500'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {highlight.detail}
