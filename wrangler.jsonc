@@ -1,0 +1,13 @@
+// Mise en ligne sur Cloudflare Workers (site statique, sans backend).
+// Cloudflare lance `npm run build`, puis `npx wrangler deploy` publie le dossier dist/.
+{
+  // Doit correspondre au nom du Worker dans le tableau de bord Cloudflare.
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Toute adresse inconnue renvoie index.html : les liens directs vers
+    // /projects/<id> marchent, React Router affiche ensuite la bonne page.
+    "not_found_handling": "single-page-application",
+  },
+}
