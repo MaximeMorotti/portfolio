@@ -65,3 +65,4 @@ Il n'y a pas de liste centrale : ajouter un dossier ajoute le projet, le supprim
 - [`GLOSSARY.md`](GLOSSARY.md) : le vocabulaire (Projet vitrine, TP guidé, Compétence…).
 - [`docs/adr/`](docs/adr/) : les décisions d'architecture et leur raison.
 - Les spécifications sont dans les issues GitHub (label `ready-for-agent`).
+- Le Design Document du Guide (en anglais, pour le cours Complex Web Services) est l'[issue #15](https://github.com/MaximeMorotti/portfolio/issues/15). La grille d'évaluation du cours est dans [`complex web service/compétence.md`](<complex web service/compétence.md>).

@@ -24,7 +24,7 @@ Le site n'a qu'un habillage : le style validé par Maxime le 2026-12-06 (issue #
 
 ## Règles
 
-- Écris les docs, les commits et les échanges en français. Le code et ses identifiants sont en anglais. Exception : le Design Document du Guide (`docs/design/guide.md`, puis l'issue GitHub qui le remplacera) et ses sous-issues sont en anglais, comme le cours Complex Web Services qui les évalue.
+- Écris les docs, les commits et les échanges en français. Le code et ses identifiants sont en anglais. Exception : le Design Document du Guide (issue #15, seule source) et ses sous-issues sont en anglais, comme le cours Complex Web Services qui les évalue.
 - Mets tout texte affiché dans `src/content/`, en FR et en EN (ADR 0001). Les composants ne lisent que ces fichiers.
 - Écris le contenu public à partir des CV et de `docs/ntico/` seulement. `emploi-copie/` contient des **Informations privées** : ne le lis pas pour écrire du contenu.
 - Cite la **Référence** (le tuteur NTICO) une seule fois, dans l'Expérience NTICO.
