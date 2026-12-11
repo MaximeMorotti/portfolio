@@ -13,13 +13,14 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 - [x] **C1 (design)** : Design Document publié, en anglais, dans l'[issue #15](https://github.com/MaximeMorotti/portfolio/issues/15). Le nombre : 0 €, au moins 50 questions par jour, donc **au plus 200 Neurons par question**.
 - [x] **Glossaire** à jour : Action du Guide, Question témoin, Visite.
 - [x] **Spec du Guide** publiée : [issue #16](https://github.com/MaximeMorotti/portfolio/issues/16), sous-issue de #15, label `ready-for-agent`, critère d'acceptation : au plus 200 Neurons par question.
+- [x] **Spec C3** publiée : [issue #17](https://github.com/MaximeMorotti/portfolio/issues/17), sous-issue de #15, label `ready-for-agent`, critère d'acceptation : chaque échec du Guide arrive dans PostHog avec la Visite qu'il a touchée. #16 renvoie maintenant l'Action refusée (`refusedAction`) ; #15 § 9 pointe vers #17 et § 10 ajoute le délai de 30 s à vérifier.
 - [x] **Secrets GitHub** en place : `CLOUDFLARE_API_TOKEN` (jeton `github-actions-portfolio`, permission Workers Editor, **expire le 2027-12-11**) et `CLOUDFLARE_ACCOUNT_ID`.
 
 ## À faire, dans l'ordre
 
 - [ ] **1. Fusionner** la branche `worktree-design-doc-guide` dans `main` (glossaire, README, grille, cette liste).
       Qui : Claude ouvre la PR, **moi** je fusionne.
-- [ ] **2. Lancer `/to-spec`** pour la **Spec C2** (le pipeline), publiée en sous-issue de #15.
+- [ ] **2. Lancer `/to-spec`** pour la **Spec C2** (le pipeline), publiée en sous-issue de #15. Le job `build` doit exposer le SHA du commit au Worker : c'est la propriété `version` de #17.
       Qui : **moi** je lance, Claude rédige. Compétence : C2.
 - [ ] **3. Implémenter la Spec C2** dans une PR : job `architecture` (dependency-cruiser, deux règles), job `build` (un seul `dist/` par commit), job `deploy` avec `needs` vers staging (URL de prévisualisation), test rapide, puis Promotion automatique en production.
       Qui : Claude. Compétences : C2.a, C2.d, C2.e.
@@ -29,8 +30,17 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
       Qui : **moi**. Compétence : C2.d.
 - [ ] **6. Implémenter #16 avec `/tdd`** : test d'abord, la PR est rouge et bloquée, puis verte.
       Qui : Claude. Compétences : C2.b, C2.c, C1.d.
-- [ ] **7. C3** : une Spec PostHog (événements du Guide, identifiant de Visite), puis les erreurs réelles relevées dans l'Error Ledger.
-      Qui : plus tard. Compétence : C3.
+- [ ] **7. C3, les signaux du Guide dans PostHog** ([#17](https://github.com/MaximeMorotti/portfolio/issues/17)). C3 ne se montre **qu'à travers le Guide en production** : il faut qu'il soit en ligne vers le **20 décembre** pour avoir de vraies données avant le 4 janvier. Ordre retenu : pipeline (2 à 5), puis #16 (6), puis #17 dans une PR à elle, pour que la PR de #16 reste lisible comme preuve de C2.b.
+  - [ ] **7a. Créer le projet PostHog** (région EU) et mettre sa clé dans les secrets du Worker (`wrangler secret put`), jamais dans le dépôt. Poser `localStorage.guideOwner = '1'` sur mes navigateurs, pour que mes questions soient filtrées.
+        Qui : **moi**.
+  - [ ] **7b. Implémenter #17 avec `/tdd`**, dans une PR après celle de #16 : la fonction `signalsFor(visit, outcome)` testée, l'en-tête `X-Guide-Visit`, le nom fixe `guide-worker-no-visit` pour une requête sans Visite, le délai de 30 s, la ligne d'information sous le Guide.
+        Qui : Claude. Compétence : C3.b.
+  - [ ] **7c. Construire le tableau de bord PostHog** à la main, dès que les premiers événements arrivent : par type d'erreur, les Visites touchées et le taux par jour, sans `owner` ; puis le même taux par `version`.
+        Qui : **moi**, en suivant #17. Compétences : C3.a, C3.c.
+  - [ ] **7d. Faire tourner le Guide en production** et relever chaque erreur réelle dans l'[Error Ledger](error-ledger.md). Aucune donnée inventée.
+        Qui : **moi**, Claude aide à lire PostHog. Compétences : C3.a, C3.c, C3.d.
+  - [ ] **7e. Corriger une erreur** relevée dans le Ledger : une PR qui passe par le pipeline (test rouge puis vert), la Promotion, puis le taux de l'erreur par `version` dans PostHog. Le lien vers la PR et une capture du graphique vont dans le Ledger.
+        Qui : Claude corrige, **moi** je vérifie PostHog. Compétence : C3.e.
 - [ ] **8. Remplir l'Evidence Plan** sur la plateforme avec les liens (#15, PR, runs, ruleset), **avant le 4 janvier**.
       Qui : **moi**. Compétences : C1, C2, C3.
 
@@ -60,5 +70,10 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 
 **C3**
 
-- Les signaux de production du Guide dans PostHog (quota épuisé, erreurs du modèle, Actions refusées), comptés par Visite.
+- C3.a : à l'Oral, dans PostHog. Pourquoi lire l'erreur dans la production : « Action refusée » ou `resting` ne se devinent pas en lisant le code, ils dépendent des vraies questions et du vrai quota.
+- C3.b : dans le dépôt, `signalsFor` et ses tests : l'identifiant de Visite lu dans chaque requête (`X-Guide-Visit`), et le nom fixe `guide-worker-no-visit` sous lequel partent les requêtes sans Visite. La sonde `probe:guide` appelle le modèle directement et n'envoie rien.
+- C3.c : à l'Oral, dans PostHog. Les erreurs classées par Visites touchées, puis par taux (erreurs ÷ questions), et non par nombre d'occurrences.
+- C3.d : à l'Oral, avec l'Error Ledger. L'erreur laissée pour plus tard (par exemple `resting` : #15 § 8 l'accepte, la donnée dit combien de jours c'est arrivé).
+- C3.e : dans le dépôt, la PR de 7e et son run, puis dans PostHog le taux de l'erreur par `version`, avant et après la Promotion.
+- C3.f : à l'Oral. Le signal trompeur déjà connu (#15 § 9) : un Visiteur avec deux onglets compte pour deux Visites, et le changement de code qui l'éviterait (garder l'identifiant dans `localStorage`, au prix d'un suivi entre deux visites). Un autre peut apparaître dans le Ledger.
 - SonarCloud ne compte pas pour C3, qui demande des signaux de production et non une analyse du code. Il peut servir de job en plus pour C2.
