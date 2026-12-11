@@ -17,16 +17,16 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 
 ## Ce qui reste, dans l'ordre
 
-| # | Étape | Qui | Compétence |
-|---|---|---|---|
-| 1 | Fusionner la branche `worktree-design-doc-guide` dans `main` (glossaire, README, grille, cette feuille de route) | Claude ouvre la PR, Maxime fusionne | — |
-| 2 | Lancer `/to-spec` pour la **Spec C2** (le pipeline), publiée en sous-issue de #15 | Maxime lance, Claude rédige | C2 |
-| 3 | Implémenter la Spec C2 dans une PR : job `architecture` (dependency-cruiser, deux règles), job `build` (un seul `dist/` par commit), job `deploy` avec `needs` vers staging (URL de prévisualisation), test rapide, puis Promotion automatique en production | Claude | C2.a, C2.d, C2.e |
-| 4 | Régler le ruleset de `main` : exiger une PR et les jobs `check` et `architecture` verts (une fois qu'ils ont tourné au moins une fois) | Maxime | C2.c |
-| 5 | Couper le déploiement automatique de Cloudflare (Workers & Pages → `portfolio` → Settings → Builds), une fois qu'un déploiement par la CI a réussi | Maxime | C2.d |
-| 6 | Implémenter #16 avec `/tdd` : test d'abord, la PR est rouge et bloquée, puis verte | Claude | C2.b, C2.c, C1.d |
-| 7 | **C3** : une Spec PostHog (événements du Guide, identifiant de Visite), puis les erreurs réelles relevées dans l'Error Ledger | plus tard | C3 |
-| 8 | Remplir l'**Evidence Plan** sur la plateforme avec les liens (#15, PR, runs, ruleset), **avant le 4 janvier** | Maxime | C1, C2, C3 |
+| #   | Étape                                                                                                                                                                                                                                                        | Qui                                 | Compétence       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ---------------- |
+| 1   | Fusionner la branche `worktree-design-doc-guide` dans `main` (glossaire, README, grille, cette feuille de route)                                                                                                                                             | Claude ouvre la PR, Maxime fusionne | —                |
+| 2   | Lancer `/to-spec` pour la **Spec C2** (le pipeline), publiée en sous-issue de #15                                                                                                                                                                            | Maxime lance, Claude rédige         | C2               |
+| 3   | Implémenter la Spec C2 dans une PR : job `architecture` (dependency-cruiser, deux règles), job `build` (un seul `dist/` par commit), job `deploy` avec `needs` vers staging (URL de prévisualisation), test rapide, puis Promotion automatique en production | Claude                              | C2.a, C2.d, C2.e |
+| 4   | Régler le ruleset de `main` : exiger une PR et les jobs `check` et `architecture` verts (une fois qu'ils ont tourné au moins une fois)                                                                                                                       | Maxime                              | C2.c             |
+| 5   | Couper le déploiement automatique de Cloudflare (Workers & Pages → `portfolio` → Settings → Builds), une fois qu'un déploiement par la CI a réussi                                                                                                           | Maxime                              | C2.d             |
+| 6   | Implémenter #16 avec `/tdd` : test d'abord, la PR est rouge et bloquée, puis verte                                                                                                                                                                           | Claude                              | C2.b, C2.c, C1.d |
+| 7   | **C3** : une Spec PostHog (événements du Guide, identifiant de Visite), puis les erreurs réelles relevées dans l'Error Ledger                                                                                                                                | plus tard                           | C3               |
+| 8   | Remplir l'**Evidence Plan** sur la plateforme avec les liens (#15, PR, runs, ruleset), **avant le 4 janvier**                                                                                                                                                | Maxime                              | C1, C2, C3       |
 
 ## Où se montre chaque compétence
 
