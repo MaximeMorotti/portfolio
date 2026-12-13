@@ -30,11 +30,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
@@ -51,11 +47,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - run: npm run check:architecture
 
   # Le seul build déployé : son dist/ devient un artefact du run, que deploy et la
@@ -68,11 +60,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       # Le SHA est écrit dans dist/version.json (lu par le test rapide).
       - run: npm run build
         env:
@@ -101,11 +89,7 @@ jobs:
     steps:
       # Le dépôt n'apporte que wrangler.jsonc, Wrangler (version fixée) et le test rapide.
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       # Exactement le dist/ construit par le job build, rien n'est reconstruit.
       - uses: actions/download-artifact@v5
         with:
@@ -127,12 +111,19 @@ jobs:
             if (!upload?.version_id || !upload?.preview_url) throw new Error("No version id or preview URL in the Wrangler output");
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `version-id=${upload.version_id}\npreview-url=${upload.preview_url}\n`);
           '
+      # Les valeurs passent par `env`, jamais insérées dans le texte du script : une sortie
+      # insérée telle quelle dans un script shell pourrait y injecter des commandes.
       - name: Staging summary
+        env:
+          VERSION_ID: ${{ steps.upload.outputs.version-id }}
+          PREVIEW_URL: ${{ steps.upload.outputs.preview-url }}
         run: |
           echo "### Staging" >> "$GITHUB_STEP_SUMMARY"
           echo "- Commit : \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Version du Worker : \`${{ steps.upload.outputs.version-id }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- URL : ${{ steps.upload.outputs.preview-url }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version du Worker : \`$VERSION_ID\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL : $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
       # S'il échoue, le job est rouge et la Promotion saute ce run.
       - name: Smoke test
-        run: npm run smoke -- "${{ steps.upload.outputs.preview-url }}" "$GITHUB_SHA"
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.preview-url }}
+        run: npm run smoke -- "$PREVIEW_URL" "$GITHUB_SHA"
