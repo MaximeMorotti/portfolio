@@ -1,7 +1,7 @@
 # À faire — Complex Web Services 2026
 
 Projet évalué : le **Guide**, le chatbot du portfolio (accepté par l'enseignant comme projet personnel).
-Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-12-11.
+Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-12-13.
 
 ## Dates
 
@@ -18,7 +18,7 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 
 ## À faire, dans l'ordre
 
-- [ ] **1. Fusionner** la branche `worktree-design-doc-guide` dans `main` (glossaire, README, grille, cette liste).
+- [x] **1. Fusionner** ([PR #18](https://github.com/MaximeMorotti/portfolio/pull/18)) la branche `worktree-design-doc-guide` dans `main` (glossaire, README, grille, cette liste).
       Qui : Claude ouvre la PR, **moi** je fusionne.
 - [ ] **2. Lancer `/to-spec`** pour la **Spec C2** (le pipeline), publiée en sous-issue de #15. Le job `build` doit exposer le SHA du commit au Worker : c'est la propriété `version` de #17.
       Qui : **moi** je lance, Claude rédige. Compétence : C2.
