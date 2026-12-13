@@ -24,12 +24,18 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
       Qui : **moi** je lance, Claude rédige. Compétence : C2.
 - [ ] **3. Implémenter la Spec C2** ([#19](https://github.com/MaximeMorotti/portfolio/issues/19)) dans une PR : job `architecture` (dependency-cruiser, deux règles), job `build` (un seul `dist/` par commit), job `deploy` avec `needs` vers staging (URL de prévisualisation), test rapide, puis Promotion automatique en production.
       Qui : Claude. Compétences : C2.a, C2.d, C2.e.
+      Fait sur `c2-pipeline` (PR à fusionner par **moi**). Après la fusion, le premier run sur `main` montre si le staging répond ; la Promotion ne tourne qu'une fois `promotion.yml` sur `main`.
+- [ ] **3b. Montrer une version sautée** (preuve C2.e) : un commit jetable sur `main` qui fait échouer le test rapide (par exemple un SHA attendu faux), puis son retour arrière ; le log de la Promotion montre un run sauté et un run pris.
+      Qui : Claude prépare, **moi** je pousse. Compétence : C2.e.
+- [ ] **3c. Montrer l'Architecture Check rouge puis vert** : une PR avec un vrai import interdit, puis sans. Lien dans l'Evidence Plan.
+      Qui : Claude. Compétences : C2.a, C2.b.
 - [ ] **4. Régler le ruleset de `main`** : exiger une PR et les jobs `check` et `architecture` verts (une fois qu'ils ont tourné au moins une fois).
       Qui : **moi**. Compétence : C2.c.
 - [ ] **5. Couper le déploiement automatique de Cloudflare** (Workers & Pages → `portfolio` → Settings → Builds), une fois qu'un déploiement par la CI a réussi.
       Qui : **moi**. Compétence : C2.d.
 - [ ] **6. Implémenter #16 avec `/tdd`** : test d'abord, la PR est rouge et bloquée, puis verte.
       Qui : Claude. Compétences : C2.b, C2.c, C1.d.
+      Le Worker vit dans `worker/` (c'est là que l'Architecture Check l'attend). Le job `build` doit aussi y construire le Worker avec le SHA en constante (`wrangler deploy --dry-run --outdir … --define`), pour que `version` de #17 soit rempli.
 - [ ] **7. C3, les signaux du Guide dans PostHog** ([#17](https://github.com/MaximeMorotti/portfolio/issues/17)). C3 ne se montre **qu'à travers le Guide en production** : il faut qu'il soit en ligne vers le **20 décembre** pour avoir de vraies données avant le 4 janvier. Ordre retenu : pipeline (2 à 5), puis #16 (6), puis #17 dans une PR à elle, pour que la PR de #16 reste lisible comme preuve de C2.b.
   - [ ] **7a. Créer le projet PostHog** (région EU) et mettre sa clé dans les secrets du Worker (`wrangler secret put`), jamais dans le dépôt. Poser `localStorage.guideOwner = '1'` sur mes navigateurs, pour que mes questions soient filtrées.
         Qui : **moi**.
