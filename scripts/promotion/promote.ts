@@ -4,6 +4,7 @@
 // CLOUDFLARE_ACCOUNT_ID. It never builds: it only moves traffic to a version that
 // the `deploy` job of the CI already uploaded and tested.
 import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { choosePromotion, type DeployResult, type PipelineRun } from './choose.ts'
 
 const RUNS_TO_READ = 20
@@ -51,9 +52,15 @@ function deployResult(jobs: GitHubJob[]): DeployResult {
   return 'failure'
 }
 
-// Wrangler (pinned in package.json) reads the Cloudflare secrets from the environment.
+// Wrangler's own entry file, from the pinned package (package.json): launched with the
+// running Node, so nothing is looked up in PATH. Wrangler reads the Cloudflare secrets
+// from the environment.
+const WRANGLER = fileURLToPath(
+  new URL('../../node_modules/wrangler/bin/wrangler.js', import.meta.url),
+)
+
 function wrangler(...args: string[]): string {
-  return execFileSync('npx', ['wrangler', ...args], { encoding: 'utf8' })
+  return execFileSync(process.execPath, [WRANGLER, ...args], { encoding: 'utf8' })
 }
 
 type CloudflareVersion = {

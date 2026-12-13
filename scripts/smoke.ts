@@ -7,6 +7,10 @@ if (!baseUrl || !expectedSha) {
   throw new Error('Usage: node scripts/smoke.ts <preview URL> <expected SHA>')
 }
 
+// Every value from outside (arguments, HTTP answers, errors) is printed through this:
+// one line, so a crafted answer cannot forge fake lines in the CI log (spec #21).
+const oneLine = (value: unknown): string => String(value).replace(/[\r\n]+/g, ' ')
+
 // A new version can take a few seconds to answer on its preview URL.
 const ATTEMPTS = 10
 const DELAY_MS = 3000
@@ -50,14 +54,14 @@ async function run(): Promise<boolean> {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     const found = await problems().catch((error: unknown) => [String(error)])
     if (found.length === 0) return true
-    console.log(`Attempt ${attempt}/${ATTEMPTS}:\n  ${found.join('\n  ')}`)
+    console.log(`Attempt ${attempt}/${ATTEMPTS}:\n  ${found.map(oneLine).join('\n  ')}`)
     if (attempt < ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, DELAY_MS))
   }
   return false
 }
 
 if (await run()) {
-  console.log(`Smoke test passed on ${baseUrl} (${expectedSha}).`)
+  console.log(`Smoke test passed on ${oneLine(baseUrl)} (${oneLine(expectedSha)}).`)
 } else {
   console.error('Smoke test failed: this version must not be promoted.')
   process.exitCode = 1

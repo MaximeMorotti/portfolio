@@ -1,7 +1,11 @@
 # Préparation commune à tous les jobs : Node LTS, le cache npm, puis `npm ci`.
+# `--ignore-scripts` : aucun paquet ne lance de script pendant l'installation, dans des
+# jobs qui reçoivent ensuite les secrets Cloudflare (spec #21). Husky n'est donc pas
+# installé, ce qui est voulu en CI. esbuild et workerd (apportés par Wrangler) ont leur
+# binaire par leurs dépendances optionnelles : leur script ne fait que le vérifier.
 # (Le checkout reste dans chaque job : une action locale n'existe qu'une fois le dépôt cloné.)
 name: Setup
-description: Node LTS with the npm cache, then npm ci
+description: Node LTS with the npm cache, then npm ci without lifecycle scripts
 runs:
   using: composite
   steps:
@@ -9,5 +13,5 @@ runs:
       with:
         node-version: lts/*
         cache: npm
-    - run: npm ci
+    - run: npm ci --ignore-scripts
       shell: bash
