@@ -1,0 +1,42 @@
+# La Promotion (Spec C2, issue #19) : met en production la plus récente version passée
+# par le staging. Elle tourne à la fin de chaque run de la CI sur main, ou à la main
+# (onglet Actions, « Run workflow ») pour reprendre après un souci chez Cloudflare.
+# Elle parcourt les 20 derniers runs de main, du plus récent au plus ancien, saute ceux
+# dont le job deploy (staging + test rapide) n'a pas réussi, et envoie à 100 % du trafic
+# la version déjà construite et testée du premier run réussi. Elle ne reconstruit jamais.
+# Son log (une ligne par run sauté, une pour le run pris) est la preuve de C2.e.
+name: Promotion
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Une seule Promotion à la fois, et jamais annulée : deux Promotions en course
+# pourraient laisser la production sur une version plus ancienne.
+concurrency:
+  group: promotion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run promote
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

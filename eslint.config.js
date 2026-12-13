@@ -20,5 +20,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  // Scripts run by Node in the CI (smoke test, Promotion), not in the browser.
+  {
+    files: ['scripts/**/*.ts'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
   prettier,
 ])
