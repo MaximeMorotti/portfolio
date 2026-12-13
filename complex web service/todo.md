@@ -24,7 +24,7 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
       Qui : **moi** je lance, Claude rédige. Compétence : C2.
 - [x] **3. Implémenter la Spec C2** ([#19](https://github.com/MaximeMorotti/portfolio/issues/19)) dans une PR : job `architecture` (dependency-cruiser, deux règles), job `build` (un seul `dist/` par commit), job `deploy` avec `needs` vers staging (URL de prévisualisation), test rapide, puis Promotion automatique en production.
       Qui : Claude. Compétences : C2.a, C2.d, C2.e.
-      Fait : [PR #20](https://github.com/MaximeMorotti/portfolio/pull/20) fusionnée le 2026-12-13. Premier run sur `main` (run #10) : `deploy` vert (Staging et test rapide), puis la Promotion a passé la version `c262bd96` à 100 % ; `version.json` en production donne bien `9c24313`. #19 reste ouverte jusqu'à l'étape 5 : tant que Cloudflare déploie aussi `main`, une version non passée par le Staging peut encore atteindre la production.
+      Fait : [PR #20](https://github.com/MaximeMorotti/portfolio/pull/20) fusionnée le 2026-12-13. Premier run sur `main` (run #10) : `deploy` vert (Staging et test rapide), puis la Promotion a passé la version `c262bd96` à 100 % ; `version.json` en production donne bien `9c24313`. #19 fermée après l'étape 5.
 - [x] **3a. Rendre la PR #20 toute verte** ([spec corrective #21](https://github.com/MaximeMorotti/portfolio/issues/21)) : installation sans scripts, Wrangler lancé sans `PATH`, logs du test rapide sur une ligne, tests déclarés à SonarCloud.
       Qui : Claude pousse le code sur `c2-pipeline` ; **moi** : couper dans Cloudflare les builds des branches autres que `main` (Settings → Build), et marquer « Accepté » dans SonarCloud le problème « `await` dans une boucle » de `scripts/smoke.ts` (les tentatives s'attendent l'une l'autre, c'est voulu). Fait le 2026-12-13 : PR #20 verte (Quality Gate SonarCloud passé), builds des branches coupés dans Cloudflare, problème de boucle accepté dans SonarCloud ; #21 fermée par la fusion. Wrangler marche sans ses scripts d'installation (run #10 sur `main`). Reste ouvert, hors #21 : le Quality Gate de SonarCloud sur `main` (7,7 % de duplication, fiabilité B), déjà rouge avant la PR #20.
 - [ ] **3b. Montrer une version sautée** (preuve C2.e) : un commit jetable sur `main` qui fait échouer le test rapide (par exemple un SHA attendu faux), puis son retour arrière ; le log de la Promotion montre un run sauté et un run pris.
@@ -33,8 +33,9 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
       Qui : Claude. Compétences : C2.a, C2.b.
 - [ ] **4. Régler le ruleset de `main`** : exiger une PR et les jobs `check` et `architecture` verts (une fois qu'ils ont tourné au moins une fois).
       Qui : **moi**. Compétence : C2.c.
-- [ ] **5. Couper le déploiement automatique de Cloudflare** (Workers & Pages → `portfolio` → Settings → Builds), une fois qu'un déploiement par la CI a réussi.
+- [x] **5. Couper le déploiement automatique de Cloudflare** (Workers & Pages → `portfolio` → Settings → Builds), une fois qu'un déploiement par la CI a réussi.
       Qui : **moi**. Compétence : C2.d.
+      Fait le 2026-12-13 : « Disable builds » activé pour `main`, et « Builds for Preview branches » coupé pour les autres branches. Seul le pipeline met le site en ligne ; [#19](https://github.com/MaximeMorotti/portfolio/issues/19) fermée.
 - [ ] **6. Implémenter #16 avec `/tdd`** : test d'abord, la PR est rouge et bloquée, puis verte.
       Qui : Claude. Compétences : C2.b, C2.c, C1.d.
       Le Worker vit dans `worker/` (c'est là que l'Architecture Check l'attend). Le job `build` doit aussi y construire le Worker avec le SHA en constante (`wrangler deploy --dry-run --outdir … --define`), pour que `version` de #17 soit rempli.
