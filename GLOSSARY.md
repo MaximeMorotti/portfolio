@@ -62,3 +62,14 @@ Ce qui ne doit jamais apparaître sur le site ni dans les réponses du Guide : l
 
 **Release**
 Version stable du site, prête à être publiée en ligne. La première Release est visée environ 2 à 3 semaines après le 2026-12-05.
+
+**Architecture Check**
+Le job `architecture` de la CI : il vérifie deux règles d'imports (le contenu, la page et le Worker ne dépendent que de ce qui leur est permis ; hors du contenu, on ne le lit que par son entrée `src/content`) et nomme chaque import fautif. Terme du cours Complex Web Services, gardé en anglais.
+
+**Staging**
+Version du site envoyée à Cloudflare pour un commit de `main`, qui ne reçoit aucun Visiteur et répond sur sa propre URL de prévisualisation. Un test rapide l'y vérifie avant toute mise en production.
+_À éviter_ : préproduction, recette
+
+**Promotion**
+Passage en production, à 100 % du trafic, de la plus récente version passée par le Staging, sans rien reconstruire. Une version dont le Staging a échoué est sautée, et le log de la Promotion le dit.
+_À éviter_ : déploiement (le déploiement s'arrête au Staging), mise en ligne

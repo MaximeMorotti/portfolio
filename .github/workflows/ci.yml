@@ -1,5 +1,12 @@
-# Vérifie chaque push sur main et chaque pull request, sur un dépôt cloné à neuf :
-# les mêmes commandes qu'en local (voir CLAUDE.md).
+# Le pipeline (Spec C2, issue #19). Sur chaque pull request et chaque push sur main :
+#   check        : les mêmes commandes qu'en local (voir CLAUDE.md) ;
+#   architecture : l'Architecture Check, deux règles d'imports (.dependency-cruiser.cjs) ;
+#   build        : construit le site UNE fois pour ce commit, marqué de son SHA ;
+# et sur main seulement :
+#   deploy       : attend les trois autres (needs), envoie ce dist/ à Cloudflare comme une
+#                  version du Worker sans trafic (le staging, sur son URL de prévisualisation),
+#                  puis le test rapide (scripts/smoke.ts) vérifie que cette version répond.
+# La mise en production est faite ensuite par la Promotion (promotion.yml).
 # La liste locale des termes interdits (private-terms.local.txt) n'est jamais versionnée :
 # ici, la vérification du contenu n'applique que les motifs génériques (téléphone,
 # lettre de motivation).
@@ -10,11 +17,6 @@ on:
     branches: [main]
   pull_request:
 
-# Un nouveau push annule la vérification encore en cours sur la même branche.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -22,15 +24,106 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Un nouveau push annule la vérification encore en cours sur la même branche.
+    concurrency:
+      group: check-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: lts/*
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  # L'Architecture Check : en cas d'import interdit, le log nomme la règle, le fichier
+  # qui importe, le fichier importé, et dit comment corriger.
+  architecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: architecture-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: npm run check:architecture
+
+  # Le seul build déployé : son dist/ devient un artefact du run, que deploy et la
+  # Promotion utilisent sans jamais reconstruire.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: build-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      # Le SHA est écrit dans dist/version.json (lu par le test rapide).
+      - run: npm run build
+        env:
+          BUILD_SHA: ${{ github.sha }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    # Un commit rouge (check, architecture ou build) n'atteint même pas le staging.
+    needs: [check, architecture, build]
+    # Les pull requests ne déploient jamais.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Un déploiement commencé n'est jamais annulé : Cloudflare ne reste pas à moitié à jour.
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    outputs:
+      version-id: ${{ steps.upload.outputs.version-id }}
+      preview-url: ${{ steps.upload.outputs.preview-url }}
+    steps:
+      # Le dépôt n'apporte que wrangler.jsonc, Wrangler (version fixée) et le test rapide.
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      # Exactement le dist/ construit par le job build, rien n'est reconstruit.
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/
+      # Une nouvelle version du Worker, marquée du SHA, qui ne reçoit aucun trafic de
+      # production. Wrangler écrit son id et son URL de prévisualisation dans un fichier.
+      - name: Upload to staging
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+        run: |
+          npx wrangler versions upload --tag "$GITHUB_SHA" --message "CI run #$GITHUB_RUN_NUMBER"
+          node -e '
+            const lines = require("fs").readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").trim().split("\n");
+            const upload = lines.map((line) => JSON.parse(line)).find((entry) => entry.type === "version-upload");
+            if (!upload?.version_id || !upload?.preview_url) throw new Error("No version id or preview URL in the Wrangler output");
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `version-id=${upload.version_id}\npreview-url=${upload.preview_url}\n`);
+          '
+      # Les valeurs passent par `env`, jamais insérées dans le texte du script : une sortie
+      # insérée telle quelle dans un script shell pourrait y injecter des commandes.
+      - name: Staging summary
+        env:
+          VERSION_ID: ${{ steps.upload.outputs.version-id }}
+          PREVIEW_URL: ${{ steps.upload.outputs.preview-url }}
+        run: |
+          echo "### Staging" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit : \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version du Worker : \`$VERSION_ID\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL : $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+      # S'il échoue, le job est rouge et la Promotion saute ce run.
+      - name: Smoke test
+        env:
+          PREVIEW_URL: ${{ steps.upload.outputs.preview-url }}
+        run: npm run smoke -- "$PREVIEW_URL" "$GITHUB_SHA"
