@@ -20,9 +20,9 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 
 - [x] **1. Fusionner** ([PR #18](https://github.com/MaximeMorotti/portfolio/pull/18)) la branche `worktree-design-doc-guide` dans `main` (glossaire, README, grille, cette liste).
       Qui : Claude ouvre la PR, **moi** je fusionne.
-- [ ] **2. Lancer `/to-spec`** pour la **Spec C2** (le pipeline), publiée en sous-issue de #15. Le job `build` doit exposer le SHA du commit au Worker : c'est la propriété `version` de #17.
+- [x] **2. Lancer `/to-spec`** pour la **Spec C2** (le pipeline), publiée en sous-issue de #15 : [issue #19](https://github.com/MaximeMorotti/portfolio/issues/19). Le job `build` doit exposer le SHA du commit au Worker : c'est la propriété `version` de #17.
       Qui : **moi** je lance, Claude rédige. Compétence : C2.
-- [ ] **3. Implémenter la Spec C2** dans une PR : job `architecture` (dependency-cruiser, deux règles), job `build` (un seul `dist/` par commit), job `deploy` avec `needs` vers staging (URL de prévisualisation), test rapide, puis Promotion automatique en production.
+- [ ] **3. Implémenter la Spec C2** ([#19](https://github.com/MaximeMorotti/portfolio/issues/19)) dans une PR : job `architecture` (dependency-cruiser, deux règles), job `build` (un seul `dist/` par commit), job `deploy` avec `needs` vers staging (URL de prévisualisation), test rapide, puis Promotion automatique en production.
       Qui : Claude. Compétences : C2.a, C2.d, C2.e.
 - [ ] **4. Régler le ruleset de `main`** : exiger une PR et les jobs `check` et `architecture` verts (une fois qu'ils ont tourné au moins une fois).
       Qui : **moi**. Compétence : C2.c.
