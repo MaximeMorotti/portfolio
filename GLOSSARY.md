@@ -36,8 +36,20 @@ Travail scolaire qui suit un énoncé pas à pas (ex. Devops, projet NLP, fork d
 _À éviter_ : « cours » tout court, qui ne dit pas si le travail était guidé ou autonome
 
 **Guide**
-Le chatbot du site. Il aide le Visiteur à s'orienter dans le site et répond à des questions simples sur Maxime, dans la langue du Visiteur. C'est une aide à la lecture, pas une source d'information en plus du site. Construit en dernier, une fois le site stable.
+Le chatbot du site. Il aide le Visiteur à s'orienter dans le site et répond à des questions simples sur Maxime, dans la langue du Visiteur (celle de sa question, qui peut différer de la Langue d'affichage). C'est une aide à la lecture, pas une source d'information en plus du site. Il peut aussi faire des Actions du Guide. Construit en dernier, une fois le site stable.
 _À éviter_ : assistant, IA
+
+**Action du Guide**
+Déplacement que le Guide fait faire au Visiteur dans le site, à sa place : aller à une section, ouvrir une Fiche projet, changer la Langue d'affichage. Une Action du Guide ne quitte jamais le site, n'écrit rien et ne contacte personne.
+_À éviter_ : outil, tool (c'est un détail de mise en œuvre)
+
+**Question témoin**
+Question posée au Guide pour vérifier sa réponse : on écrit à l'avance les faits qu'elle doit contenir, les mots qu'elle ne doit pas contenir et l'Action du Guide attendue. L'ensemble forme le **Jeu de Questions témoins**, posé au vrai modèle avant chaque Release.
+_À éviter_ : question de référence (la Référence est le tuteur NTICO)
+
+**Visite**
+Un onglet ouvert sur le site, de son ouverture à sa fermeture. Chaque Visite reçoit un identifiant tiré au hasard, qui ne dit rien de la personne et disparaît avec l'onglet. Les erreurs du Guide sont comptées par Visite : un même Visiteur avec deux onglets fait deux Visites.
+_À éviter_ : user, utilisateur, session (trop vague)
 
 **Engagement**
 Activité bénévole de Maxime (assistant professeur de judo, Restos du Cœur). Ce n'est ni une Expérience ni un Projet vitrine.
