@@ -126,6 +126,4 @@ jobs:
       - name: Smoke test
         env:
           PREVIEW_URL: ${{ steps.upload.outputs.preview-url }}
-        # JETABLE (étape 3b, preuve C2.e) : SHA attendu faux, le test rapide doit échouer.
-        # Retiré par le commit suivant (git revert).
-        run: npm run smoke -- "$PREVIEW_URL" "0000000000000000000000000000000000000000"
+        run: npm run smoke -- "$PREVIEW_URL" "$GITHUB_SHA"
