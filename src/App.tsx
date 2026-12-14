@@ -3,6 +3,7 @@ import { getContent as getRealContent, type Content, type Language } from './con
 import { useDocumentMeta } from './language/useDocumentMeta'
 import { useLanguage } from './language/useLanguage'
 import { Footer } from './sections/Footer'
+import { Guide } from './sections/Guide'
 import { Home } from './sections/Home'
 import { AnimationProvider, PageTransition } from './sections/Motion'
 import { ProjectPage } from './sections/ProjectPage'
@@ -41,6 +42,12 @@ export default function App({ getContent = getRealContent }: AppProps) {
               </Routes>
             </PageTransition>
             <Footer contact={content.contact} labels={content.ui.contact} language={language} />
+            <Guide
+              content={content}
+              language={language}
+              setLanguage={setLanguage}
+              getContent={getContent}
+            />
           </div>
         </div>
       </AnimationProvider>

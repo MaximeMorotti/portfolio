@@ -234,5 +234,35 @@ export const en: LocaleContent = {
       version: 'CV version',
       languageWarning: 'This CV is in French, while you are reading the site in English.',
     },
+    guide: {
+      open: 'Ask the Guide',
+      title: 'Guide',
+      intro:
+        'Ask me a question about Maxime: his experience, his projects, his skills. I answer from this site only.',
+      question: 'Your question',
+      send: 'Send',
+      close: 'Close the Guide',
+      waiting: 'The Guide is answering…',
+      error: 'The Guide could not answer. The rest of the site works as usual.',
+      resting:
+        'Quota reached: the Guide is free and answers about 50 questions a day for the whole site. You can ask your question tomorrow.',
+      restingContact: 'Contact Maxime for more information',
+      restingMeanwhile: 'Meanwhile, the site answers too:',
+      rulesButton: 'Rules of the Guide',
+      rules: [
+        'A question is 1,000 characters at most.',
+        'The Guide is free: about 50 questions a day for the whole site. Once the quota is reached, come back tomorrow.',
+        'When you ask the Guide to take you somewhere, wait for its answer without changing the page or the language.',
+        'The Guide only knows this site and can be wrong: when in doubt, check the page or contact Maxime.',
+      ],
+      didGoTo: 'I took you to {place}.',
+      top: 'the top of the page, with the contact links',
+      didOpen: 'I opened the page of {project}.',
+      languageOffer: {
+        question: 'Show the site in English?',
+        confirm: 'Switch to English',
+        keep: 'Keep French',
+      },
+    },
   },
 }

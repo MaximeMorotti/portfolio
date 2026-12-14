@@ -8,7 +8,8 @@ Avant de toucher au contenu ou à l'architecture, lis :
 
 ## Commandes
 
-- `npm run dev` : lance le site en local.
+- `npm run dev` : lance le site en local, avec le Worker du Guide sans modèle (ADR 0004). `npm run dev:guide` : avec le vrai modèle, après `npx wrangler login`.
+- `npm run probe:guide` : le Jeu de Questions témoins sur le vrai modèle, à la main avant une Release (`CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN` dans l'environnement, environ 2 000 Neurons).
 - `npm test`, `npm run typecheck`, `npm run lint`, `npm run format` (ou `format:check`).
 - `npm run check:content` : vérification du contenu (entrée dans une seule langue, Information privée). Lancée par le hook pre-commit (Husky). La liste locale des termes interdits se met dans `private-terms.local.txt` (un terme par ligne, `#` pour un commentaire), jamais versionnée. Le hook vérifie les fichiers du disque, pas seulement ce qui est indexé : indexe tes corrections avant de commiter.
 

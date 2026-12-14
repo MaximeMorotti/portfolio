@@ -239,5 +239,35 @@ export const fr: LocaleContent = {
       version: 'Version du CV',
       languageWarning: 'Ce CV est en anglais, alors que vous lisez le site en français.',
     },
+    guide: {
+      open: 'Demander au Guide',
+      title: 'Guide',
+      intro:
+        'Posez-moi une question sur Maxime : son expérience, ses projets, ses compétences. Je réponds à partir de ce site seulement.',
+      question: 'Votre question',
+      send: 'Envoyer',
+      close: 'Fermer le Guide',
+      waiting: 'Le Guide répond…',
+      error: "Le Guide n'a pas pu répondre. Le reste du site fonctionne comme d'habitude.",
+      resting:
+        'Quota atteint : le Guide est gratuit et répond à environ 50 questions par jour pour tout le site. Vous pourrez poser votre question demain.',
+      restingContact: "Contacter Maxime pour plus d'informations",
+      restingMeanwhile: 'En attendant, le site répond aussi :',
+      rulesButton: 'Règles du Guide',
+      rules: [
+        'Une question fait 1 000 caractères au plus.',
+        'Le Guide est gratuit : environ 50 questions par jour pour tout le site. Une fois le quota atteint, revenez demain.',
+        'Quand vous demandez au Guide de vous emmener quelque part, attendez sa réponse sans changer de page ni de langue.',
+        'Le Guide ne connaît que ce site et peut se tromper : en cas de doute, vérifiez dans la page ou contactez Maxime.',
+      ],
+      didGoTo: 'Je vous montre : {place}.',
+      top: 'le haut de la page, avec les liens de contact',
+      didOpen: "J'ai ouvert la fiche de {project}.",
+      languageOffer: {
+        question: 'Afficher le site en français ?',
+        confirm: 'Passer en français',
+        keep: "Garder l'anglais",
+      },
+    },
   },
 }

@@ -1,4 +1,7 @@
-// Mise en ligne sur Cloudflare Workers (site statique ; le Worker du Guide viendra avec #16).
+// Mise en ligne sur Cloudflare Workers : le site statique et le Worker du Guide (#16).
+// `npm run build` construit les deux avec Vite (plugin @cloudflare/vite-plugin, ADR 0004) :
+// dist/client/ (le site) et dist/portfolio/ (le Worker et sa configuration finale,
+// dist/portfolio/wrangler.json, que la CI envoie).
 // C'est la CI qui publie (.github/workflows/ci.yml, job `deploy`) : elle envoie le dist/
 // déjà construit comme une nouvelle version du Worker, sans trafic, qui répond sur son
 // URL de prévisualisation (le staging). La Promotion (.github/workflows/promotion.yml)
@@ -7,12 +10,17 @@
   // Doit correspondre au nom du Worker dans le tableau de bord Cloudflare.
   "name": "portfolio",
   "compatibility_date": "2026-12-01",
+  // Le code serveur : la seule route est POST /api/guide (worker/index.ts).
+  "main": "./worker/index.ts",
+  // Workers AI (Gemma 4), dans l'allocation gratuite du jour.
+  "ai": { "binding": "AI" },
   // Chaque version reçoit sa propre adresse <id>-portfolio.<compte>.workers.dev : le staging.
   "preview_urls": true,
   "assets": {
-    "directory": "./dist",
     // Toute adresse inconnue renvoie index.html : les liens directs vers
     // /projects/<id> marchent, React Router affiche ensuite la bonne page.
     "not_found_handling": "single-page-application",
+    // Seules les adresses /api/* passent par le Worker ; le reste est servi tel quel.
+    "run_worker_first": ["/api/*"],
   },
 }

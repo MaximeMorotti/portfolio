@@ -104,7 +104,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
         run: |
-          npx wrangler versions upload --tag "$GITHUB_SHA" --message "CI run #$GITHUB_RUN_NUMBER"
+          # La configuration construite par Vite (ADR 0004) : le Worker déjà bundlé, et le site
+          # dans dist/client. Wrangler ne reconstruit rien.
+          npx wrangler versions upload --config dist/portfolio/wrangler.json --tag "$GITHUB_SHA" --message "CI run #$GITHUB_RUN_NUMBER"
           node -e '
             const lines = require("fs").readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").trim().split("\n");
             const upload = lines.map((line) => JSON.parse(line)).find((entry) => entry.type === "version-upload");

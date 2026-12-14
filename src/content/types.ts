@@ -201,6 +201,45 @@ export type UiLabels = {
     // The orange warning shown when the chosen CV is not in the Langue d'affichage.
     languageWarning: string
   }
+  // The Guide: the floating button and its panel, on every page.
+  guide: {
+    // The floating button that opens the panel.
+    open: string
+    // The heading of the panel, and its first line.
+    title: string
+    intro: string
+    // The name of the question field, and of its send button.
+    question: string
+    send: string
+    close: string
+    // Shown while the answer comes.
+    waiting: string
+    // When the request fails: the rest of the site still works.
+    error: string
+    // When the day's free allowance is used up: the quota is reached, ask again tomorrow.
+    // Then a link to the contact (`restingContact`), and the sections that also answer
+    // (`restingMeanwhile`, then links to the sections).
+    resting: string
+    restingContact: string
+    restingMeanwhile: string
+    // The round "?" button beside the title, and the rules it shows on hover or click:
+    // what the free, low-cost Guide can and cannot do. One string per rule.
+    rulesButton: string
+    rules: string[]
+    // What the Guide says after a Guide Action. {place} and {project} are replaced by
+    // the name of the section or of the project.
+    didGoTo: string
+    // The name of the header as a {place}: the top of the page, with the contact links.
+    top: string
+    didOpen: string
+    // The offer to switch the Langue d'affichage, written in the language it offers
+    // (the French file holds "Afficher le site en français ?").
+    languageOffer: {
+      question: string
+      confirm: string
+      keep: string
+    }
+  }
 }
 
 // What a locale file (locales/en.ts, locales/fr.ts) holds: everything but the

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import type {
@@ -273,6 +273,29 @@ const testContent: Record<Language, Content> = {
         version: 'Test CV version',
         languageWarning: 'Test not the language of the site',
       },
+      guide: {
+        open: 'Test ask the Guide',
+        title: 'Test Guide',
+        intro: 'Test ask me about Ada',
+        question: 'Test your question',
+        send: 'Test send',
+        close: 'Test close the Guide',
+        waiting: 'Test the Guide is answering',
+        error: 'Test the Guide could not answer',
+        resting: 'Test quota reached, ask again tomorrow',
+        restingContact: 'Test contact Ada for more',
+        restingMeanwhile: 'Test meanwhile the site answers',
+        rulesButton: 'Test rules of the Guide',
+        rules: ['Test 1,000 characters at most', 'Test wait while the Guide acts'],
+        didGoTo: 'Test took you to {place}',
+        top: 'Test top of the page',
+        didOpen: 'Test opened {project}',
+        languageOffer: {
+          question: 'Test show the site in English?',
+          confirm: 'Test switch to English',
+          keep: 'Test keep French',
+        },
+      },
     },
   },
   fr: {
@@ -457,6 +480,29 @@ const testContent: Record<Language, Content> = {
         headerCv: 'CV court de test',
         version: 'Version du CV de test',
         languageWarning: 'Pas la langue du site de test',
+      },
+      guide: {
+        open: 'Demander au Guide de test',
+        title: 'Guide de test',
+        intro: 'Posez-moi une question sur Ada de test',
+        question: 'Votre question de test',
+        send: 'Envoyer de test',
+        close: 'Fermer le Guide de test',
+        waiting: 'Le Guide de test répond',
+        error: "Le Guide de test n'a pas pu répondre",
+        resting: 'Quota de test atteint',
+        restingContact: 'Contacter Ada de test',
+        restingMeanwhile: 'En attendant de test',
+        rulesButton: 'Règles du Guide de test',
+        rules: ['1 000 caractères de test', 'Attendre de test'],
+        didGoTo: 'Amené à {place} de test',
+        top: 'Haut de page de test',
+        didOpen: 'Ouvert {project} de test',
+        languageOffer: {
+          question: 'Afficher le site en français de test ?',
+          confirm: 'Passer en français de test',
+          keep: "Garder l'anglais de test",
+        },
       },
     },
   },
@@ -1130,4 +1176,277 @@ describe('keyboard and screen readers', () => {
       for (const control of controls) expect(control).toHaveAccessibleName()
     },
   )
+})
+
+describe('the Guide', () => {
+  // The Worker's answers, without a Worker: `fetch` is replaced for the test. Each call
+  // returns the next reply of the list; `calls` keeps what the page sent.
+  const guideReplies = (...replies: unknown[]) => {
+    const calls: { url: string; body: unknown }[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push({ url, body: JSON.parse(String(init?.body)) })
+        const reply = replies.shift()
+        return { ok: true, json: async () => reply }
+      }),
+    )
+    return calls
+  }
+
+  const openGuide = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Test ask the Guide' }))
+    return screen.getByRole('dialog', { name: 'Test Guide' })
+  }
+
+  // Types a question in the open panel and sends it with Enter, as a keyboard user would.
+  const ask = async (panel: HTMLElement, question: string) => {
+    await userEvent.type(
+      within(panel).getByRole('textbox', { name: 'Test your question' }),
+      question,
+    )
+    await userEvent.keyboard('{Enter}')
+  }
+
+  it.each(['/', '/projects/alpha'])(
+    'opens from a floating button on %s, takes the keyboard, and closes with Escape',
+    async (path) => {
+      renderSite(path)
+
+      const panel = await openGuide()
+
+      expect(within(panel).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
+      for (const control of within(panel).getAllByRole('button')) {
+        expect(control).toHaveAccessibleName()
+      }
+
+      await userEvent.keyboard('{Escape}')
+
+      expect(screen.queryByRole('dialog', { name: 'Test Guide' })).not.toBeInTheDocument()
+      // Focus goes back to the button that opened it, so the keyboard user is not lost.
+      expect(screen.getByRole('button', { name: 'Test ask the Guide' })).toHaveFocus()
+    },
+  )
+
+  it('shows that it is answering, then the answer, in the panel', async () => {
+    // A Worker that answers only when the test says so.
+    let answer: (reply: unknown) => void = () => {}
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise((resolve) => {
+            answer = (reply) => resolve({ ok: true, json: async () => reply })
+          }),
+      ),
+    )
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Has Ada used Docker?')
+
+    expect(within(panel).getByText('Has Ada used Docker?')).toBeInTheDocument()
+    expect(within(panel).getByText('Test the Guide is answering')).toBeInTheDocument()
+    // The Visiteur cannot send the question twice.
+    expect(within(panel).getByRole('button', { name: 'Test send' })).toBeDisabled()
+
+    answer({ kind: 'answer', text: 'Yes, at Recent Corp.' })
+
+    expect(await within(panel).findByText('Yes, at Recent Corp.')).toBeInTheDocument()
+    expect(within(panel).queryByText('Test the Guide is answering')).not.toBeInTheDocument()
+  })
+
+  it('sends the question in the language of the site, with the earlier exchanges of the tab', async () => {
+    const calls = guideReplies(
+      { kind: 'answer', text: 'At Recent Corp.' },
+      { kind: 'answer', text: 'At Old Corp.' },
+    )
+    renderSite()
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Demander au Guide de test' }))
+    const panel = screen.getByRole('dialog', { name: 'Guide de test' })
+    const field = within(panel).getByRole('textbox', { name: 'Votre question de test' })
+
+    await userEvent.type(field, 'Where did she work?{Enter}')
+    await within(panel).findByText('At Recent Corp.')
+    await userEvent.type(field, 'And before that?{Enter}')
+    await within(panel).findByText('At Old Corp.')
+
+    expect(calls.map((call) => call.url)).toEqual(['/api/guide', '/api/guide'])
+    expect(calls[1].body).toEqual({
+      question: 'And before that?',
+      history: [{ question: 'Where did she work?', answer: 'At Recent Corp.' }],
+      language: 'fr',
+    })
+  })
+
+  it('opens the project page it talks about, says so, stays open, and Back undoes it', async () => {
+    guideReplies({
+      kind: 'answer',
+      text: 'Alpha uses RAG.',
+      action: { type: 'openProject', projectId: 'alpha' },
+    })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Is there a project with RAG?')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/projects/alpha')
+    const stillOpen = screen.getByRole('dialog', { name: 'Test Guide' })
+    expect(within(stillOpen).getByText('Alpha uses RAG.')).toBeInTheDocument()
+    expect(within(stillOpen).getByText('Test opened Alpha')).toBeInTheDocument()
+
+    window.history.back()
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ada Example' }),
+    ).toBeInTheDocument()
+  })
+
+  it.each(['/', '/projects/alpha'])(
+    'brings the section that answers into view from %s, and announces it',
+    async (path) => {
+      // Records which element the page scrolls to.
+      const scrolled: Element[] = []
+      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+        scrolled.push(this)
+      })
+      guideReplies({
+        kind: 'answer',
+        text: 'Ada knows Python.',
+        action: { type: 'goToSection', sectionId: 'skills' },
+      })
+      renderSite(path)
+      const panel = await openGuide()
+
+      await ask(panel, 'Does she know Python?')
+
+      // The announcement is in the panel's log, which screen readers read as it arrives.
+      const log = within(panel).getByRole('log')
+      expect(await within(log).findByText('Test took you to Test skills')).toBeInTheDocument()
+      expect(window.location.pathname + window.location.hash).toBe('/#skills')
+      // The router changes the page in a transition, after the announcement: wait for it.
+      await waitFor(() => expect(scrolled.map((element) => element.id)).toContain('skills'))
+      expect(screen.getByRole('dialog', { name: 'Test Guide' })).toBeInTheDocument()
+      vi.restoreAllMocks()
+    },
+  )
+
+  describe('offered to switch the language', () => {
+    // A French question on the English site: the Guide answers in French and offers
+    // French, in French.
+    const offerFrench = async () => {
+      guideReplies({
+        kind: 'answer',
+        text: 'Oui, Ada connaît Docker.',
+        action: { type: 'switchLanguage', language: 'fr' },
+      })
+      renderSite()
+      const panel = await openGuide()
+      await ask(panel, 'Ada connaît-elle Docker ?')
+      await within(panel).findByText('Oui, Ada connaît Docker.')
+      return panel
+    }
+
+    it('asks first, and switches the whole site once the Visiteur confirms', async () => {
+      const panel = await offerFrench()
+
+      expect(within(panel).getByText('Afficher le site en français de test ?')).toBeInTheDocument()
+      // Nothing changes before the Visiteur answers.
+      expect(screen.getByRole('heading', { level: 1, name: 'Ada Example' })).toBeInTheDocument()
+
+      await userEvent.click(
+        within(panel).getByRole('button', { name: 'Passer en français de test' }),
+      )
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Ada Exemple' })).toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: 'Guide de test' })).toBeInTheDocument()
+      expect(screen.queryByText('Afficher le site en français de test ?')).not.toBeInTheDocument()
+    })
+
+    it('keeps the site as it is when the Visiteur refuses, and the chat goes on', async () => {
+      const panel = await offerFrench()
+
+      await userEvent.click(within(panel).getByRole('button', { name: "Garder l'anglais de test" }))
+
+      expect(screen.getByRole('heading', { level: 1, name: 'Ada Example' })).toBeInTheDocument()
+      expect(
+        within(panel).queryByText('Afficher le site en français de test ?'),
+      ).not.toBeInTheDocument()
+      expect(within(panel).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
+    })
+  })
+
+  it('says the quota is reached, points to the contact, then to the sections', async () => {
+    guideReplies({ kind: 'resting' })
+    renderSite('/projects/alpha')
+    const panel = await openGuide()
+
+    await ask(panel, 'Has Ada used Docker?')
+
+    expect(
+      await within(panel).findByText('Test quota reached, ask again tomorrow'),
+    ).toBeInTheDocument()
+    expect(within(panel).getByText('Test meanwhile the site answers')).toBeInTheDocument()
+    const links = within(panel).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Test contact Ada for more',
+      'Test experience',
+      'Test projects',
+      'Test skills',
+    ])
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '#contact',
+      '/#experience',
+      '/#projects',
+      '/#skills',
+    ])
+  })
+
+  it('shows the rules of the Guide on hover, and keeps them open on click', async () => {
+    renderSite('/')
+    const panel = await openGuide()
+    const rulesButton = within(panel).getByRole('button', { name: 'Test rules of the Guide' })
+    expect(within(panel).queryByText('Test 1,000 characters at most')).not.toBeInTheDocument()
+
+    await userEvent.hover(rulesButton)
+    expect(within(panel).getByText('Test 1,000 characters at most')).toBeInTheDocument()
+    await userEvent.unhover(rulesButton)
+    expect(within(panel).queryByText('Test 1,000 characters at most')).not.toBeInTheDocument()
+
+    await userEvent.click(rulesButton)
+    await userEvent.unhover(rulesButton)
+    expect(rulesButton).toHaveAttribute('aria-expanded', 'true')
+    expect(within(panel).getByText('Test wait while the Guide acts')).toBeInTheDocument()
+
+    await userEvent.click(rulesButton)
+    await userEvent.unhover(rulesButton)
+    expect(within(panel).queryByText('Test wait while the Guide acts')).not.toBeInTheDocument()
+  })
+
+  it('takes questions of 1,000 characters at most, as the Worker does', async () => {
+    renderSite('/')
+    const panel = await openGuide()
+
+    expect(within(panel).getByRole('textbox', { name: 'Test your question' })).toHaveAttribute(
+      'maxlength',
+      '1000',
+    )
+  })
+
+  it.each([
+    ['the network is down', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['the Worker fails', () => Promise.resolve({ ok: false, status: 502, json: async () => ({}) })],
+  ])('says it could not answer when %s, and the rest of the site still works', async (_, fail) => {
+    vi.stubGlobal('fetch', vi.fn(fail))
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Has Ada used Docker?')
+
+    expect(await within(panel).findByText('Test the Guide could not answer')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: /Alpha/ }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
+  })
 })

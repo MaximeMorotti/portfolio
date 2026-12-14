@@ -10,6 +10,8 @@ private-terms.local.*
 # Dépendances et builds
 node_modules/
 dist/
+# Fichiers locaux de Wrangler et du plugin Vite de Cloudflare
+.wrangler/
 coverage/
 *.local
 
