@@ -1,7 +1,7 @@
 # À faire — Complex Web Services 2026
 
 Projet évalué : le **Guide**, le chatbot du portfolio (accepté par l'enseignant comme projet personnel).
-Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-12-13.
+Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-12-14.
 
 ## Dates
 
@@ -29,10 +29,12 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
       Qui : Claude pousse le code sur `c2-pipeline` ; **moi** : couper dans Cloudflare les builds des branches autres que `main` (Settings → Build), et marquer « Accepté » dans SonarCloud le problème « `await` dans une boucle » de `scripts/smoke.ts` (les tentatives s'attendent l'une l'autre, c'est voulu). Fait le 2026-12-13 : PR #20 verte (Quality Gate SonarCloud passé), builds des branches coupés dans Cloudflare, problème de boucle accepté dans SonarCloud ; #21 fermée par la fusion. Wrangler marche sans ses scripts d'installation (run #10 sur `main`). Reste ouvert, hors #21 : le Quality Gate de SonarCloud sur `main` (7,7 % de duplication, fiabilité B), déjà rouge avant la PR #20.
 - [ ] **3b. Montrer une version sautée** (preuve C2.e) : un commit jetable sur `main` qui fait échouer le test rapide (par exemple un SHA attendu faux), puis son retour arrière ; le log de la Promotion montre un run sauté et un run pris.
       Qui : Claude prépare, **moi** je pousse. Compétence : C2.e.
+      Fait en partie : le commit jetable `4ef443c` a fait échouer `deploy` ([run CI](https://github.com/MaximeMorotti/portfolio/actions/runs/49106090335)), et le [log de la Promotion](https://github.com/MaximeMorotti/portfolio/actions/runs/49106235962) dit « Skipped run #14 (4ef443c): deploy failed », puis « Took run #13 (c4dd3a2) ». Le retour arrière `698ea1e` est commité le 2026-12-14. Reste : le pousser sur `main`, puis noter ici le lien du run de Promotion qui le prend.
 - [ ] **3c. Montrer l'Architecture Check rouge puis vert** : une PR avec un vrai import interdit, puis sans. Lien dans l'Evidence Plan.
       Qui : Claude. Compétences : C2.a, C2.b.
 - [ ] **4. Régler le ruleset de `main`** : exiger une PR et les jobs `check` et `architecture` verts (une fois qu'ils ont tourné au moins une fois).
       Qui : **moi**. Compétence : C2.c.
+      À faire **avant l'étape 6**, pour que la PR de #16 se montre bloquée tant qu'elle est rouge.
 - [x] **5. Couper le déploiement automatique de Cloudflare** (Workers & Pages → `portfolio` → Settings → Builds), une fois qu'un déploiement par la CI a réussi.
       Qui : **moi**. Compétence : C2.d.
       Fait le 2026-12-13 : « Disable builds » activé pour `main`, et « Builds for Preview branches » coupé pour les autres branches. Seul le pipeline met le site en ligne ; [#19](https://github.com/MaximeMorotti/portfolio/issues/19) fermée.
