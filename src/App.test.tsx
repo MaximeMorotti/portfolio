@@ -282,7 +282,11 @@ const testContent: Record<Language, Content> = {
         close: 'Test close the Guide',
         waiting: 'Test the Guide is answering',
         error: 'Test the Guide could not answer',
-        resting: 'Test the Guide is resting until tomorrow',
+        resting: 'Test quota reached, ask again tomorrow',
+        restingContact: 'Test contact Ada for more',
+        restingMeanwhile: 'Test meanwhile the site answers',
+        rulesButton: 'Test rules of the Guide',
+        rules: ['Test 1,000 characters at most', 'Test wait while the Guide acts'],
         didGoTo: 'Test took you to {place}',
         top: 'Test top of the page',
         didOpen: 'Test opened {project}',
@@ -486,7 +490,11 @@ const testContent: Record<Language, Content> = {
         close: 'Fermer le Guide de test',
         waiting: 'Le Guide de test répond',
         error: "Le Guide de test n'a pas pu répondre",
-        resting: 'Le Guide de test se repose',
+        resting: 'Quota de test atteint',
+        restingContact: 'Contacter Ada de test',
+        restingMeanwhile: 'En attendant de test',
+        rulesButton: 'Règles du Guide de test',
+        rules: ['1 000 caractères de test', 'Attendre de test'],
         didGoTo: 'Amené à {place} de test',
         top: 'Haut de page de test',
         didOpen: 'Ouvert {project} de test',
@@ -1370,7 +1378,7 @@ describe('the Guide', () => {
     })
   })
 
-  it('rests until tomorrow when the allowance is used up, with links to the sections', async () => {
+  it('says the quota is reached, points to the contact, then to the sections', async () => {
     guideReplies({ kind: 'resting' })
     renderSite('/projects/alpha')
     const panel = await openGuide()
@@ -1378,21 +1386,53 @@ describe('the Guide', () => {
     await ask(panel, 'Has Ada used Docker?')
 
     expect(
-      await within(panel).findByText('Test the Guide is resting until tomorrow'),
+      await within(panel).findByText('Test quota reached, ask again tomorrow'),
     ).toBeInTheDocument()
+    expect(within(panel).getByText('Test meanwhile the site answers')).toBeInTheDocument()
     const links = within(panel).getAllByRole('link')
     expect(links.map((link) => link.textContent)).toEqual([
+      'Test contact Ada for more',
       'Test experience',
       'Test projects',
       'Test skills',
-      'Test contact',
     ])
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '#contact',
       '/#experience',
       '/#projects',
       '/#skills',
-      '#contact',
     ])
+  })
+
+  it('shows the rules of the Guide on hover, and keeps them open on click', async () => {
+    renderSite('/')
+    const panel = await openGuide()
+    const rulesButton = within(panel).getByRole('button', { name: 'Test rules of the Guide' })
+    expect(within(panel).queryByText('Test 1,000 characters at most')).not.toBeInTheDocument()
+
+    await userEvent.hover(rulesButton)
+    expect(within(panel).getByText('Test 1,000 characters at most')).toBeInTheDocument()
+    await userEvent.unhover(rulesButton)
+    expect(within(panel).queryByText('Test 1,000 characters at most')).not.toBeInTheDocument()
+
+    await userEvent.click(rulesButton)
+    await userEvent.unhover(rulesButton)
+    expect(rulesButton).toHaveAttribute('aria-expanded', 'true')
+    expect(within(panel).getByText('Test wait while the Guide acts')).toBeInTheDocument()
+
+    await userEvent.click(rulesButton)
+    await userEvent.unhover(rulesButton)
+    expect(within(panel).queryByText('Test wait while the Guide acts')).not.toBeInTheDocument()
+  })
+
+  it('takes questions of 1,000 characters at most, as the Worker does', async () => {
+    renderSite('/')
+    const panel = await openGuide()
+
+    expect(within(panel).getByRole('textbox', { name: 'Test your question' })).toHaveAttribute(
+      'maxlength',
+      '1000',
+    )
   })
 
   it.each([

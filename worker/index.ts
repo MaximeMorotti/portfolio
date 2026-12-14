@@ -27,9 +27,10 @@ function readRequest(body: unknown) {
     return null
   }
   if (!languages.includes(language as Language)) return null
-  if (!Array.isArray(history) || history.length > MAX_EXCHANGES) return null
+  if (!Array.isArray(history)) return null
   const exchanges: Exchange[] = []
-  for (const exchange of history) {
+  // The page sends every earlier exchange of the tab: past 50, only the most recent count.
+  for (const exchange of history.slice(-MAX_EXCHANGES)) {
     const { question: q, answer: a } = (exchange ?? {}) as Record<string, unknown>
     if (typeof q !== 'string' || typeof a !== 'string') return null
     exchanges.push({ question: q.slice(0, MAX_QUESTION), answer: a.slice(0, MAX_ANSWER) })

@@ -216,8 +216,16 @@ export type UiLabels = {
     waiting: string
     // When the request fails: the rest of the site still works.
     error: string
-    // When the day's free allowance is used up; links to the sections follow.
+    // When the day's free allowance is used up: the quota is reached, ask again tomorrow.
+    // Then a link to the contact (`restingContact`), and the sections that also answer
+    // (`restingMeanwhile`, then links to the sections).
     resting: string
+    restingContact: string
+    restingMeanwhile: string
+    // The round "?" button beside the title, and the rules it shows on hover or click:
+    // what the free, low-cost Guide can and cannot do. One string per rule.
+    rulesButton: string
+    rules: string[]
     // What the Guide says after a Guide Action. {place} and {project} are replaced by
     // the name of the section or of the project.
     didGoTo: string

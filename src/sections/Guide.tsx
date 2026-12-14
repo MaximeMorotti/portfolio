@@ -55,6 +55,11 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
   const questionField = useRef<HTMLInputElement>(null)
   const titleId = useId()
   const panelId = useId()
+  const rulesId = useId()
+  // The rules show while the pointer is on the "?" button, and stay once it is clicked.
+  const [rulesPinned, setRulesPinned] = useState(false)
+  const [rulesHovered, setRulesHovered] = useState(false)
+  const rulesShown = rulesPinned || rulesHovered
 
   // The field takes the keyboard as soon as the panel opens.
   useEffect(() => {
@@ -149,9 +154,23 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
           className="fixed inset-x-4 bottom-20 flex max-h-[70vh] flex-col sm:left-auto sm:w-96 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-xl dark:border-white/10 dark:bg-night dark:text-slate-300"
         >
           <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]">
-            <h2 id={titleId} className="font-semibold text-slate-900 dark:text-white">
-              {labels.title}
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 id={titleId} className="font-semibold text-slate-900 dark:text-white">
+                {labels.title}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setRulesPinned(!rulesPinned)}
+                onMouseEnter={() => setRulesHovered(true)}
+                onMouseLeave={() => setRulesHovered(false)}
+                aria-label={labels.rulesButton}
+                aria-expanded={rulesShown}
+                aria-controls={rulesShown ? rulesId : undefined}
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-400 text-xs font-bold text-slate-600 hover:border-slate-900 hover:text-slate-900 dark:border-slate-400 dark:text-slate-300 dark:hover:border-white dark:hover:text-white"
+              >
+                <span aria-hidden="true">?</span>
+              </button>
+            </div>
             <button
               type="button"
               onClick={close}
@@ -161,6 +180,16 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
               <span aria-hidden="true">×</span>
             </button>
           </div>
+          {rulesShown && (
+            <ul
+              id={rulesId}
+              className="flex list-disc flex-col gap-1 border-b border-slate-200 bg-slate-50 py-3 pr-4 pl-8 text-xs text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300"
+            >
+              {labels.rules.map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
+            </ul>
+          )}
           {/* role="log": a screen reader reads each new message as it arrives. */}
           <div role="log" className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-3 text-sm">
             <p>{labels.intro}</p>
@@ -197,6 +226,8 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
               type="text"
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
+              // The Worker refuses a longer question (worker/index.ts, MAX_QUESTION).
+              maxLength={1000}
               aria-label={labels.question}
               placeholder={labels.question}
               className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 dark:border-white/20 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-400"
@@ -237,16 +268,22 @@ function GuideMessage({ entry, ui }: { entry: Entry; ui: Content['ui'] }) {
   }
   if (reply === 'failed') return <p>{labels.error}</p>
   if (reply.kind === 'resting') {
-    // The rest of the site still answers: the sections that hold most answers, and the
-    // contact links of the footer, on every page.
+    // The quota of the free Guide is reached: the contact links of the footer (on every
+    // page), then the sections that hold most answers.
     const sections = [
       ['experience', ui.experiences.heading],
       ['projects', ui.projects.heading],
       ['skills', ui.skills.heading],
     ] as const
     return (
-      <div>
+      <div className="flex flex-col gap-1">
         <p>{labels.resting}</p>
+        <p>
+          <a href="#contact" className={linkClass}>
+            {labels.restingContact}
+          </a>
+        </p>
+        <p>{labels.restingMeanwhile}</p>
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
           {sections.map(([id, name]) => (
             <li key={id}>
@@ -255,11 +292,6 @@ function GuideMessage({ entry, ui }: { entry: Entry; ui: Content['ui'] }) {
               </Link>
             </li>
           ))}
-          <li>
-            <a href="#contact" className={linkClass}>
-              {ui.contact.heading}
-            </a>
-          </li>
         </ul>
       </div>
     )

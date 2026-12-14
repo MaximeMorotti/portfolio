@@ -38,9 +38,10 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 - [x] **5. Couper le déploiement automatique de Cloudflare** (Workers & Pages → `portfolio` → Settings → Builds), une fois qu'un déploiement par la CI a réussi.
       Qui : **moi**. Compétence : C2.d.
       Fait le 2026-12-13 : « Disable builds » activé pour `main`, et « Builds for Preview branches » coupé pour les autres branches. Seul le pipeline met le site en ligne ; [#19](https://github.com/MaximeMorotti/portfolio/issues/19) fermée.
-- [ ] **6. Implémenter #16 avec `/tdd`** : test d'abord, la PR est rouge et bloquée, puis verte.
+- [x] **6. Implémenter #16 avec `/tdd`** : test d'abord, la PR est rouge et bloquée, puis verte.
       Qui : Claude. Compétences : C2.b, C2.c, C1.d.
       Le Worker vit dans `worker/` (c'est là que l'Architecture Check l'attend). Le job `build` doit aussi y construire le Worker avec le SHA en constante (`wrangler deploy --dry-run --outdir … --define`), pour que `version` de #17 soit rempli.
+      Fait le 2026-12-14 : [PR #23](https://github.com/MaximeMorotti/portfolio/pull/23), rouge au premier commit (`2ec92e4`, job `check`), puis verte, fusionnée. Après la revue : bouton « ? » des règles du Guide (1 000 caractères au plus, environ 50 questions par jour, ne pas changer de page pendant une Action), message « Quota atteint » avec lien vers le contact, et le Worker garde les 50 derniers échanges au lieu de refuser la 51e question. Reste à vérifier : la sonde sur le vrai modèle (`npm run probe:guide`).
 - [ ] **7. C3, les signaux du Guide dans PostHog** ([#17](https://github.com/MaximeMorotti/portfolio/issues/17)). C3 ne se montre **qu'à travers le Guide en production** : il faut qu'il soit en ligne vers le **20 décembre** pour avoir de vraies données avant le 4 janvier. Ordre retenu : pipeline (2 à 5), puis #16 (6), puis #17 dans une PR à elle, pour que la PR de #16 reste lisible comme preuve de C2.b.
   - [ ] **7a. Créer le projet PostHog** (région EU) et mettre sa clé dans les secrets du Worker (`wrangler secret put`), jamais dans le dépôt. Poser `localStorage.guideOwner = '1'` sur mes navigateurs, pour que mes questions soient filtrées.
         Qui : **moi**.
