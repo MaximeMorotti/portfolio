@@ -1,0 +1,35 @@
+import type { Language } from '../content'
+
+// The page's side of the HTTP contract of the Guide: POST /api/guide with
+// { question, history, language }, answered with a GuideReply as JSON.
+// The types are written again here, not imported from worker/: the page never imports
+// the Worker (Architecture Check), so the Guide's prompt and budget never reach the browser.
+
+export type Exchange = { question: string; answer: string }
+
+export type GuideAction =
+  | { type: 'goToSection'; sectionId: string }
+  | { type: 'openProject'; projectId: string }
+  | { type: 'switchLanguage'; language: Language }
+
+export type GuideReply =
+  { kind: 'answer'; text: string; action?: GuideAction } | { kind: 'resting' }
+
+// Throws when the request fails or the answer is not a GuideReply: the panel then says
+// the Guide could not answer, and nothing else on the page changes.
+export async function askGuide(
+  question: string,
+  history: Exchange[],
+  language: Language,
+): Promise<GuideReply> {
+  const response = await fetch('/api/guide', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ question, history, language }),
+  })
+  if (!response.ok) throw new Error(`The Guide answered ${response.status}`)
+  const reply = (await response.json()) as GuideReply
+  if (reply?.kind === 'resting') return reply
+  if (reply?.kind === 'answer' && typeof reply.text === 'string') return reply
+  throw new Error('The Guide sent an unexpected reply')
+}

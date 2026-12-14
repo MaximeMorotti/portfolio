@@ -3,3 +3,4 @@ coverage
 docs
 emploi-copie
 package-lock.json
+.wrangler

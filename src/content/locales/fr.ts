@@ -239,5 +239,25 @@ export const fr: LocaleContent = {
       version: 'Version du CV',
       languageWarning: 'Ce CV est en anglais, alors que vous lisez le site en français.',
     },
+    guide: {
+      open: 'Demander au Guide',
+      title: 'Guide',
+      intro:
+        'Posez-moi une question sur Maxime : son expérience, ses projets, ses compétences. Je réponds à partir de ce site seulement.',
+      question: 'Votre question',
+      send: 'Envoyer',
+      close: 'Fermer le Guide',
+      waiting: 'Le Guide répond…',
+      error: "Le Guide n'a pas pu répondre. Le reste du site fonctionne comme d'habitude.",
+      resting: "Le Guide se repose jusqu'à demain. En attendant :",
+      didGoTo: 'Je vous montre : {place}.',
+      top: 'le haut de la page, avec les liens de contact',
+      didOpen: "J'ai ouvert la fiche de {project}.",
+      languageOffer: {
+        question: 'Afficher le site en français ?',
+        confirm: 'Passer en français',
+        keep: "Garder l'anglais",
+      },
+    },
   },
 }

@@ -234,5 +234,25 @@ export const en: LocaleContent = {
       version: 'CV version',
       languageWarning: 'This CV is in French, while you are reading the site in English.',
     },
+    guide: {
+      open: 'Ask the Guide',
+      title: 'Guide',
+      intro:
+        'Ask me a question about Maxime: his experience, his projects, his skills. I answer from this site only.',
+      question: 'Your question',
+      send: 'Send',
+      close: 'Close the Guide',
+      waiting: 'The Guide is answering…',
+      error: 'The Guide could not answer. The rest of the site works as usual.',
+      resting: 'The Guide is resting until tomorrow. Meanwhile:',
+      didGoTo: 'I took you to {place}.',
+      top: 'the top of the page, with the contact links',
+      didOpen: 'I opened the page of {project}.',
+      languageOffer: {
+        question: 'Show the site in English?',
+        confirm: 'Switch to English',
+        keep: 'Keep French',
+      },
+    },
   },
 }
