@@ -135,6 +135,7 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
     <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3">
       {open && (
         // A fade, and a short rise that Motion drops when the system asks for less motion.
+        // Above the button; on a phone, from one edge of the screen to the other.
         <m.div
           id={panelId}
           role="dialog"
@@ -145,7 +146,7 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
           onKeyDown={(event) => {
             if (event.key === 'Escape') close()
           }}
-          className="flex max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-xl dark:border-white/10 dark:bg-night dark:text-slate-300"
+          className="fixed inset-x-4 bottom-20 flex max-h-[70vh] flex-col sm:left-auto sm:w-96 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-xl dark:border-white/10 dark:bg-night dark:text-slate-300"
         >
           <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]">
             <h2 id={titleId} className="font-semibold text-slate-900 dark:text-white">
