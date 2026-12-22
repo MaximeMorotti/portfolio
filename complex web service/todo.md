@@ -1,7 +1,7 @@
 # À faire — Complex Web Services 2026
 
 Projet évalué : le **Guide**, le chatbot du portfolio (accepté par l'enseignant comme projet personnel).
-Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-12-14.
+Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-12-22.
 
 ## Dates
 
@@ -30,8 +30,9 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 - [x] **3b. Montrer une version sautée** (preuve C2.e) : un commit jetable sur `main` qui fait échouer le test rapide (par exemple un SHA attendu faux), puis son retour arrière ; le log de la Promotion montre un run sauté et un run pris.
       Qui : Claude prépare, **moi** je pousse. Compétence : C2.e.
       Fait le 2026-12-14 : le commit jetable `4ef443c` a fait échouer `deploy` ([run CI](https://github.com/MaximeMorotti/portfolio/actions/runs/49106090335)), et le [log de la Promotion](https://github.com/MaximeMorotti/portfolio/actions/runs/49106235962) dit « Skipped run #14 (4ef443c): deploy failed », puis « Took run #13 (c4dd3a2) ». Après le retour arrière `698ea1e`, le [run CI #15](https://github.com/MaximeMorotti/portfolio/actions/runs/49234941206) est vert, et le [log de la Promotion](https://github.com/MaximeMorotti/portfolio/actions/runs/49235104001) dit « Took run #15 (91e0f86): promoting version a4f79d6f… to 100 % ».
-- [ ] **3c. Montrer l'Architecture Check rouge puis vert** : une PR avec un vrai import interdit, puis sans. Lien dans l'Evidence Plan.
+- [x] **3c. Montrer l'Architecture Check rouge puis vert** : une PR avec un vrai import interdit, puis sans. Lien dans l'Evidence Plan.
       Qui : Claude. Compétences : C2.a, C2.b.
+      Fait le 2026-12-22 : [PR #25](https://github.com/MaximeMorotti/portfolio/pull/25). La limite de 1 000 caractères d'une question était écrite deux fois (page et Worker). Premier commit `bdbe5f7` : le panneau l'importe depuis `worker/`, et le [run rouge](https://github.com/MaximeMorotti/portfolio/actions/runs/51104519250) montre le job `architecture` seul en échec, avec le message « error allowed-dependencies/page: src/sections/Guide.tsx → worker/index.ts — The page (src) must never import the Worker… » ; `check` et `build` restent verts, `deploy` est sauté, et la PR est bloquée par le ruleset. Second commit `1cacf75` : la limite passe dans `src/content/guide.ts`, et le [run vert](https://github.com/MaximeMorotti/portfolio/actions/runs/51105161932) passe. À fusionner par **moi**.
 - [x] **4. Régler le ruleset de `main`** : exiger une PR et les jobs `check` et `architecture` verts (une fois qu'ils ont tourné au moins une fois).
       Qui : **moi**. Compétence : C2.c.
       Fait le 2026-12-14 : le [ruleset « Protection de main »](https://github.com/MaximeMorotti/portfolio/rules/28923057) exige une PR et les jobs `check`, `architecture` et `build` de GitHub Actions verts, interdit la suppression et le force-push, sans contournement possible. Il était en place avant le [run rouge](https://github.com/MaximeMorotti/portfolio/actions/runs/49241680643) de la [PR #23](https://github.com/MaximeMorotti/portfolio/pull/23) (#16).
