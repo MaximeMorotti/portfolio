@@ -16,7 +16,7 @@ type Env = {
 // Questions and history come from the browser: anything can arrive. Lengths are capped
 // so that a forged request cannot make the prompt cost more (guide.ts drops the oldest
 // exchanges anyway, but never the question).
-const MAX_QUESTION = 1_000
+export const MAX_QUESTION = 1_000
 const MAX_EXCHANGES = 50
 const MAX_ANSWER = 8_000
 
