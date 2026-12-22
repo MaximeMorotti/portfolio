@@ -26,6 +26,9 @@ function versionStamp(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
+  // The same SHA inside the Worker's code: every PostHog event carries the version that
+  // sent it (worker/index.ts, #17), so a fix can be followed from one version to the next.
+  define: { __GUIDE_VERSION__: JSON.stringify(buildSha) },
   plugins: [
     react(),
     tailwindcss(),
