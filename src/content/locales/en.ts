@@ -255,6 +255,7 @@ export const en: LocaleContent = {
         'When you ask the Guide to take you somewhere, wait for its answer without changing the page or the language.',
         'The Guide only knows this site and can be wrong: when in doubt, check the page or contact Maxime.',
       ],
+      notice: "Your questions are not kept. The Guide's errors are counted anonymously.",
       didGoTo: 'I took you to {place}.',
       top: 'the top of the page, with the contact links',
       didOpen: 'I opened the page of {project}.',

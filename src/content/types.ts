@@ -226,6 +226,8 @@ export type UiLabels = {
     // what the free, low-cost Guide can and cannot do. One string per rule.
     rulesButton: string
     rules: string[]
+    // The line under the question field: what happens to a question (#17).
+    notice: string
     // What the Guide says after a Guide Action. {place} and {project} are replaced by
     // the name of the section or of the project.
     didGoTo: string

@@ -287,6 +287,7 @@ const testContent: Record<Language, Content> = {
         restingMeanwhile: 'Test meanwhile the site answers',
         rulesButton: 'Test rules of the Guide',
         rules: ['Test 1,000 characters at most', 'Test wait while the Guide acts'],
+        notice: 'Test questions are not kept, errors are counted anonymously',
         didGoTo: 'Test took you to {place}',
         top: 'Test top of the page',
         didOpen: 'Test opened {project}',
@@ -495,6 +496,7 @@ const testContent: Record<Language, Content> = {
         restingMeanwhile: 'En attendant de test',
         rulesButton: 'Règles du Guide de test',
         rules: ['1 000 caractères de test', 'Attendre de test'],
+        notice: 'Questions de test non gardées, erreurs comptées anonymement',
         didGoTo: 'Amené à {place} de test',
         top: 'Haut de page de test',
         didOpen: 'Ouvert {project} de test',
@@ -1182,11 +1184,15 @@ describe('the Guide', () => {
   // The Worker's answers, without a Worker: `fetch` is replaced for the test. Each call
   // returns the next reply of the list; `calls` keeps what the page sent.
   const guideReplies = (...replies: unknown[]) => {
-    const calls: { url: string; body: unknown }[] = []
+    const calls: { url: string; body: unknown; headers: Headers }[] = []
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
-        calls.push({ url, body: JSON.parse(String(init?.body)) })
+        calls.push({
+          url,
+          body: JSON.parse(String(init?.body)),
+          headers: new Headers(init?.headers),
+        })
         const reply = replies.shift()
         return { ok: true, json: async () => reply }
       }),
@@ -1423,6 +1429,57 @@ describe('the Guide', () => {
     await userEvent.click(rulesButton)
     await userEvent.unhover(rulesButton)
     expect(within(panel).queryByText('Test wait while the Guide acts')).not.toBeInTheDocument()
+  })
+
+  // The Visit (#17): a random id drawn in the tab, kept until it closes, which says
+  // nothing about the Visiteur. The Worker counts the Guide's errors by Visit.
+  it('sends every question of the tab with the same Visit id, shaped like a UUID', async () => {
+    const calls = guideReplies(
+      { kind: 'answer', text: 'At Recent Corp.' },
+      { kind: 'answer', text: 'At Old Corp.' },
+    )
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Where did she work?')
+    await within(panel).findByText('At Recent Corp.')
+    await ask(panel, 'And before that?')
+    await within(panel).findByText('At Old Corp.')
+
+    const visits = calls.map((call) => call.headers.get('X-Guide-Visit'))
+    expect(visits[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
+    expect(visits[1]).toBe(visits[0])
+  })
+
+  // Set by hand on Maxime's browsers, so that his own questions can be left out.
+  it.each([
+    ['sends', '1', '1'],
+    ['does not send', null, null],
+  ])('%s X-Guide-Owner when the owner flag is %s', async (_, flag, expected) => {
+    if (flag) localStorage.setItem('guideOwner', flag)
+    const calls = guideReplies({ kind: 'answer', text: 'At Recent Corp.' })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Where did she work?')
+    await within(panel).findByText('At Recent Corp.')
+
+    expect(calls[0].headers.get('X-Guide-Owner')).toBe(expected)
+  })
+
+  it('says under the field that questions are not kept, in the language of the site', async () => {
+    renderSite()
+    const panel = await openGuide()
+
+    expect(
+      within(panel).getByText('Test questions are not kept, errors are counted anonymously'),
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'FR' }))
+
+    expect(
+      screen.getByText('Questions de test non gardées, erreurs comptées anonymement'),
+    ).toBeInTheDocument()
   })
 
   it('takes questions of 1,000 characters at most, as the Worker does', async () => {

@@ -3,7 +3,9 @@ import worker from './index'
 
 // The Worker's door: what the browser may send. The page sends every earlier exchange of
 // the tab; past 50, the Worker keeps the most recent ones instead of refusing the question.
+// No POSTHOG_KEY: nothing is sent to PostHog.
 const env = { AI: { run: async () => ({ response: 'A short answer.' }) } }
+const ctx = { waitUntil: () => {} }
 
 const post = (body: object) =>
   worker.fetch(
@@ -13,6 +15,7 @@ const post = (body: object) =>
       body: JSON.stringify(body),
     }),
     env,
+    ctx,
   )
 
 describe('POST /api/guide', () => {
