@@ -30,6 +30,8 @@ function visitId(): string {
 
 // What askGuide throws when the Worker answers 504: the model took longer than the
 // Worker's time limit. Trying again may work, unlike the other failures.
+// `class … extends Error`: an error of its own kind, which the panel tells apart from
+// the others with `error instanceof GuideTimeout` (true only for an error made here).
 export class GuideTimeout extends Error {
   constructor() {
     super('The Guide took too long to answer')

@@ -84,18 +84,18 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
   }, [open])
 
   // The CV whose preview the Guide opened (Action openCv), until the Visiteur closes it.
-  const [cvShown, setCvShown] = useState<Language>()
+  const [previewLanguage, setPreviewLanguage] = useState<Language>()
   // Shown when the Visiteur sends a question while the Guide is still answering.
   const [stillAnswering, setStillAnswering] = useState(false)
 
   const send = () => {
-    const asked = question.trim()
-    if (!asked) return
     if (waiting) {
       // Not sent, not cleared: the question waits in the field, and the panel says why.
       setStillAnswering(true)
       return
     }
+    const asked = question.trim()
+    if (!asked) return
     // The earlier answers, sent with the question for follow-ups.
     const history = historyOf(entries)
     setQuestion('')
@@ -175,14 +175,14 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
     }
     if (action.type === 'openCv') {
       // The preview opens over the page the Visiteur is on: no navigation.
-      setCvShown(action.language)
+      setPreviewLanguage(action.language)
       return labels.didOpenCv
     }
     return undefined
   }
 
   const closeCv = () => {
-    setCvShown(undefined)
+    setPreviewLanguage(undefined)
     // Back to the Guide's field, so that the Visiteur can go on asking.
     questionField.current?.focus()
   }
@@ -335,10 +335,10 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
         {labels.open}
       </button>
       {/* Outside the panel: Escape closes the preview without closing the Guide. */}
-      {cvShown && (
+      {previewLanguage && (
         <CvPreviewDialog
           cvs={content.contact.cvs}
-          cvLanguage={cvShown}
+          cvLanguage={previewLanguage}
           siteLanguage={language}
           labels={content.ui.contact}
           onClose={closeCv}

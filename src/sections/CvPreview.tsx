@@ -64,7 +64,8 @@ export function CvPreviewDialog({
   const titleId = useId()
 
   // The browser's modal window: the rest of the page cannot be reached until it is
-  // closed, and Escape closes it. When it closes, focus goes back to the button.
+  // closed, and Escape closes it. When it closes, focus goes back to the button that
+  // opened it; opened by the Guide, `onClose` gives the keyboard back to its field.
   useEffect(() => {
     dialog.current?.showModal()
   }, [])

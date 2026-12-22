@@ -40,7 +40,7 @@ Le chatbot du site. Il aide le Visiteur à s'orienter dans le site et répond à
 _À éviter_ : assistant, IA
 
 **Action du Guide**
-Déplacement que le Guide fait faire au Visiteur dans le site, à sa place : aller à une section, ouvrir une Fiche projet, changer la Langue d'affichage. Une Action du Guide ne quitte jamais le site, n'écrit rien et ne contacte personne.
+Déplacement que le Guide fait faire au Visiteur dans le site, à sa place : aller à une section, ouvrir une Fiche projet, changer la Langue d'affichage, ouvrir l'aperçu du CV. Une Action du Guide ne quitte jamais le site, n'écrit rien et ne contacte personne.
 _À éviter_ : outil, tool (c'est un détail de mise en œuvre)
 
 **Question témoin**
