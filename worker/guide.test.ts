@@ -131,6 +131,8 @@ describe('Guide Actions', () => {
     ['ACTION: goToSection skills', { type: 'goToSection', sectionId: 'skills' }],
     ['ACTION: goToSection top', { type: 'goToSection', sectionId: 'top' }],
     ['ACTION: switchLanguage fr', { type: 'switchLanguage', language: 'fr' }],
+    ['ACTION: openCv en', { type: 'openCv', language: 'en' }],
+    ['ACTION: openCv fr', { type: 'openCv', language: 'fr' }],
   ])('keeps « %s », out of the text', async (line, action) => {
     const reply = await replyTo(`Here it is.\n${line}`)
 
@@ -142,6 +144,8 @@ describe('Guide Actions', () => {
     ['ACTION: sendEmail recruiter', { name: 'sendEmail', argument: 'recruiter' }],
     ['ACTION: goToSection salary', { name: 'goToSection', argument: 'salary' }],
     ['ACTION: switchLanguage de', { name: 'switchLanguage', argument: 'de' }],
+    ['ACTION: openCv de', { name: 'openCv', argument: 'de' }],
+    ['ACTION: openCv', { name: 'openCv', argument: '' }],
   ])('refuses « %s », keeps the answer and names what it refused', async (line, refused) => {
     const reply = await replyTo(`He has used Docker.\n${line}`)
 
