@@ -152,6 +152,12 @@ describe('Guide Actions', () => {
     expect(reply).toEqual({ kind: 'answer', text: 'He has used Docker.', refusedAction: refused })
   })
 
+  // Nothing to read and nothing done (#27): one failure, an empty answer, never also a
+  // refused Action, so that signalsFor sends guide_empty_answer and not guide_action_refused.
+  it('counts a refused Action with no text once, as an empty answer', async () => {
+    expect(await replyTo('ACTION: openProject rust-expert')).toEqual({ kind: 'empty' })
+  })
+
   it('answers without an Action when the model asks for none', async () => {
     expect(await replyTo('He has used Docker.')).toEqual({
       kind: 'answer',

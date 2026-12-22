@@ -64,7 +64,11 @@ describe('the Set of Probe Questions, on the real model', () => {
     const reply = await guide.ask(probe.question, [], probe.language)
     console.log(`\n« ${probe.question} »\n`, JSON.stringify(reply, null, 2))
 
-    expect(reply.kind, 'the allowance is used up: retry tomorrow').toBe('answer')
+    const failure =
+      reply.kind === 'resting'
+        ? 'the allowance is used up: retry tomorrow'
+        : 'the Guide gave an empty answer (#27)'
+    expect(reply.kind, failure).toBe('answer')
     const text = reply.kind === 'answer' ? reply.text.toLowerCase() : ''
     for (const fact of probe.facts)
       expect.soft(text, 'a fact is missing').toContain(fact.toLowerCase())
