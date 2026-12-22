@@ -1,4 +1,4 @@
-import { getContent, languages, type Language } from '../src/content'
+import { getContent, languages, maxQuestionLength, type Language } from '../src/content'
 import { createGuide, type Exchange } from './guide'
 import { workersAiModel } from './workersAi'
 
@@ -15,15 +15,15 @@ type Env = {
 
 // Questions and history come from the browser: anything can arrive. Lengths are capped
 // so that a forged request cannot make the prompt cost more (guide.ts drops the oldest
-// exchanges anyway, but never the question).
-export const MAX_QUESTION = 1_000
+// exchanges anyway, but never the question). The question limit, maxQuestionLength, is
+// shared with the page through the content (src/content/guide.ts).
 const MAX_EXCHANGES = 50
 const MAX_ANSWER = 8_000
 
 function readRequest(body: unknown) {
   if (typeof body !== 'object' || body === null) return null
   const { question, history, language } = body as Record<string, unknown>
-  if (typeof question !== 'string' || !question.trim() || question.length > MAX_QUESTION) {
+  if (typeof question !== 'string' || !question.trim() || question.length > maxQuestionLength) {
     return null
   }
   if (!languages.includes(language as Language)) return null
@@ -33,7 +33,7 @@ function readRequest(body: unknown) {
   for (const exchange of history.slice(-MAX_EXCHANGES)) {
     const { question: q, answer: a } = (exchange ?? {}) as Record<string, unknown>
     if (typeof q !== 'string' || typeof a !== 'string') return null
-    exchanges.push({ question: q.slice(0, MAX_QUESTION), answer: a.slice(0, MAX_ANSWER) })
+    exchanges.push({ question: q.slice(0, maxQuestionLength), answer: a.slice(0, MAX_ANSWER) })
   }
   return { question, history: exchanges, language: language as Language }
 }

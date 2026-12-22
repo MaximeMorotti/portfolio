@@ -1,9 +1,8 @@
 import * as m from 'motion/react-m'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import type { Content, Language, UiLabels } from '../content'
+import { maxQuestionLength, type Content, type Language, type UiLabels } from '../content'
 import { askGuide, type Exchange, type GuideAction, type GuideReply } from './guideClient'
-import { MAX_QUESTION } from '../../worker'
 
 type GuideProps = {
   content: Content
@@ -228,7 +227,7 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
               // The same limit as the Worker, which refuses a longer question.
-              maxLength={MAX_QUESTION}
+              maxLength={maxQuestionLength}
               aria-label={labels.question}
               placeholder={labels.question}
               className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 dark:border-white/20 dark:bg-white/5 dark:text-white dark:placeholder:text-slate-400"

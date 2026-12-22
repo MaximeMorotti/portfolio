@@ -9,6 +9,7 @@ import type { Content, Language, LocaleContent } from './types'
 // Vite turns an imported image into its final URL (cropped and compressed for the web).
 import photo from './photo.webp'
 
+export { maxQuestionLength } from './guide'
 export { languages } from './types'
 export type {
   Contact,
