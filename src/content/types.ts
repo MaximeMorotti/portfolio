@@ -216,6 +216,13 @@ export type UiLabels = {
     waiting: string
     // When the request fails: the rest of the site still works.
     error: string
+    // When the Guide took too long (the Worker's time limit), and the button that sends
+    // the same question again.
+    timeout: string
+    retry: string
+    // When the Visiteur sends a question while the Guide is still answering: the
+    // question stays in the field, to send once the answer has come.
+    stillAnswering: string
     // When the day's free allowance is used up: the quota is reached, ask again tomorrow.
     // Then a link to the contact (`restingContact`), and the sections that also answer
     // (`restingMeanwhile`, then links to the sections).
@@ -234,6 +241,8 @@ export type UiLabels = {
     // The name of the header as a {place}: the top of the page, with the contact links.
     top: string
     didOpen: string
+    // After the Guide opened the preview of a CV.
+    didOpenCv: string
     // The offer to switch the Langue d'affichage, written in the language it offers
     // (the French file holds "Afficher le site en français ?").
     languageOffer: {

@@ -249,6 +249,10 @@ export const fr: LocaleContent = {
       close: 'Fermer le Guide',
       waiting: 'Le Guide répond…',
       error: "Le Guide n'a pas pu répondre. Le reste du site fonctionne comme d'habitude.",
+      timeout: 'Le Guide a mis trop de temps à répondre.',
+      retry: 'Réessayer',
+      stillAnswering:
+        'Le Guide répond encore. Vous pourrez envoyer votre question quand il aura fini.',
       resting:
         'Quota atteint : le Guide est gratuit et répond à environ 50 questions par jour pour tout le site. Vous pourrez poser votre question demain.',
       restingContact: "Contacter Maxime pour plus d'informations",
@@ -264,6 +268,7 @@ export const fr: LocaleContent = {
       didGoTo: 'Je vous montre : {place}.',
       top: 'le haut de la page, avec les liens de contact',
       didOpen: "J'ai ouvert la fiche de {project}.",
+      didOpenCv: "J'ai ouvert l'aperçu du CV.",
       languageOffer: {
         question: 'Afficher le site en français ?',
         confirm: 'Passer en français',
