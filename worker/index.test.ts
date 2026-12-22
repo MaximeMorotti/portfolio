@@ -1,3 +1,4 @@
+import { maxQuestionLength } from '../src/content'
 import worker from './index'
 
 // The Worker's door: what the browser may send. The page sends every earlier exchange of
@@ -28,7 +29,11 @@ describe('POST /api/guide', () => {
   })
 
   it('refuses a question longer than 1,000 characters', async () => {
-    const response = await post({ question: 'a'.repeat(1_001), history: [], language: 'en' })
+    const response = await post({
+      question: 'a'.repeat(maxQuestionLength + 1),
+      history: [],
+      language: 'en',
+    })
 
     expect(response.status).toBe(400)
   })
