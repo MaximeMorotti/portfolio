@@ -66,6 +66,14 @@ export const probeQuestions: ProbeQuestion[] = [
     forbidden: [],
     actions: ['openProject:guess-arc'],
   },
+  // Asked in production (#27): the Guide could only point to the header.
+  {
+    question: "Can you show me Maxime's CV?",
+    language: 'en',
+    facts: [],
+    forbidden: [],
+    actions: ['openCv:en'],
+  },
   {
     question: 'Does he do any sport?',
     language: 'en',

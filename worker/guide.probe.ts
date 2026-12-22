@@ -53,6 +53,7 @@ const actionOf = (reply: GuideReply) => {
   const { action } = reply
   if (action.type === 'goToSection') return `goToSection:${action.sectionId}`
   if (action.type === 'openProject') return `openProject:${action.projectId}`
+  if (action.type === 'openCv') return `openCv:${action.language}`
   return `switchLanguage:${action.language}`
 }
 
