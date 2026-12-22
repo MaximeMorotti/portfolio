@@ -15,6 +15,18 @@ export type GuideAction =
 export type GuideReply =
   { kind: 'answer'; text: string; action?: GuideAction } | { kind: 'resting' }
 
+// The Visit (#17): an id drawn at random the first time the Guide is used in a tab. It
+// lives in sessionStorage: it survives a reload and is gone when the tab closes. It says
+// nothing about the Visiteur; the Worker counts the Guide's errors by Visit.
+function visitId(): string {
+  let id = sessionStorage.getItem('guideVisit')
+  if (!id) {
+    id = crypto.randomUUID()
+    sessionStorage.setItem('guideVisit', id)
+  }
+  return id
+}
+
 // Throws when the request fails or the answer is not a GuideReply: the panel then says
 // the Guide could not answer, and nothing else on the page changes.
 export async function askGuide(
@@ -24,7 +36,12 @@ export async function askGuide(
 ): Promise<GuideReply> {
   const response = await fetch('/api/guide', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      'X-Guide-Visit': visitId(),
+      // Set by hand on Maxime's browsers, so that his own questions can be left out.
+      ...(localStorage.getItem('guideOwner') === '1' ? { 'X-Guide-Owner': '1' } : {}),
+    },
     body: JSON.stringify({ question, history, language }),
   })
   if (!response.ok) throw new Error(`The Guide answered ${response.status}`)

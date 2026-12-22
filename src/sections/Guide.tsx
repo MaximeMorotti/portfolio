@@ -240,6 +240,7 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
               {labels.send}
             </button>
           </form>
+          <p className="px-3 pb-3 text-xs text-slate-600 dark:text-slate-400">{labels.notice}</p>
         </m.div>
       )}
       <button

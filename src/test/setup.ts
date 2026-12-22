@@ -23,6 +23,8 @@ document.addEventListener('keydown', (event) => {
 
 afterEach(() => {
   cleanup()
-  // Each test starts as a first visit: no remembered Langue d'affichage.
+  // Each test starts as a first visit in a new tab: no remembered Langue d'affichage,
+  // no Visit id yet.
   localStorage.clear()
+  sessionStorage.clear()
 })

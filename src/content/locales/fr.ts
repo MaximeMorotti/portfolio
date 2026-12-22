@@ -260,6 +260,7 @@ export const fr: LocaleContent = {
         'Quand vous demandez au Guide de vous emmener quelque part, attendez sa réponse sans changer de page ni de langue.',
         'Le Guide ne connaît que ce site et peut se tromper : en cas de doute, vérifiez dans la page ou contactez Maxime.',
       ],
+      notice: 'Vos questions ne sont pas gardées. Les erreurs du Guide sont comptées anonymement.',
       didGoTo: 'Je vous montre : {place}.',
       top: 'le haut de la page, avec les liens de contact',
       didOpen: "J'ai ouvert la fiche de {project}.",
