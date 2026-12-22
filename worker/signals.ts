@@ -47,6 +47,7 @@ export function signalsFor(
   const events: Signal[] = [{ event: 'guide_question', properties }]
   if (outcome.kind === 'resting') events.push({ event: 'guide_resting', properties })
   if (outcome.kind === 'timeout') events.push({ event: 'guide_timeout', properties })
+  if (outcome.kind === 'empty') events.push({ event: 'guide_empty_answer', properties })
   if (outcome.kind === 'answer' && outcome.refusedAction) {
     const { name, argument } = outcome.refusedAction
     events.push({

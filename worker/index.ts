@@ -105,6 +105,10 @@ export default {
 
     if (outcome.kind === 'timeout') return json({ error: 'The Guide took too long' }, 504)
     if (outcome.kind === 'modelError') return json({ error: 'The Guide failed' }, 502)
+    if (outcome.kind === 'empty') {
+      console.error('The Guide gave an empty answer')
+      return json({ error: 'The Guide gave no answer' }, 502)
+    }
     return json(outcome)
   },
 }

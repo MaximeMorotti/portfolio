@@ -78,6 +78,9 @@ export type GuideReply =
       refusedAction?: { name: string; argument: string }
     }
   | { kind: 'resting' }
+  // The model gave nothing to read and nothing to do (#27): a failure, never shown as an
+  // answer. The one definition of an empty answer is in `ask`.
+  | { kind: 'empty' }
 
 type GuideOptions = {
   model: GuideModel
@@ -106,12 +109,12 @@ export function createGuide({ model, content }: GuideOptions) {
       throw error
     }
     const { text, requested } = splitAction(raw)
-    if (!requested) return { kind: 'answer', text }
+    if (!requested) return text ? { kind: 'answer', text } : { kind: 'empty' }
     const action = checkAction(requested, siteContent)
-    // A refused Action is reported, so that the caller can count it (#17).
-    return action
-      ? { kind: 'answer', text, action }
-      : { kind: 'answer', text, refusedAction: requested }
+    if (action) return { kind: 'answer', text, action }
+    // A refused Action is reported, so that the caller can count it (#17). With no text
+    // the request counts once, as an empty answer.
+    return text ? { kind: 'answer', text, refusedAction: requested } : { kind: 'empty' }
   }
 
   return { ask }
