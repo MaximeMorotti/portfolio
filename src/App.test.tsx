@@ -295,6 +295,14 @@ const testContent: Record<Language, Content> = {
         top: 'Test top of the page',
         didOpen: 'Test opened {project}',
         didOpenCv: 'Test opened the CV preview',
+        didSetTheme: {
+          light: 'Test switched to the light theme',
+          dark: 'Test switched to the dark theme',
+        },
+        alreadyTheme: {
+          light: 'Test already in the light theme',
+          dark: 'Test already in the dark theme',
+        },
         languageOffer: {
           question: 'Test show the site in English?',
           confirm: 'Test switch to English',
@@ -508,6 +516,14 @@ const testContent: Record<Language, Content> = {
         top: 'Haut de page de test',
         didOpen: 'Ouvert {project} de test',
         didOpenCv: "Ouvert l'aperçu du CV de test",
+        didSetTheme: {
+          light: 'Passé en thème clair de test',
+          dark: 'Passé en thème sombre de test',
+        },
+        alreadyTheme: {
+          light: 'Déjà en thème clair de test',
+          dark: 'Déjà en thème sombre de test',
+        },
         languageOffer: {
           question: 'Afficher le site en français de test ?',
           confirm: 'Passer en français de test',
@@ -1647,5 +1663,26 @@ describe('the Guide', () => {
     expect(screen.queryByRole('dialog', { name: /Test CV in/ })).not.toBeInTheDocument()
     const stillOpen = screen.getByRole('dialog', { name: 'Test Guide' })
     expect(within(stillOpen).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
+  })
+
+  it('switches the site to the dark theme when asked, says so, and keeps the conversation', async () => {
+    guideReplies({
+      kind: 'answer',
+      text: 'Here is the dark theme.',
+      action: { type: 'setTheme', theme: 'dark' },
+    })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Make it dark please')
+
+    expect(await within(panel).findByText('Test switched to the dark theme')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Test dark theme' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(within(panel).getByText('Make it dark please')).toBeInTheDocument()
+    expect(within(panel).getByText('Here is the dark theme.')).toBeInTheDocument()
+    expect(within(panel).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
   })
 })

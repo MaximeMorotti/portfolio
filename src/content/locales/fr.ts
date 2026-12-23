@@ -269,6 +269,14 @@ export const fr: LocaleContent = {
       top: 'le haut de la page, avec les liens de contact',
       didOpen: "J'ai ouvert la fiche de {project}.",
       didOpenCv: "J'ai ouvert l'aperçu du CV.",
+      didSetTheme: {
+        light: "J'ai passé le site en thème clair.",
+        dark: "J'ai passé le site en thème sombre.",
+      },
+      alreadyTheme: {
+        light: 'Le site est déjà en thème clair.',
+        dark: 'Le site est déjà en thème sombre.',
+      },
       languageOffer: {
         question: 'Afficher le site en français ?',
         confirm: 'Passer en français',
