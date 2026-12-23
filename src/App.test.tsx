@@ -1685,4 +1685,39 @@ describe('the Guide', () => {
     expect(within(panel).getByText('Here is the dark theme.')).toBeInTheDocument()
     expect(within(panel).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
   })
+
+  const darkTheme = (theme = 'dark') => ({
+    kind: 'answer',
+    text: 'Done.',
+    action: { type: 'setTheme', theme },
+  })
+
+  it('keeps the theme chosen by the Guide for the next visit, and lets the button undo it', async () => {
+    guideReplies(darkTheme())
+    renderSite()
+    await ask(await openGuide(), 'Too bright')
+    await screen.findByText('Test switched to the dark theme')
+    cleanup()
+
+    renderSite()
+    const button = screen.getByRole('button', { name: 'Test dark theme' })
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('says the site is already in the theme asked for, and changes nothing', async () => {
+    guideReplies(darkTheme('light'))
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Light mode please')
+
+    expect(await within(panel).findByText('Test already in the light theme')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Test dark theme' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+  })
 })
