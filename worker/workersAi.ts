@@ -48,9 +48,10 @@ function responseText(result: unknown): string {
   throw new Error('Workers AI sent no text')
 }
 
-// The cause of an empty answer is not verified yet (#27): the model may spend its output
-// tokens on reasoning. The Worker's log (Cloudflare) keeps why it stopped and how long
-// its reasoning was, never the text of the question or of the reasoning.
+// An empty answer: the model spent all its output tokens on reasoning (finish_reason:
+// length, seen in the probe of 2026-12-23, #27). The Worker's log (Cloudflare) keeps why
+// it stopped and how long its reasoning was, never the text of the question or of the
+// reasoning.
 function logNoText(result: unknown, maxOutputTokens: number) {
   const choice = ((result ?? {}) as ModelResult).choices?.[0]
   const reasoning = choice?.message?.reasoning_content ?? choice?.message?.reasoning

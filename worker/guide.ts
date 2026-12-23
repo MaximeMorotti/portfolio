@@ -19,8 +19,10 @@ const BUDGET_NEURONS = 200
 // An estimate until Workers AI's own counts are measured (#15, § 10).
 const CHARACTERS_PER_TOKEN = 4
 // The answer-length rule: as many output tokens as the budget left after the prompt
-// pays for, at most about one screen of the panel, never fewer than 400.
-const MAX_OUTPUT_TOKENS = 1_000
+// pays for, at most 2,500, never fewer than 400. The model reasons before it writes and
+// its reasoning counts in the same limit: at 1,000 it sometimes ran out before writing
+// a word (probe of 2026-12-23, #27). The answer itself stays short: the prompt asks it.
+const MAX_OUTPUT_TOKENS = 2_500
 const MIN_OUTPUT_TOKENS = 400
 
 // --- The interface ---

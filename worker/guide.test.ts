@@ -33,8 +33,8 @@ function fakeModel(reply = 'A short answer.') {
   return { model, calls }
 }
 
-// A long conversation: each exchange is a question and a full answer of about 1,000
-// tokens, the longest the Guide can write.
+// A long conversation: each exchange is a question and a long answer of about 1,000
+// tokens.
 const conversation = (length: number): Exchange[] =>
   Array.from({ length }, (_, index) => ({
     question: `Earlier question number ${index}: what did he do before that?`,
