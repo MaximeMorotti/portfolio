@@ -264,6 +264,14 @@ export const en: LocaleContent = {
       top: 'the top of the page, with the contact links',
       didOpen: 'I opened the page of {project}.',
       didOpenCv: 'I opened the preview of the CV.',
+      didSetTheme: {
+        light: 'I switched the site to the light theme.',
+        dark: 'I switched the site to the dark theme.',
+      },
+      alreadyTheme: {
+        light: 'The site is already in the light theme.',
+        dark: 'The site is already in the dark theme.',
+      },
       languageOffer: {
         question: 'Show the site in English?',
         confirm: 'Switch to English',

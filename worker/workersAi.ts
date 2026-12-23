@@ -20,20 +20,44 @@ export function workersAiModel(run: RunModel): GuideModel {
         }
         throw error
       }
-      return responseText(result)
+      const text = responseText(result)
+      if (!text.trim()) logNoText(result, maxOutputTokens)
+      return text
     },
   }
 }
 
 // Workers AI models answer either `{ response }` or, for the newer ones, in the
-// OpenAI shape `{ choices: [{ message: { content } }] }`.
+// OpenAI shape `{ choices: [{ message: { content }, finish_reason }] }`.
+type ModelResult = {
+  response?: unknown
+  choices?: {
+    message?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown }
+    finish_reason?: unknown
+  }[]
+}
+
 function responseText(result: unknown): string {
-  const { response, choices } = (result ?? {}) as {
-    response?: unknown
-    choices?: { message?: { content?: unknown } }[]
-  }
+  const { response, choices } = (result ?? {}) as ModelResult
   if (typeof response === 'string') return response
-  const content = choices?.[0]?.message?.content
-  if (typeof content === 'string') return content
+  const message = choices?.[0]?.message
+  if (typeof message?.content === 'string') return message.content
+  // A message whose content is `null`: the model wrote no text. The Guide counts it as
+  // an empty answer, not as a failure of the provider (#27).
+  if (message) return ''
   throw new Error('Workers AI sent no text')
+}
+
+// An empty answer: the model spent all its output tokens on reasoning (finish_reason:
+// length, seen in the probe of 2026-12-23, #27). The Worker's log (Cloudflare) keeps why
+// it stopped and how long its reasoning was, never the text of the question or of the
+// reasoning.
+function logNoText(result: unknown, maxOutputTokens: number) {
+  const choice = ((result ?? {}) as ModelResult).choices?.[0]
+  const reasoning = choice?.message?.reasoning_content ?? choice?.message?.reasoning
+  const reasoningLength = typeof reasoning === 'string' ? reasoning.length : 0
+  console.error(
+    `The model wrote no text (finish_reason: ${String(choice?.finish_reason)}, ` +
+      `max_tokens: ${maxOutputTokens}, reasoning: ${reasoningLength} characters)`,
+  )
 }
