@@ -33,7 +33,10 @@ function responseText(result: unknown): string {
     choices?: { message?: { content?: unknown } }[]
   }
   if (typeof response === 'string') return response
-  const content = choices?.[0]?.message?.content
-  if (typeof content === 'string') return content
+  const message = choices?.[0]?.message
+  if (typeof message?.content === 'string') return message.content
+  // A message whose content is `null`: the model wrote no text. The Guide counts it as
+  // an empty answer, not as a failure of the provider (#27).
+  if (message) return ''
   throw new Error('Workers AI sent no text')
 }
