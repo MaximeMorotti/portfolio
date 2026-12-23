@@ -1707,6 +1707,26 @@ describe('the Guide', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false')
   })
 
+  // The Visit of 2026-12-23 (#27): a French question on the English site got a French
+  // answer under an English note.
+  it('writes its note in the language of the answer, not of the site', async () => {
+    guideReplies({
+      kind: 'answer',
+      text: 'Voici les liens de contact.',
+      language: 'fr',
+      action: { type: 'goToSection', sectionId: 'top' },
+    })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Comment le contacter ?')
+
+    expect(
+      await within(panel).findByText('Amené à Haut de page de test de test'),
+    ).toBeInTheDocument()
+    expect(within(panel).queryByText(/Test took you to/)).not.toBeInTheDocument()
+  })
+
   it('says the site is already in the theme asked for, and changes nothing', async () => {
     guideReplies(darkTheme('light'))
     renderSite()
