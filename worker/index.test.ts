@@ -126,6 +126,40 @@ describe('POST /api/guide', () => {
     expect(lines.some((line) => line.includes('finish_reason: length'))).toBe(true)
   })
 
+  // A Visitor can ask for the dark or the light theme (#27, setTheme).
+  it('answers with the Guide Action setTheme dark', async () => {
+    const response = await post(question, 'Here is the dark theme.\nACTION: setTheme dark')
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      kind: 'answer',
+      text: 'Here is the dark theme.',
+      action: { type: 'setTheme', theme: 'dark' },
+    })
+  })
+
+  it('keeps setTheme light with no text as an answer, not an empty answer', async () => {
+    const response = await post(question, 'ACTION: setTheme light')
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      kind: 'answer',
+      text: '',
+      action: { type: 'setTheme', theme: 'light' },
+    })
+  })
+
+  it('refuses a theme other than light or dark', async () => {
+    const response = await post(question, 'Here it is.\nACTION: setTheme blue')
+
+    expect(await response.json()).toEqual({
+      kind: 'answer',
+      text: 'Here it is.',
+      refusedAction: { name: 'setTheme', argument: 'blue' },
+    })
+    expect((await post(question, 'ACTION: setTheme blue')).status).toBe(502)
+  })
+
   it('answers the next question after an empty answer', async () => {
     await post(question, '')
 
