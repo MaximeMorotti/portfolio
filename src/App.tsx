@@ -20,7 +20,7 @@ export default function App({ getContent = getRealContent }: AppProps) {
   const { language, setLanguage } = useLanguage()
   const content = getContent(language)
   useDocumentMeta(language, content.meta)
-  const { dark, toggleDark } = useTheme()
+  const { dark, toggleDark, setTheme } = useTheme()
 
   const pageProps: PageProps = { content, language, setLanguage, dark, toggleDark }
 
@@ -47,6 +47,8 @@ export default function App({ getContent = getRealContent }: AppProps) {
               language={language}
               setLanguage={setLanguage}
               getContent={getContent}
+              dark={dark}
+              setTheme={setTheme}
             />
           </div>
         </div>

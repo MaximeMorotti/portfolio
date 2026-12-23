@@ -2,6 +2,7 @@ import * as m from 'motion/react-m'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { maxQuestionLength, type Content, type Language, type UiLabels } from '../content'
+import type { Theme } from '../theme/useTheme'
 import { CvPreviewDialog } from './CvPreview'
 import {
   askGuide,
@@ -18,6 +19,9 @@ type GuideProps = {
   setLanguage: (language: Language) => void
   // The content of any language: the offer to switch is written in the language offered.
   getContent: (language: Language) => Content
+  // The theme on screen, and the setter the theme button shares (Action setTheme).
+  dark: boolean
+  setTheme: (theme: Theme) => void
 }
 
 // One question of the conversation and what came back: nothing yet (the Guide is
@@ -59,7 +63,7 @@ function placeName(sectionId: string, ui: Content['ui']): string | undefined {
 // The Guide: a floating button at the bottom right of every page opens a panel where the
 // Visiteur asks a question. Mounted once for the whole site (App.tsx), outside the pages,
 // so the panel stays open while a Guide Action changes the page under it.
-export function Guide({ content, language, setLanguage, getContent }: GuideProps) {
+export function Guide({ content, language, setLanguage, getContent, dark, setTheme }: GuideProps) {
   const labels = content.ui.guide
   const navigate = useNavigate()
   const location = useLocation()
@@ -177,6 +181,11 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
       // The preview opens over the page the Visiteur is on: no navigation.
       setPreviewLanguage(action.language)
       return labels.didOpenCv
+    }
+    if (action.type === 'setTheme') {
+      if ((action.theme === 'dark') === dark) return labels.alreadyTheme[action.theme]
+      setTheme(action.theme)
+      return labels.didSetTheme[action.theme]
     }
     return undefined
   }

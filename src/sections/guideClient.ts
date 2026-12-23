@@ -12,6 +12,7 @@ export type GuideAction =
   | { type: 'openProject'; projectId: string }
   | { type: 'switchLanguage'; language: Language }
   | { type: 'openCv'; language: Language }
+  | { type: 'setTheme'; theme: 'light' | 'dark' }
 
 export type GuideReply =
   { kind: 'answer'; text: string; action?: GuideAction } | { kind: 'resting' }
