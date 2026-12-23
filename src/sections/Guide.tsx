@@ -27,13 +27,15 @@ type GuideProps = {
 // One question of the conversation and what came back: nothing yet (the Guide is
 // answering), a reply, a timeout (the Guide took too long), or another failure.
 // `history`: the earlier exchanges sent with the question, sent again by Try again.
-// `note`: what the Guide did, said after the answer ("I opened the page of GUESS.ARC").
+// `note`: what the Guide did, said after the answer ("I opened the page of GUESS.ARC"),
+// in `noteLanguage`, the language of the answer.
 // `offer`: the language the Guide offers to switch to, until the Visiteur answers.
 type Entry = {
   question: string
   history: Exchange[]
   reply?: GuideReply | 'timeout' | 'failed'
   note?: string
+  noteLanguage?: Language
   offer?: Language
 }
 
@@ -137,12 +139,16 @@ export function Guide({ content, language, setLanguage, getContent, dark, setThe
       action?.type === 'switchLanguage' && action.language !== language
         ? action.language
         : undefined
-    const note = action && !offer ? takeAction(action) : undefined
+    // The note is written in the language the Guide answered in, so that it reads like
+    // the answer above it (#27); the Langue d'affichage when the Worker did not say.
+    const noteLanguage =
+      (typeof reply === 'object' && reply.kind === 'answer' && reply.language) || language
+    const note = action && !offer ? takeAction(action, getContent(noteLanguage)) : undefined
     // A function of the current state: the reply goes on the last entry, whatever
     // happened to the panel meanwhile.
     setEntries((current) => [
       ...current.slice(0, -1),
-      { question: asked, history, reply, note, offer },
+      { question: asked, history, reply, note, noteLanguage, offer },
     ])
   }
 
@@ -158,15 +164,17 @@ export function Guide({ content, language, setLanguage, getContent, dark, setThe
 
   // Runs a Guide Action with the site's own router, so the browser's Back button undoes
   // it. Returns what to tell the Visiteur, or nothing for an Action it cannot run.
-  const takeAction = (action: GuideAction): string | undefined => {
+  // `said`: the content of the language the note is written in.
+  const takeAction = (action: GuideAction, said: Content): string | undefined => {
+    const notes = said.ui.guide
     if (action.type === 'openProject') {
-      const project = content.projects.find(({ id }) => id === action.projectId)
+      const project = said.projects.find(({ id }) => id === action.projectId)
       if (!project) return undefined
       navigate(`/projects/${project.id}`)
-      return labels.didOpen.replace('{project}', project.title)
+      return notes.didOpen.replace('{project}', project.title)
     }
     if (action.type === 'goToSection') {
-      const place = placeName(action.sectionId, content.ui)
+      const place = placeName(action.sectionId, said.ui)
       if (!place) return undefined
       const hash = `#${action.sectionId}`
       // Already at this address: the router would not move, so scroll here.
@@ -175,17 +183,17 @@ export function Guide({ content, language, setLanguage, getContent, dark, setThe
       } else {
         navigate(`/${hash}`)
       }
-      return labels.didGoTo.replace('{place}', place)
+      return notes.didGoTo.replace('{place}', place)
     }
     if (action.type === 'openCv') {
       // The preview opens over the page the Visiteur is on: no navigation.
       setPreviewLanguage(action.language)
-      return labels.didOpenCv
+      return notes.didOpenCv
     }
     if (action.type === 'setTheme') {
-      if ((action.theme === 'dark') === dark) return labels.alreadyTheme[action.theme]
+      if ((action.theme === 'dark') === dark) return notes.alreadyTheme[action.theme]
       setTheme(action.theme)
-      return labels.didSetTheme[action.theme]
+      return notes.didSetTheme[action.theme]
     }
     return undefined
   }
@@ -278,7 +286,10 @@ export function Guide({ content, language, setLanguage, getContent, dark, setThe
                   />
                 )}
                 {entry.note && (
-                  <p className="text-xs font-semibold text-brand-600 dark:text-brand-300">
+                  <p
+                    lang={entry.noteLanguage}
+                    className="text-xs font-semibold text-brand-600 dark:text-brand-300"
+                  >
                     {entry.note}
                   </p>
                 )}
