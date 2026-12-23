@@ -20,18 +20,25 @@ export function workersAiModel(run: RunModel): GuideModel {
         }
         throw error
       }
-      return responseText(result)
+      const text = responseText(result)
+      if (!text.trim()) logNoText(result, maxOutputTokens)
+      return text
     },
   }
 }
 
 // Workers AI models answer either `{ response }` or, for the newer ones, in the
-// OpenAI shape `{ choices: [{ message: { content } }] }`.
+// OpenAI shape `{ choices: [{ message: { content }, finish_reason }] }`.
+type ModelResult = {
+  response?: unknown
+  choices?: {
+    message?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown }
+    finish_reason?: unknown
+  }[]
+}
+
 function responseText(result: unknown): string {
-  const { response, choices } = (result ?? {}) as {
-    response?: unknown
-    choices?: { message?: { content?: unknown } }[]
-  }
+  const { response, choices } = (result ?? {}) as ModelResult
   if (typeof response === 'string') return response
   const message = choices?.[0]?.message
   if (typeof message?.content === 'string') return message.content
@@ -39,4 +46,17 @@ function responseText(result: unknown): string {
   // an empty answer, not as a failure of the provider (#27).
   if (message) return ''
   throw new Error('Workers AI sent no text')
+}
+
+// The cause of an empty answer is not verified yet (#27): the model may spend its output
+// tokens on reasoning. The Worker's log (Cloudflare) keeps why it stopped and how long
+// its reasoning was, never the text of the question or of the reasoning.
+function logNoText(result: unknown, maxOutputTokens: number) {
+  const choice = ((result ?? {}) as ModelResult).choices?.[0]
+  const reasoning = choice?.message?.reasoning_content ?? choice?.message?.reasoning
+  const reasoningLength = typeof reasoning === 'string' ? reasoning.length : 0
+  console.error(
+    `The model wrote no text (finish_reason: ${String(choice?.finish_reason)}, ` +
+      `max_tokens: ${maxOutputTokens}, reasoning: ${reasoningLength} characters)`,
+  )
 }
