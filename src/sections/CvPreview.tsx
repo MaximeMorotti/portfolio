@@ -35,17 +35,25 @@ export function CvPreviewButton({ children, className, ...dialogProps }: CvPrevi
       <button type="button" onClick={() => setOpen(true)} className={className}>
         {children}
       </button>
-      {open && <CvDialog {...dialogProps} onClose={() => setOpen(false)} />}
+      {open && <CvPreviewDialog {...dialogProps} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
 // `Omit<…, 'children' | 'className'>`: the same props as the button, minus those two.
-type CvDialogProps = Omit<CvPreviewButtonProps, 'children' | 'className'> & {
+type CvPreviewDialogProps = Omit<CvPreviewButtonProps, 'children' | 'className'> & {
   onClose: () => void
 }
 
-function CvDialog({ cvs, cvLanguage, siteLanguage, labels, onClose }: CvDialogProps) {
+// The preview window itself, open as long as it is shown. The CV buttons open it, and
+// so does the Guide (Action openCv): one window, whoever asks for it.
+export function CvPreviewDialog({
+  cvs,
+  cvLanguage,
+  siteLanguage,
+  labels,
+  onClose,
+}: CvPreviewDialogProps) {
   // The CV shown: the one asked for at first, then the one the Visiteur picks.
   const [shown, setShown] = useState(cvLanguage)
   const cv = cvs[shown]
@@ -56,7 +64,8 @@ function CvDialog({ cvs, cvLanguage, siteLanguage, labels, onClose }: CvDialogPr
   const titleId = useId()
 
   // The browser's modal window: the rest of the page cannot be reached until it is
-  // closed, and Escape closes it. When it closes, focus goes back to the button.
+  // closed, and Escape closes it. When it closes, focus goes back to the button that
+  // opened it; opened by the Guide, `onClose` gives the keyboard back to its field.
   useEffect(() => {
     dialog.current?.showModal()
   }, [])

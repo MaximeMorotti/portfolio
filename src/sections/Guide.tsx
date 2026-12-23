@@ -2,7 +2,14 @@ import * as m from 'motion/react-m'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { maxQuestionLength, type Content, type Language, type UiLabels } from '../content'
-import { askGuide, type Exchange, type GuideAction, type GuideReply } from './guideClient'
+import { CvPreviewDialog } from './CvPreview'
+import {
+  askGuide,
+  GuideTimeout,
+  type Exchange,
+  type GuideAction,
+  type GuideReply,
+} from './guideClient'
 
 type GuideProps = {
   content: Content
@@ -14,14 +21,24 @@ type GuideProps = {
 }
 
 // One question of the conversation and what came back: nothing yet (the Guide is
-// answering), a reply, or a failure of the request.
+// answering), a reply, a timeout (the Guide took too long), or another failure.
+// `history`: the earlier exchanges sent with the question, sent again by Try again.
 // `note`: what the Guide did, said after the answer ("I opened the page of GUESS.ARC").
 // `offer`: the language the Guide offers to switch to, until the Visiteur answers.
 type Entry = {
   question: string
-  reply?: GuideReply | 'failed'
+  history: Exchange[]
+  reply?: GuideReply | 'timeout' | 'failed'
   note?: string
   offer?: Language
+}
+
+// The answered exchanges of the conversation, oldest first: a question that timed out
+// or failed is never sent as history.
+function historyOf(entries: Entry[]): Exchange[] {
+  return entries.flatMap(({ question, reply }) =>
+    typeof reply === 'object' && reply.kind === 'answer' ? [{ question, answer: reply.text }] : [],
+  )
 }
 
 // The name of a section of the home page, as the Guide says it after taking the
@@ -66,23 +83,49 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
     if (open) questionField.current?.focus()
   }, [open])
 
-  const send = async () => {
+  // The CV whose preview the Guide opened (Action openCv), until the Visiteur closes it.
+  const [previewLanguage, setPreviewLanguage] = useState<Language>()
+  // Shown when the Visiteur sends a question while the Guide is still answering.
+  const [stillAnswering, setStillAnswering] = useState(false)
+
+  const send = () => {
+    if (waiting) {
+      // Not sent, not cleared: the question waits in the field, and the panel says why.
+      setStillAnswering(true)
+      return
+    }
     const asked = question.trim()
-    if (!asked || waiting) return
-    // The earlier answers, oldest first, sent with the question for follow-ups.
-    const history: Exchange[] = entries.flatMap(({ question, reply }) =>
-      typeof reply === 'object' && reply.kind === 'answer'
-        ? [{ question, answer: reply.text }]
-        : [],
-    )
+    if (!asked) return
+    // The earlier answers, sent with the question for follow-ups.
+    const history = historyOf(entries)
     setQuestion('')
-    setEntries((current) => [...current, { question: asked }])
+    setEntries((current) => [...current, { question: asked, history }])
+    void fetchReply(asked, history)
+  }
+
+  // Try again, after a timeout: the same question, with the conversation as it was when
+  // it was first asked. The timeout makes way for "answering", so the button goes away.
+  const retry = () => {
+    const last = entries.at(-1)
+    if (last?.reply !== 'timeout') return
+    setEntries((current) => [
+      ...current.slice(0, -1),
+      { question: last.question, history: last.history },
+    ])
+    // The button is gone: the keyboard goes back to the field.
+    questionField.current?.focus()
+    void fetchReply(last.question, last.history)
+  }
+
+  // Asks the Worker, then puts what came back on the last entry, the one answering.
+  const fetchReply = async (asked: string, history: Exchange[]) => {
     let reply: Entry['reply']
     try {
       reply = await askGuide(asked, history, language)
-    } catch {
-      reply = 'failed'
+    } catch (error) {
+      reply = error instanceof GuideTimeout ? 'timeout' : 'failed'
     }
+    setStillAnswering(false)
     const action = typeof reply === 'object' && reply.kind === 'answer' ? reply.action : undefined
     // Switching the language changes every text on screen, the Guide's included: it waits
     // for the Visiteur to confirm. The other Actions run at once.
@@ -93,7 +136,10 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
     const note = action && !offer ? takeAction(action) : undefined
     // A function of the current state: the reply goes on the last entry, whatever
     // happened to the panel meanwhile.
-    setEntries((current) => [...current.slice(0, -1), { question: asked, reply, note, offer }])
+    setEntries((current) => [
+      ...current.slice(0, -1),
+      { question: asked, history, reply, note, offer },
+    ])
   }
 
   // The Visiteur's answer to an offer: the offer goes away, and the site switches or not.
@@ -127,7 +173,18 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
       }
       return labels.didGoTo.replace('{place}', place)
     }
+    if (action.type === 'openCv') {
+      // The preview opens over the page the Visiteur is on: no navigation.
+      setPreviewLanguage(action.language)
+      return labels.didOpenCv
+    }
     return undefined
+  }
+
+  const closeCv = () => {
+    setPreviewLanguage(undefined)
+    // Back to the Guide's field, so that the Visiteur can go on asking.
+    questionField.current?.focus()
   }
 
   const close = () => {
@@ -198,7 +255,12 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
                 <p className="self-end rounded-2xl rounded-br-sm bg-brand-50 px-3 py-2 text-slate-900 dark:bg-white/10 dark:text-white">
                   {entry.question}
                 </p>
-                <GuideMessage entry={entry} ui={content.ui} />
+                <GuideMessage
+                  entry={entry}
+                  ui={content.ui}
+                  // Only the last question can be tried again: the conversation stays in order.
+                  onRetry={index === entries.length - 1 ? retry : undefined}
+                />
                 {entry.offer && (
                   <LanguageOffer
                     language={entry.offer}
@@ -214,10 +276,21 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
               </div>
             ))}
           </div>
+          {/* role="status": a screen reader reads the line out as soon as it appears. */}
+          <p
+            role="status"
+            className={
+              stillAnswering
+                ? 'border-t border-slate-200 px-3 pt-2 text-xs text-slate-700 dark:border-white/10 dark:text-slate-300'
+                : undefined
+            }
+          >
+            {stillAnswering ? labels.stillAnswering : ''}
+          </p>
           <form
             onSubmit={(event) => {
               event.preventDefault()
-              void send()
+              send()
             }}
             className="flex gap-2 border-t border-slate-200 p-3 dark:border-white/10"
           >
@@ -226,6 +299,14 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
               type="text"
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
+              // While the Send button is disabled, the browser ignores Enter: the panel
+              // catches it, to say that the Guide is still answering.
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && waiting) {
+                  event.preventDefault()
+                  send()
+                }
+              }}
               // The same limit as the Worker, which refuses a longer question.
               maxLength={maxQuestionLength}
               aria-label={labels.question}
@@ -253,6 +334,16 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
       >
         {labels.open}
       </button>
+      {/* Outside the panel: Escape closes the preview without closing the Guide. */}
+      {previewLanguage && (
+        <CvPreviewDialog
+          cvs={content.contact.cvs}
+          cvLanguage={previewLanguage}
+          siteLanguage={language}
+          labels={content.ui.contact}
+          onClose={closeCv}
+        />
+      )}
     </div>
   )
 }
@@ -261,13 +352,38 @@ export function Guide({ content, language, setLanguage, getContent }: GuideProps
 const linkClass =
   'font-semibold text-link-600 hover:text-link-800 dark:text-link-400 dark:hover:text-link-300'
 
-function GuideMessage({ entry, ui }: { entry: Entry; ui: Content['ui'] }) {
+// `onRetry`: given when this question can be tried again after a timeout.
+function GuideMessage({
+  entry,
+  ui,
+  onRetry,
+}: {
+  entry: Entry
+  ui: Content['ui']
+  onRetry?: () => void
+}) {
   const labels = ui.guide
   const { reply } = entry
   if (reply === undefined) {
     return <p className="text-slate-600 italic dark:text-slate-400">{labels.waiting}</p>
   }
   if (reply === 'failed') return <p>{labels.error}</p>
+  if (reply === 'timeout') {
+    return (
+      <div className="flex flex-col items-start gap-2">
+        <p>{labels.timeout}</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 dark:bg-brand-300 dark:text-slate-950 dark:hover:bg-brand-400"
+          >
+            {labels.retry}
+          </button>
+        )}
+      </div>
+    )
+  }
   if (reply.kind === 'resting') {
     // The quota of the free Guide is reached: the contact links of the footer (on every
     // page), then the sections that hold most answers.

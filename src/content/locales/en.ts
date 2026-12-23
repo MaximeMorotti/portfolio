@@ -244,6 +244,10 @@ export const en: LocaleContent = {
       close: 'Close the Guide',
       waiting: 'The Guide is answering…',
       error: 'The Guide could not answer. The rest of the site works as usual.',
+      timeout: 'The Guide took too long to answer.',
+      retry: 'Try again',
+      stillAnswering:
+        'The Guide is still answering. You can send your question once it has finished.',
       resting:
         'Quota reached: the Guide is free and answers about 50 questions a day for the whole site. You can ask your question tomorrow.',
       restingContact: 'Contact Maxime for more information',
@@ -259,6 +263,7 @@ export const en: LocaleContent = {
       didGoTo: 'I took you to {place}.',
       top: 'the top of the page, with the contact links',
       didOpen: 'I opened the page of {project}.',
+      didOpenCv: 'I opened the preview of the CV.',
       languageOffer: {
         question: 'Show the site in English?',
         confirm: 'Switch to English',

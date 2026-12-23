@@ -11,6 +11,7 @@ export type GuideAction =
   | { type: 'goToSection'; sectionId: string }
   | { type: 'openProject'; projectId: string }
   | { type: 'switchLanguage'; language: Language }
+  | { type: 'openCv'; language: Language }
 
 export type GuideReply =
   { kind: 'answer'; text: string; action?: GuideAction } | { kind: 'resting' }
@@ -27,8 +28,20 @@ function visitId(): string {
   return id
 }
 
-// Throws when the request fails or the answer is not a GuideReply: the panel then says
-// the Guide could not answer, and nothing else on the page changes.
+// What askGuide throws when the Worker answers 504: the model took longer than the
+// Worker's time limit. Trying again may work, unlike the other failures.
+// `class … extends Error`: an error of its own kind, which the panel tells apart from
+// the others with `error instanceof GuideTimeout` (true only for an error made here).
+export class GuideTimeout extends Error {
+  constructor() {
+    super('The Guide took too long to answer')
+    this.name = 'GuideTimeout'
+  }
+}
+
+// Throws GuideTimeout when the Guide took too long. Throws any other error when the
+// request fails or the answer is not a GuideReply: the panel then says the Guide could
+// not answer, and nothing else on the page changes.
 export async function askGuide(
   question: string,
   history: Exchange[],
@@ -44,6 +57,7 @@ export async function askGuide(
     },
     body: JSON.stringify({ question, history, language }),
   })
+  if (response.status === 504) throw new GuideTimeout()
   if (!response.ok) throw new Error(`The Guide answered ${response.status}`)
   const reply = (await response.json()) as GuideReply
   if (reply?.kind === 'resting') return reply

@@ -49,6 +49,21 @@ describe('signalsFor', () => {
     expect(events.map(({ event }) => event)).toEqual(['guide_question', 'guide_timeout'])
   })
 
+  // An answer with nothing to read and nothing done (#27), counted like the other failures.
+  it('adds guide_empty_answer, with the Visit, language, version and owner, when the Guide gave nothing', () => {
+    const events = signalsFor(fromVisit({ 'X-Guide-Owner': '1' }), { kind: 'empty' }, context)
+
+    expect(events.map(({ event }) => event)).toEqual(['guide_question', 'guide_empty_answer'])
+    expect(events[1].properties).toEqual({
+      distinct_id: visitId,
+      language: 'en',
+      owner: true,
+      version: 'c4dd3a2',
+      $process_person_profile: false,
+      $geoip_disable: true,
+    })
+  })
+
   it('adds guide_action_refused with the action and the argument the model invented', () => {
     const events = signalsFor(
       fromVisit(),
@@ -72,6 +87,7 @@ describe('signalsFor', () => {
     { kind: 'resting' },
     { kind: 'modelError', error: new Error('Model failed') },
     { kind: 'timeout' },
+    { kind: 'empty' },
   ] as const
 
   it.each(outcomes)(

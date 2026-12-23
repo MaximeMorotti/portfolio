@@ -282,6 +282,9 @@ const testContent: Record<Language, Content> = {
         close: 'Test close the Guide',
         waiting: 'Test the Guide is answering',
         error: 'Test the Guide could not answer',
+        timeout: 'Test the Guide took too long',
+        retry: 'Test try again',
+        stillAnswering: 'Test the Guide is still answering',
         resting: 'Test quota reached, ask again tomorrow',
         restingContact: 'Test contact Ada for more',
         restingMeanwhile: 'Test meanwhile the site answers',
@@ -291,6 +294,7 @@ const testContent: Record<Language, Content> = {
         didGoTo: 'Test took you to {place}',
         top: 'Test top of the page',
         didOpen: 'Test opened {project}',
+        didOpenCv: 'Test opened the CV preview',
         languageOffer: {
           question: 'Test show the site in English?',
           confirm: 'Test switch to English',
@@ -491,6 +495,9 @@ const testContent: Record<Language, Content> = {
         close: 'Fermer le Guide de test',
         waiting: 'Le Guide de test répond',
         error: "Le Guide de test n'a pas pu répondre",
+        timeout: 'Le Guide de test a mis trop de temps',
+        retry: 'Réessayer de test',
+        stillAnswering: 'Le Guide de test répond encore',
         resting: 'Quota de test atteint',
         restingContact: 'Contacter Ada de test',
         restingMeanwhile: 'En attendant de test',
@@ -500,6 +507,7 @@ const testContent: Record<Language, Content> = {
         didGoTo: 'Amené à {place} de test',
         top: 'Haut de page de test',
         didOpen: 'Ouvert {project} de test',
+        didOpenCv: "Ouvert l'aperçu du CV de test",
         languageOffer: {
           question: 'Afficher le site en français de test ?',
           confirm: 'Passer en français de test',
@@ -1181,6 +1189,10 @@ describe('keyboard and screen readers', () => {
 })
 
 describe('the Guide', () => {
+  // A reply of the list that is an HTTP error: 504 when the Guide took too long, 502
+  // when it failed otherwise.
+  const workerFails = (status: number) => ({ workerFailsWith: status })
+
   // The Worker's answers, without a Worker: `fetch` is replaced for the test. Each call
   // returns the next reply of the list; `calls` keeps what the page sent.
   const guideReplies = (...replies: unknown[]) => {
@@ -1194,6 +1206,9 @@ describe('the Guide', () => {
           headers: new Headers(init?.headers),
         })
         const reply = replies.shift()
+        if (reply && typeof reply === 'object' && 'workerFailsWith' in reply) {
+          return { ok: false, status: reply.workerFailsWith, json: async () => ({}) }
+        }
         return { ok: true, json: async () => reply }
       }),
     )
@@ -1503,7 +1518,134 @@ describe('the Guide', () => {
     await ask(panel, 'Has Ada used Docker?')
 
     expect(await within(panel).findByText('Test the Guide could not answer')).toBeInTheDocument()
+    // "Too long" is only for a timeout, and only a timeout offers to try again.
+    expect(within(panel).queryByText('Test the Guide took too long')).not.toBeInTheDocument()
+    expect(within(panel).queryByRole('button', { name: 'Test try again' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: /Alpha/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
+  })
+
+  describe('when it took too long', () => {
+    it('says so, and Try again sends the same question with the same conversation', async () => {
+      const calls = guideReplies({ kind: 'answer', text: 'At Recent Corp.' }, workerFails(504), {
+        kind: 'answer',
+        text: 'At Old Corp.',
+      })
+      renderSite()
+      const panel = await openGuide()
+      await ask(panel, 'Where did she work?')
+      await within(panel).findByText('At Recent Corp.')
+
+      await ask(panel, 'And before that?')
+
+      expect(await within(panel).findByText('Test the Guide took too long')).toBeInTheDocument()
+      expect(within(panel).queryByText('Test the Guide could not answer')).not.toBeInTheDocument()
+      const retry = within(panel).getByRole('button', { name: 'Test try again' })
+
+      await userEvent.click(retry)
+
+      expect(await within(panel).findByText('At Old Corp.')).toBeInTheDocument()
+      expect(calls).toHaveLength(3)
+      expect(calls[2].body).toEqual(calls[1].body)
+      expect(calls[2].body).toEqual({
+        question: 'And before that?',
+        history: [{ question: 'Where did she work?', answer: 'At Recent Corp.' }],
+        language: 'en',
+      })
+      // The question was not typed again, and the button is gone: no double sending.
+      expect(within(panel).getAllByText('And before that?')).toHaveLength(1)
+      expect(within(panel).queryByText('Test the Guide took too long')).not.toBeInTheDocument()
+      expect(
+        within(panel).queryByRole('button', { name: 'Test try again' }),
+      ).not.toBeInTheDocument()
+    })
+
+    it('can be tried again with the keyboard, and keeps out of the next questions', async () => {
+      const calls = guideReplies(
+        workerFails(504),
+        { kind: 'answer', text: 'Yes.' },
+        { kind: 'answer', text: 'At Recent Corp.' },
+      )
+      renderSite()
+      const panel = await openGuide()
+      await ask(panel, 'Has Ada used Docker?')
+      const retry = await within(panel).findByRole('button', { name: 'Test try again' })
+
+      // Try again sits in the conversation, just above the field that kept the keyboard.
+      await userEvent.tab({ shift: true })
+      expect(retry).toHaveFocus()
+      await userEvent.keyboard('{Enter}')
+      await within(panel).findByText('Yes.')
+      await ask(panel, 'Where?')
+      await within(panel).findByText('At Recent Corp.')
+
+      // Only answered exchanges go into the history: the timeout itself never does.
+      expect(calls[2].body).toMatchObject({
+        history: [{ question: 'Has Ada used Docker?', answer: 'Yes.' }],
+      })
+    })
+  })
+
+  it('keeps a question sent while it is answering in the field, and says why', async () => {
+    // A Worker that answers only when the test says so.
+    let answer: (reply: unknown) => void = () => {}
+    const fetch = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          answer = (reply) => resolve({ ok: true, json: async () => reply })
+        }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    renderSite()
+    const panel = await openGuide()
+    const field = within(panel).getByRole('textbox', { name: 'Test your question' })
+    await ask(panel, 'Has Ada used Docker?')
+
+    await ask(panel, 'Can I see her CV?')
+
+    // Said in a live region, so that a screen reader reads it out.
+    const status = within(panel).getByRole('status')
+    expect(status).toHaveTextContent('Test the Guide is still answering')
+    expect(field).toHaveValue('Can I see her CV?')
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    answer({ kind: 'answer', text: 'Yes, at Recent Corp.' })
+
+    expect(await within(panel).findByText('Yes, at Recent Corp.')).toBeInTheDocument()
+    expect(within(panel).queryByText('Test the Guide is still answering')).not.toBeInTheDocument()
+    expect(field).toHaveValue('Can I see her CV?')
+  })
+
+  it('opens the preview of the CV asked for, says so, and gives the panel back once closed', async () => {
+    guideReplies({
+      kind: 'answer',
+      text: 'Here is her CV in French.',
+      action: { type: 'openCv', language: 'fr' },
+    })
+    renderSite('/projects/alpha')
+    const panel = await openGuide()
+
+    await ask(panel, 'Can I see her CV in French?')
+
+    // The same window as the CV button: both versions, the warning, the download.
+    const preview = await screen.findByRole('dialog', { name: 'Test CV in French' })
+    expect(await within(preview).findByText('Test preview of /cv-fr.pdf')).toBeInTheDocument()
+    expect(within(preview).getByText('Test not the language of the site')).toBeInTheDocument()
+    expect(within(preview).getByRole('link', { name: /Test download/ })).toHaveAttribute(
+      'href',
+      '/cv-fr.pdf',
+    )
+    const versions = within(preview).getByRole('group', { name: 'Test CV version' })
+    await userEvent.click(within(versions).getByRole('button', { name: 'Test CV in English' }))
+    expect(preview).toHaveAccessibleName('Test CV in English')
+    // The Guide did not move the Visiteur away from the page.
+    expect(window.location.pathname).toBe('/projects/alpha')
+    expect(within(panel).getByText('Test opened the CV preview')).toBeInTheDocument()
+
+    await userEvent.click(within(preview).getByRole('button', { name: 'Test close' }))
+
+    expect(screen.queryByRole('dialog', { name: /Test CV in/ })).not.toBeInTheDocument()
+    const stillOpen = screen.getByRole('dialog', { name: 'Test Guide' })
+    expect(within(stillOpen).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
   })
 })

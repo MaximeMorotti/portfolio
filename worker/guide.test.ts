@@ -131,6 +131,8 @@ describe('Guide Actions', () => {
     ['ACTION: goToSection skills', { type: 'goToSection', sectionId: 'skills' }],
     ['ACTION: goToSection top', { type: 'goToSection', sectionId: 'top' }],
     ['ACTION: switchLanguage fr', { type: 'switchLanguage', language: 'fr' }],
+    ['ACTION: openCv en', { type: 'openCv', language: 'en' }],
+    ['ACTION: openCv fr', { type: 'openCv', language: 'fr' }],
   ])('keeps « %s », out of the text', async (line, action) => {
     const reply = await replyTo(`Here it is.\n${line}`)
 
@@ -142,10 +144,18 @@ describe('Guide Actions', () => {
     ['ACTION: sendEmail recruiter', { name: 'sendEmail', argument: 'recruiter' }],
     ['ACTION: goToSection salary', { name: 'goToSection', argument: 'salary' }],
     ['ACTION: switchLanguage de', { name: 'switchLanguage', argument: 'de' }],
+    ['ACTION: openCv de', { name: 'openCv', argument: 'de' }],
+    ['ACTION: openCv', { name: 'openCv', argument: '' }],
   ])('refuses « %s », keeps the answer and names what it refused', async (line, refused) => {
     const reply = await replyTo(`He has used Docker.\n${line}`)
 
     expect(reply).toEqual({ kind: 'answer', text: 'He has used Docker.', refusedAction: refused })
+  })
+
+  // Nothing to read and nothing done (#27): one failure, an empty answer, never also a
+  // refused Action, so that signalsFor sends guide_empty_answer and not guide_action_refused.
+  it('counts a refused Action with no text once, as an empty answer', async () => {
+    expect(await replyTo('ACTION: openProject rust-expert')).toEqual({ kind: 'empty' })
   })
 
   it('answers without an Action when the model asks for none', async () => {

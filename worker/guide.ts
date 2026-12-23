@@ -66,6 +66,8 @@ export type GuideAction =
   | { type: 'goToSection'; sectionId: SectionId }
   | { type: 'openProject'; projectId: string }
   | { type: 'switchLanguage'; language: Language }
+  // Opens the preview window of the CV in that language, as the "CV" button does.
+  | { type: 'openCv'; language: Language }
 
 export type GuideReply =
   | {
@@ -76,6 +78,9 @@ export type GuideReply =
       refusedAction?: { name: string; argument: string }
     }
   | { kind: 'resting' }
+  // The model gave nothing to read and nothing to do (#27): a failure, never shown as an
+  // answer. The one definition of an empty answer is in `ask`.
+  | { kind: 'empty' }
 
 type GuideOptions = {
   model: GuideModel
@@ -104,12 +109,12 @@ export function createGuide({ model, content }: GuideOptions) {
       throw error
     }
     const { text, requested } = splitAction(raw)
-    if (!requested) return { kind: 'answer', text }
+    if (!requested) return text ? { kind: 'answer', text } : { kind: 'empty' }
     const action = checkAction(requested, siteContent)
-    // A refused Action is reported, so that the caller can count it (#17).
-    return action
-      ? { kind: 'answer', text, action }
-      : { kind: 'answer', text, refusedAction: requested }
+    if (action) return { kind: 'answer', text, action }
+    // A refused Action is reported, so that the caller can count it (#17). With no text
+    // the request counts once, as an empty answer.
+    return text ? { kind: 'answer', text, refusedAction: requested } : { kind: 'empty' }
   }
 
   return { ask }
@@ -149,6 +154,9 @@ function checkAction({ name, argument }: RequestedAction, content: Content) {
   if (name === 'switchLanguage' && isLanguage) {
     return { type: name, language: argument } satisfies GuideAction
   }
+  if (name === 'openCv' && isLanguage) {
+    return { type: name, language: argument } satisfies GuideAction
+  }
   return undefined
 }
 
@@ -173,6 +181,7 @@ function systemPrompt(content: Content, language: Language): string {
     `- ACTION: goToSection <id>, scrolls the home page to a section. Ids: ${sectionIds.join(', ')} (top is the header, with the contact links).`,
     `- ACTION: openProject <id>, opens a project page. Ids: ${projectIds}.`,
     "- ACTION: switchLanguage <en|fr>, offers to switch the site's language; use it when the question is not in the language of the content.",
+    '- ACTION: openCv <en|fr>, opens the preview of the CV in that language, with its download; use it when the visitor asks to see or download the CV.',
     'Take no Action when none helps. Never write an Action that is not in this list.',
     '',
     `The site content, in ${languageNames[language]} (JSON):`,
