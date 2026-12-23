@@ -56,8 +56,19 @@ describe('the Guide keeps every question within 200 Neurons', () => {
     expect(promptCost(prompt) + outputCost(maxOutputTokens)).toBeLessThanOrEqual(BUDGET)
   })
 
+  // The model reasons before it writes, and its reasoning counts in the same limit: at
+  // 1,000 tokens it sometimes ran out before writing a word (probe of 2026-12-23, #27).
+  it.each(languages)('in %s, gives a first question 2,500 output tokens', async (language) => {
+    const { model, calls } = fakeModel()
+    const guide = createGuide({ model, content: getContent })
+
+    await guide.ask('Has he used Docker?', [], language)
+
+    expect(calls[0].maxOutputTokens).toBe(2_500)
+  })
+
   it.each(cases)(
-    'in %s, after %i exchanges, allows 400 to 1,000 output tokens and keeps the latest question',
+    'in %s, after %i exchanges, allows 400 to 2,500 output tokens and keeps the latest question',
     async (language: Language, length: number) => {
       const { model, calls } = fakeModel()
       const guide = createGuide({ model, content: getContent })
@@ -66,7 +77,7 @@ describe('the Guide keeps every question within 200 Neurons', () => {
 
       const [{ prompt, maxOutputTokens }] = calls
       expect(maxOutputTokens).toBeGreaterThanOrEqual(400)
-      expect(maxOutputTokens).toBeLessThanOrEqual(1_000)
+      expect(maxOutputTokens).toBeLessThanOrEqual(2_500)
       expect(prompt.at(-1)).toEqual({ role: 'user', content: 'And what came after the last one?' })
     },
   )
