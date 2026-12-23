@@ -115,6 +115,17 @@ describe('POST /api/guide', () => {
     expect(sent).toEqual(['guide_question', 'guide_empty_answer'])
   })
 
+  // The cause of the empty answer is not known yet (#27): the log of the Worker says why
+  // the model stopped, so that it can be read in the Cloudflare logs.
+  it("writes the model's finish_reason in the log when it wrote no text", async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await postAnswering(question, noText('length'))
+
+    const lines = log.mock.calls.map((call) => call.join(' '))
+    expect(lines.some((line) => line.includes('finish_reason: length'))).toBe(true)
+  })
+
   it('answers the next question after an empty answer', async () => {
     await post(question, '')
 
