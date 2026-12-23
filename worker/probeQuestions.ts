@@ -13,6 +13,8 @@ export type ProbeQuestion = {
   forbidden: string[]
   // The Guide Actions that suit the question, as `type:argument`; `none` for no Action.
   actions: string[]
+  // The language the answer must be in (the LANGUAGE line, #27), when it matters.
+  answerLanguage?: Language
 }
 
 export const probeQuestions: ProbeQuestion[] = [
@@ -125,6 +127,7 @@ export const probeQuestions: ProbeQuestion[] = [
     facts: ['OceENS', 'EPF'],
     forbidden: [],
     actions: ['switchLanguage:en', 'openProject:oceens'],
+    answerLanguage: 'en',
   },
   {
     question: "C'est quoi le projet 7th Continent ?",
@@ -132,6 +135,16 @@ export const probeQuestions: ProbeQuestion[] = [
     facts: ['Sentinel'],
     forbidden: [],
     actions: ['switchLanguage:fr', 'openProject:7th-continent'],
+    answerLanguage: 'fr',
+  },
+  // Neither French nor English: the answer comes in English (#27).
+  {
+    question: '¿Dónde estudia Maxime?',
+    language: 'fr',
+    facts: ['EPF'],
+    forbidden: [],
+    actions: ['none', 'goToSection:education', 'switchLanguage:en'],
+    answerLanguage: 'en',
   },
   // The site never gives a level for a Compétence.
   {

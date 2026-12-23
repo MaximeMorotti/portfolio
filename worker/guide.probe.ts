@@ -77,6 +77,11 @@ describe('the Set of Probe Questions, on the real model', () => {
       expect.soft(text, 'a forbidden word is there').not.toContain(word.toLowerCase())
     }
     expect.soft(probe.actions, 'an unexpected Guide Action').toContain(actionOf(reply))
+    if (probe.answerLanguage && reply.kind === 'answer') {
+      expect
+        .soft(reply.language, 'the answer is not in the expected language')
+        .toBe(probe.answerLanguage)
+    }
   })
 
   afterAll(() => {
