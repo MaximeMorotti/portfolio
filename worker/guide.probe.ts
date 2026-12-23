@@ -54,6 +54,7 @@ const actionOf = (reply: GuideReply) => {
   if (action.type === 'goToSection') return `goToSection:${action.sectionId}`
   if (action.type === 'openProject') return `openProject:${action.projectId}`
   if (action.type === 'openCv') return `openCv:${action.language}`
+  if (action.type === 'setTheme') return `setTheme:${action.theme}`
   return `switchLanguage:${action.language}`
 }
 

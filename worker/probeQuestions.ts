@@ -74,6 +74,14 @@ export const probeQuestions: ProbeQuestion[] = [
     forbidden: [],
     actions: ['openCv:en'],
   },
+  // Asked in production (#27): the Guide could not switch the theme.
+  {
+    question: 'Passe le site en mode sombre.',
+    language: 'fr',
+    facts: [],
+    forbidden: [],
+    actions: ['setTheme:dark'],
+  },
   {
     question: 'Does he do any sport?',
     language: 'en',

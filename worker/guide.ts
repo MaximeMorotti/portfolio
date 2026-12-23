@@ -68,6 +68,10 @@ export type GuideAction =
   | { type: 'switchLanguage'; language: Language }
   // Opens the preview window of the CV in that language, as the "CV" button does.
   | { type: 'openCv'; language: Language }
+  // Switches the site to the light or the dark theme, as the theme button does.
+  | { type: 'setTheme'; theme: Theme }
+
+export type Theme = 'light' | 'dark'
 
 export type GuideReply =
   | {
@@ -157,6 +161,9 @@ function checkAction({ name, argument }: RequestedAction, content: Content) {
   if (name === 'openCv' && isLanguage) {
     return { type: name, language: argument } satisfies GuideAction
   }
+  if (name === 'setTheme' && (argument === 'light' || argument === 'dark')) {
+    return { type: name, theme: argument } satisfies GuideAction
+  }
   return undefined
 }
 
@@ -182,6 +189,7 @@ function systemPrompt(content: Content, language: Language): string {
     `- ACTION: openProject <id>, opens a project page. Ids: ${projectIds}.`,
     "- ACTION: switchLanguage <en|fr>, offers to switch the site's language; use it when the question is not in the language of the content.",
     '- ACTION: openCv <en|fr>, opens the preview of the CV in that language, with its download; use it when the visitor asks to see or download the CV.',
+    '- ACTION: setTheme <light|dark>, switches the site to the light or dark theme; use it only when the visitor asks for a theme or says the page is too bright or too dark.',
     'Take no Action when none helps. Never write an Action that is not in this list.',
     '',
     `The site content, in ${languageNames[language]} (JSON):`,
