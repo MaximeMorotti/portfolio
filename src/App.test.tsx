@@ -1727,6 +1727,20 @@ describe('the Guide', () => {
     expect(within(panel).queryByText(/Test took you to/)).not.toBeInTheDocument()
   })
 
+  // A screen reader reads a French answer with a French voice, even on the English site.
+  it('marks the answer with the language the Guide answered in', async () => {
+    guideReplies({ kind: 'answer', text: 'Voici les liens de contact.', language: 'fr' })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Comment le contacter ?')
+
+    expect(await within(panel).findByText('Voici les liens de contact.')).toHaveAttribute(
+      'lang',
+      'fr',
+    )
+  })
+
   it('says the site is already in the theme asked for, and changes nothing', async () => {
     guideReplies(darkTheme('light'))
     renderSite()
