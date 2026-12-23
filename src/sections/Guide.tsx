@@ -433,7 +433,14 @@ function GuideMessage({
       </div>
     )
   }
-  return <p className="whitespace-pre-line">{reply.text}</p>
+  // `lang`: the language the Guide answered in, so a screen reader reads a French answer
+  // with a French voice on the English site. Left out when the Worker did not say: the
+  // answer then takes the page's language.
+  return (
+    <p lang={reply.language} className="whitespace-pre-line">
+      {reply.text}
+    </p>
+  )
 }
 
 // The offer to switch the Langue d'affichage, in the language it offers: a Visiteur who
