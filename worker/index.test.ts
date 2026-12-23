@@ -3,19 +3,47 @@ import worker from './index'
 
 // The Worker's door: what the browser may send. The page sends every earlier exchange of
 // the tab; past 50, the Worker keeps the most recent ones instead of refusing the question.
-// No POSTHOG_KEY: nothing is sent to PostHog. The fake model gives the raw text `answer`.
-const ctx = { waitUntil: () => {} }
+// With no POSTHOG_KEY nothing is sent to PostHog. The fake model gives the raw text `answer`.
+const post = (body: object, answer = 'A short answer.') => postAnswering(body, { response: answer })
 
-const post = (body: object, answer = 'A short answer.') =>
-  worker.fetch(
+// The same door, with the model's whole result (`{ choices: [...] }` for Gemma 4), and
+// optionally a PostHog key: the events then go out through `fetch`, faked in the test.
+async function postAnswering(body: object, result: unknown, env: { POSTHOG_KEY?: string } = {}) {
+  const sending: Promise<unknown>[] = []
+  const response = await worker.fetch(
     new Request('https://example.test/api/guide', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }),
-    { AI: { run: async () => ({ response: answer }) } },
-    ctx,
+    { AI: { run: async () => result }, ...env },
+    { waitUntil: (promise) => sending.push(promise) },
   )
+  // What the Worker sends after the response has gone (PostHog) is awaited too.
+  await Promise.all(sending)
+  return response
+}
+
+// The names of the PostHog events the Worker sent, read from a fake `fetch`.
+function capturePostHog() {
+  const sent: string[] = []
+  vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+    const { batch } = JSON.parse(String(init.body)) as { batch: { event: string }[] }
+    sent.push(...batch.map((signal) => signal.event))
+    return new Response('{}')
+  })
+  return sent
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+// What Gemma 4 sends when it wrote no text (#27, the Visit of 2026-12-23).
+const noText = (finishReason: string) => ({
+  choices: [{ message: { content: null }, finish_reason: finishReason }],
+})
 
 const question = { question: 'Where is the repo of this project?', history: [], language: 'en' }
 
@@ -74,6 +102,17 @@ describe('POST /api/guide', () => {
     const response = await post(question, 'ACTION: openProject moon-base')
 
     expect(response.status).toBe(502)
+  })
+
+  // "Workers AI sent no text" was counted as a model error: one symptom under two names
+  // (C3.f). It is an empty answer.
+  it('counts a reply with no text from the model as an empty answer, not a model error', async () => {
+    const sent = capturePostHog()
+
+    const response = await postAnswering(question, noText('length'), { POSTHOG_KEY: 'test' })
+
+    expect(response.status).toBe(502)
+    expect(sent).toEqual(['guide_question', 'guide_empty_answer'])
   })
 
   it('answers the next question after an empty answer', async () => {
