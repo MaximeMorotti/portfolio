@@ -160,6 +160,26 @@ describe('POST /api/guide', () => {
     expect((await post(question, 'ACTION: setTheme blue')).status).toBe(502)
   })
 
+  // The Guide answers in the language of the question (#27): the page writes its note in
+  // that language, not in the Langue d'affichage.
+  it('says in which language the Guide answered, out of the text', async () => {
+    const response = await post(
+      question,
+      'Voici le haut de la page.\nLANGUAGE: fr\nACTION: goToSection top',
+    )
+
+    expect(await response.json()).toEqual({
+      kind: 'answer',
+      text: 'Voici le haut de la page.',
+      language: 'fr',
+      action: { type: 'goToSection', sectionId: 'top' },
+    })
+  })
+
+  it('answers 502 when the model gives only the language line', async () => {
+    expect((await post(question, 'LANGUAGE: en')).status).toBe(502)
+  })
+
   it('answers the next question after an empty answer', async () => {
     await post(question, '')
 
