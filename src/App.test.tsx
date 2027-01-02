@@ -295,6 +295,14 @@ const testContent: Record<Language, Content> = {
         top: 'Test top of the page',
         didOpen: 'Test opened {project}',
         didOpenCv: 'Test opened the CV preview',
+        didSetTheme: {
+          light: 'Test switched to the light theme',
+          dark: 'Test switched to the dark theme',
+        },
+        alreadyTheme: {
+          light: 'Test already in the light theme',
+          dark: 'Test already in the dark theme',
+        },
         languageOffer: {
           question: 'Test show the site in English?',
           confirm: 'Test switch to English',
@@ -508,6 +516,14 @@ const testContent: Record<Language, Content> = {
         top: 'Haut de page de test',
         didOpen: 'Ouvert {project} de test',
         didOpenCv: "Ouvert l'aperçu du CV de test",
+        didSetTheme: {
+          light: 'Passé en thème clair de test',
+          dark: 'Passé en thème sombre de test',
+        },
+        alreadyTheme: {
+          light: 'Déjà en thème clair de test',
+          dark: 'Déjà en thème sombre de test',
+        },
         languageOffer: {
           question: 'Afficher le site en français de test ?',
           confirm: 'Passer en français de test',
@@ -1647,5 +1663,95 @@ describe('the Guide', () => {
     expect(screen.queryByRole('dialog', { name: /Test CV in/ })).not.toBeInTheDocument()
     const stillOpen = screen.getByRole('dialog', { name: 'Test Guide' })
     expect(within(stillOpen).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
+  })
+
+  it('switches the site to the dark theme when asked, says so, and keeps the conversation', async () => {
+    guideReplies({
+      kind: 'answer',
+      text: 'Here is the dark theme.',
+      action: { type: 'setTheme', theme: 'dark' },
+    })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Make it dark please')
+
+    expect(await within(panel).findByText('Test switched to the dark theme')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Test dark theme' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(within(panel).getByText('Make it dark please')).toBeInTheDocument()
+    expect(within(panel).getByText('Here is the dark theme.')).toBeInTheDocument()
+    expect(within(panel).getByRole('textbox', { name: 'Test your question' })).toHaveFocus()
+  })
+
+  const darkTheme = (theme = 'dark') => ({
+    kind: 'answer',
+    text: 'Done.',
+    action: { type: 'setTheme', theme },
+  })
+
+  it('keeps the theme chosen by the Guide for the next visit, and lets the button undo it', async () => {
+    guideReplies(darkTheme())
+    renderSite()
+    await ask(await openGuide(), 'Too bright')
+    await screen.findByText('Test switched to the dark theme')
+    cleanup()
+
+    renderSite()
+    const button = screen.getByRole('button', { name: 'Test dark theme' })
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(button)
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  // The Visit of 2026-12-23 (#27): a French question on the English site got a French
+  // answer under an English note.
+  it('writes its note in the language of the answer, not of the site', async () => {
+    guideReplies({
+      kind: 'answer',
+      text: 'Voici les liens de contact.',
+      language: 'fr',
+      action: { type: 'goToSection', sectionId: 'top' },
+    })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Comment le contacter ?')
+
+    expect(
+      await within(panel).findByText('Amené à Haut de page de test de test'),
+    ).toBeInTheDocument()
+    expect(within(panel).queryByText(/Test took you to/)).not.toBeInTheDocument()
+  })
+
+  // A screen reader reads a French answer with a French voice, even on the English site.
+  it('marks the answer with the language the Guide answered in', async () => {
+    guideReplies({ kind: 'answer', text: 'Voici les liens de contact.', language: 'fr' })
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Comment le contacter ?')
+
+    expect(await within(panel).findByText('Voici les liens de contact.')).toHaveAttribute(
+      'lang',
+      'fr',
+    )
+  })
+
+  it('says the site is already in the theme asked for, and changes nothing', async () => {
+    guideReplies(darkTheme('light'))
+    renderSite()
+    const panel = await openGuide()
+
+    await ask(panel, 'Light mode please')
+
+    expect(await within(panel).findByText('Test already in the light theme')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Test dark theme' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
   })
 })

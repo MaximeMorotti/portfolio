@@ -12,9 +12,11 @@ export type GuideAction =
   | { type: 'openProject'; projectId: string }
   | { type: 'switchLanguage'; language: Language }
   | { type: 'openCv'; language: Language }
+  | { type: 'setTheme'; theme: 'light' | 'dark' }
 
 export type GuideReply =
-  { kind: 'answer'; text: string; action?: GuideAction } | { kind: 'resting' }
+  // `language`: the language the Guide answered in, when the Worker could tell (#27).
+  { kind: 'answer'; text: string; language?: Language; action?: GuideAction } | { kind: 'resting' }
 
 // The Visit (#17): an id drawn at random the first time the Guide is used in a tab. It
 // lives in sessionStorage: it survives a reload and is gone when the tab closes. It says

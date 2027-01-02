@@ -243,6 +243,9 @@ export type UiLabels = {
     didOpen: string
     // After the Guide opened the preview of a CV.
     didOpenCv: string
+    // After the Guide switched the theme, and when the asked theme was already on.
+    didSetTheme: { light: string; dark: string }
+    alreadyTheme: { light: string; dark: string }
     // The offer to switch the Langue d'affichage, written in the language it offers
     // (the French file holds "Afficher le site en français ?").
     languageOffer: {

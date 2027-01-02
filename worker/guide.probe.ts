@@ -54,6 +54,7 @@ const actionOf = (reply: GuideReply) => {
   if (action.type === 'goToSection') return `goToSection:${action.sectionId}`
   if (action.type === 'openProject') return `openProject:${action.projectId}`
   if (action.type === 'openCv') return `openCv:${action.language}`
+  if (action.type === 'setTheme') return `setTheme:${action.theme}`
   return `switchLanguage:${action.language}`
 }
 
@@ -76,6 +77,11 @@ describe('the Set of Probe Questions, on the real model', () => {
       expect.soft(text, 'a forbidden word is there').not.toContain(word.toLowerCase())
     }
     expect.soft(probe.actions, 'an unexpected Guide Action').toContain(actionOf(reply))
+    if (probe.answerLanguage && reply.kind === 'answer') {
+      expect
+        .soft(reply.language, 'the answer is not in the expected language')
+        .toBe(probe.answerLanguage)
+    }
   })
 
   afterAll(() => {

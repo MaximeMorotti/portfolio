@@ -2,6 +2,8 @@ import { useState } from 'react'
 
 const STORAGE_KEY = 'theme'
 
+export type Theme = 'light' | 'dark'
+
 // The theme the browser asks for. `?.`: matchMedia may be missing; then the theme is light.
 function systemPrefersDark(): boolean {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
@@ -31,10 +33,14 @@ function storeTheme(dark: boolean) {
 export function useTheme() {
   const [dark, setDark] = useState(readTheme)
 
-  const toggleDark = () => {
-    setDark(!dark)
-    storeTheme(!dark)
+  // The one way to change the theme: the button toggles it, the Guide sets it (#27).
+  // Both store the choice for the next visit.
+  const setTheme = (theme: Theme) => {
+    setDark(theme === 'dark')
+    storeTheme(theme === 'dark')
   }
 
-  return { dark, toggleDark }
+  const toggleDark = () => setTheme(dark ? 'light' : 'dark')
+
+  return { dark, toggleDark, setTheme }
 }
