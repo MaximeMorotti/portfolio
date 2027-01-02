@@ -1,7 +1,7 @@
 # À faire — Complex Web Services 2026
 
 Projet évalué : le **Guide**, le chatbot du portfolio (accepté par l'enseignant comme projet personnel).
-Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-12-22.
+Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2027-01-02.
 
 ## Dates
 
@@ -60,8 +60,9 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
   - [x] **7e. Corriger une erreur** relevée dans le Ledger : une PR qui passe par le pipeline (test rouge puis vert), la Promotion, puis le taux de l'erreur par `version` dans PostHog. Le lien vers la PR et une capture du graphique vont dans le Ledger.
         Qui : Claude corrige, **moi** je vérifie PostHog. Compétence : C3.e.
         Fait le 2026-12-23 : [PR #28](https://github.com/MaximeMorotti/portfolio/pull/28), trois corrections (Action `openCv`, délai dépassé, réponse vide → `guide_empty_answer`), chacune rouge puis verte dans la CI (runs listés en commentaire sur #27). Sonde sur le vrai modèle : 18/22 puis 20/22, la question sur le CV passe. Reste : ajouter `guide_empty_answer` aux trois insights, puis le taux par `version` et sa capture dans le Ledger.
-- [ ] **8. Remplir l'Evidence Plan** sur la plateforme avec les liens (#15, PR, runs, ruleset), **avant le 4 janvier**.
+- [x] **8. Remplir l'Evidence Plan** sur la plateforme avec les liens (#15, PR, runs, ruleset), **avant le 4 janvier**.
       Qui : **moi**. Compétences : C1, C2, C3.
+      Fait le 2027-01-02 : Self-assessments envoyées et Evidence Plans confirmés pour C1, C2 et C3, avec ce dépôt comme Evidence Project. Copie : [`evidence-plan.md`](evidence-plan.md). C2.g est à « I understand » (ni coût d'un push chiffré, ni mise à niveau passée dans le pipeline).
 
 ## Avant l'Oral (8 janvier)
 
@@ -87,7 +88,7 @@ Grille d'évaluation : [`compétence.md`](compétence.md). Mise à jour : 2026-1
 - C2.e : le log de Promotion, avec une version ignorée et une version prise.
 - C2.f et C2.g : se montrent à l'Oral, à partir de #15 § 9.
 
-État de C2 au 2026-12-22 : tout ce qui se montre dans le dépôt est fait (C2.a à C2.e, avec les liens ci-dessus). Il reste à mettre ces liens dans l'Evidence Plan (étape 8) et à préparer C2.f et C2.g pour l'Oral.
+État de C2 au 2026-12-22 : tout ce qui se montre dans le dépôt est fait (C2.a à C2.e, avec les liens ci-dessus). Les liens sont dans l'Evidence Plan (étape 8, faite le 2027-01-02). Il reste à préparer C2.f et C2.g pour l'Oral.
 
 **C3**
 
